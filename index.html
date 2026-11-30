@@ -53,6 +53,10 @@
             from { opacity: 0; transform: translateY(10px) scale(0.98); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px) scale(0.95); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
         @keyframes pulseGlow {
             0%, 100% { box-shadow: 0 0 8px rgba(6, 182, 212, 0.4); }
             50% { box-shadow: 0 0 20px rgba(168, 85, 247, 0.7); }
@@ -62,7 +66,10 @@
             100% { background-position: 40px 40px; }
         }
         .animate-msg {
-            animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: fadeSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .animate-toast {
+            animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         .animate-modal {
             animation: fadeSlideUp 0.22s ease-out forwards;
@@ -81,6 +88,9 @@
     </style>
 </head>
 <body class="h-[100dvh] flex flex-col overflow-hidden cyber-grid selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- CONTENEUR DE NOTIFICATIONS TEMPS RÉEL (Alertes compte & nouveaux messages) -->
+    <div id="toast-container" class="fixed top-16 right-3 sm:right-5 z-[70] flex flex-col gap-2.5 max-w-xs sm:max-w-sm w-full pointer-events-none"></div>
 
     <!-- ÉCRAN D'AUTHENTIFICATION -->
     <div id="auth-screen" class="flex-1 flex items-center justify-center p-4 overflow-y-auto relative">
@@ -152,7 +162,10 @@
                 <div class="p-3 sm:p-4 border-b border-slate-800/80 space-y-2.5">
                     <div class="flex justify-between items-center">
                         <h2 class="text-[11px] font-cyber font-bold uppercase tracking-widest text-cyan-400">Canaux & Contacts</h2>
-                        <span id="contacts-count" class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full">0</span>
+                        <div class="flex items-center gap-1.5">
+                            <span id="total-unread-badge" class="hidden text-[10px] bg-emerald-500 text-slate-950 px-2 py-0.5 rounded-full font-bold animate-pulse">0 non lu</span>
+                            <span id="contacts-count" class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full">0</span>
+                        </div>
                     </div>
                     <input type="text" id="contact-search" oninput="renderContactsList()" placeholder="Rechercher un utilisateur ou un message..." class="w-full px-3 py-1.5 bg-slate-900/70 border border-slate-700/80 rounded-lg text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition">
                 </div>
@@ -373,11 +386,55 @@
         let currentUser = null;
         let selectedContact = null;
         let allUsersCache = [];
-        let userConversationsCache = {}; // { contactId: { lastMessage, unreadCount } }
+        let userConversationsCache = {}; // { contactId: lastMessage }
         let unreadCounts = {};
+        let renderedMessageIds = new Set(); // Suivi des messages déjà affichés pour insertion instantanée sans flash
         let currentLoadToken = 0; // Évite les race conditions lors du changement rapide de contact
         let pendingAvatarData = null;
         let adminRecordContext = null;
+        let syncPollingTimer = null;
+
+        // ==========================================
+        // NOTIFICATIONS TEMPS RÉEL (TOASTS)
+        // ==========================================
+        function showSystemToast(title, message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const colors = {
+                info: 'border-cyan-500/50 bg-slate-900/90 text-cyan-300',
+                warning: 'border-amber-500/60 bg-slate-900/95 text-amber-300',
+                danger: 'border-red-500/60 bg-slate-900/95 text-red-300',
+                message: 'border-emerald-500/60 bg-slate-900/95 text-emerald-300'
+            };
+            const icons = {
+                info: '🛰️',
+                warning: '⚠️',
+                danger: '🚨',
+                message: '💬'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto glass-panel border ${colors[type] || colors.info} rounded-xl p-3 shadow-2xl animate-toast flex items-start gap-2.5`;
+            toast.innerHTML = `
+                <span class="text-base shrink-0 mt-0.5">${icons[type] || icons.info}</span>
+                <div class="flex-1 min-w-0">
+                    <div class="font-cyber text-[11px] font-bold uppercase tracking-wider">${escapeHTML(title)}</div>
+                    <p class="text-xs text-slate-200 mt-0.5 leading-snug break-words">${escapeHTML(message)}</p>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white text-sm leading-none px-1">×</button>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateX(20px)';
+                    toast.style.transition = 'all 0.25s ease';
+                    setTimeout(() => toast.remove(), 260);
+                }
+            }, 5000);
+        }
 
         // ==========================================
         // UTILITAIRES PROFIL & AVATAR
@@ -398,11 +455,15 @@
         function enrichUserWithProfile(user) {
             if (!user) return user;
             const extras = getLocalProfileExtras(user.id);
+            const hasDbAvatar = Object.prototype.hasOwnProperty.call(user, 'avatar_url');
+            const hasDbDisplayName = Object.prototype.hasOwnProperty.call(user, 'display_name');
+            const hasDbBio = Object.prototype.hasOwnProperty.call(user, 'bio');
+
             return {
                 ...user,
-                avatar_url: user.avatar_url || extras.avatar_url || '',
-                display_name: user.display_name || extras.display_name || '',
-                bio: user.bio || extras.bio || ''
+                avatar_url: hasDbAvatar ? (user.avatar_url || '') : (extras.avatar_url || ''),
+                display_name: hasDbDisplayName ? (user.display_name || '') : (extras.display_name || ''),
+                bio: hasDbBio ? (user.bio || '') : (extras.bio || '')
             };
         }
 
@@ -489,9 +550,11 @@
 
         function logout() {
             if (db) db.removeAllChannels();
+            if (syncPollingTimer) clearInterval(syncPollingTimer);
             currentUser = null;
             selectedContact = null;
             unreadCounts = {};
+            renderedMessageIds.clear();
             userConversationsCache = {};
             localStorage.removeItem('chat_session');
             closeMobileChat();
@@ -516,6 +579,7 @@
 
             await loadUsersAndPreviews();
             setupRealtime();
+            startFallbackSync();
         }
 
         function updateHeaderUserUI() {
@@ -536,6 +600,12 @@
 
             allUsersCache = (users || []).map(enrichUserWithProfile);
 
+            // Vérifier si notre propre compte a été modifié par l'admin
+            const freshMe = allUsersCache.find(u => String(u.id) === String(currentUser.id));
+            if (freshMe) {
+                detectAndNotifyAccountChanges(freshMe);
+            }
+
             // Construire l'aperçu du dernier message échangé avec chaque contact
             const latestByContact = {};
             (myMessages || []).forEach(msg => {
@@ -550,12 +620,75 @@
             if (currentUser.role === 'admin') renderAdminUsers();
         }
 
+        // Détecte et notifie instantanément ce qui change sur le compte de l'utilisateur connecté
+        function detectAndNotifyAccountChanges(freshMe) {
+            if (!currentUser || !freshMe) return;
+            const changes = [];
+
+            if (!freshMe.is_approved) {
+                alert("Votre accès a été révoqué par l'administrateur.");
+                logout();
+                return;
+            }
+
+            const oldAvatar = currentUser.avatar_url || '';
+            const newAvatar = freshMe.avatar_url || '';
+            if (oldAvatar && !newAvatar) {
+                changes.push("L'administrateur a supprimé votre photo de profil.");
+                saveLocalProfileExtras(currentUser.id, { avatar_url: '' });
+            } else if (!oldAvatar && newAvatar) {
+                changes.push("Une nouvelle photo de profil a été appliquée à votre compte.");
+            } else if (oldAvatar !== newAvatar) {
+                changes.push("Votre photo de profil a été modifiée.");
+            }
+
+            if (currentUser.username !== freshMe.username) {
+                changes.push(`Votre identifiant a été modifié en @${freshMe.username}.`);
+            }
+            if ((currentUser.display_name || '') !== (freshMe.display_name || '')) {
+                changes.push(freshMe.display_name ? `Votre nom affiché est désormais "${freshMe.display_name}".` : "Votre nom affiché a été supprimé.");
+            }
+            if ((currentUser.bio || '') !== (freshMe.bio || '')) {
+                changes.push(freshMe.bio ? "Votre bio/statut a été mis à jour." : "Votre bio/statut a été supprimé.");
+            }
+            if (currentUser.role !== freshMe.role) {
+                changes.push(`Votre rôle est passé à : ${freshMe.role.toUpperCase()}.`);
+            }
+            if (currentUser.password !== freshMe.password) {
+                changes.push("Votre mot de passe a été modifié par l'administrateur.");
+            }
+
+            if (changes.length > 0) {
+                currentUser = freshMe;
+                localStorage.setItem('chat_session', JSON.stringify(currentUser));
+                updateHeaderUserUI();
+                if (currentUser.role === 'admin') {
+                    document.getElementById('btn-admin-panel').classList.remove('hidden');
+                } else {
+                    document.getElementById('btn-admin-panel').classList.add('hidden');
+                }
+                changes.forEach(msg => showSystemToast("Mise à jour de votre compte", msg, "warning"));
+            }
+        }
+
         function renderContactsList() {
             const usersListEl = document.getElementById('users-list');
             const searchTerm = (document.getElementById('contact-search')?.value || '').trim().toLowerCase();
             usersListEl.innerHTML = '';
 
             let approvedContacts = allUsersCache.filter(u => u.is_approved && u.id !== currentUser.id);
+
+            // Calculer le total des nouveaux messages non lus
+            const totalUnread = Object.values(unreadCounts).reduce((sum, n) => sum + (n || 0), 0);
+            const totalUnreadBadge = document.getElementById('total-unread-badge');
+            if (totalUnreadBadge) {
+                if (totalUnread > 0) {
+                    totalUnreadBadge.textContent = `${totalUnread} nouveau${totalUnread > 1 ? 'x' : ''}`;
+                    totalUnreadBadge.classList.remove('hidden');
+                } else {
+                    totalUnreadBadge.classList.add('hidden');
+                }
+            }
 
             // Trier les contacts par date du dernier message échangé (les plus récents en haut)
             approvedContacts.sort((a, b) => {
@@ -603,7 +736,7 @@
                     isSelected
                         ? 'bg-gradient-to-r from-indigo-600/25 to-cyan-500/15 border-l-4 border-cyan-400'
                         : unread > 0
-                            ? 'bg-emerald-500/10 hover:bg-slate-800/60'
+                            ? 'bg-emerald-500/15 border-l-4 border-emerald-400 hover:bg-slate-800/60'
                             : 'hover:bg-slate-800/50'
                 }`;
                 btn.onclick = () => selectContact(user);
@@ -613,7 +746,7 @@
                         <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center font-bold text-white text-sm overflow-hidden border border-slate-700 group-hover:border-cyan-400/60 transition">
                             ${renderAvatarHTML(user, 'w-11 h-11 text-sm')}
                         </div>
-                        ${unread > 0 ? '<span class="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-slate-900 animate-ping"></span><span class="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-slate-900"></span>' : ''}
+                        ${unread > 0 ? '<span class="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-2 ring-slate-900 animate-ping"></span><span class="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-2 ring-slate-900"></span>' : ''}
                     </div>
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center justify-between gap-1.5">
@@ -623,13 +756,13 @@
                                 </span>
                                 ${user.role === 'admin' ? '<span class="text-[9px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.2 rounded font-cyber">ADMIN</span>' : ''}
                             </div>
-                            <span class="text-[10px] text-slate-500 shrink-0">${timeText}</span>
+                            <span class="text-[10px] ${unread > 0 ? 'text-emerald-400 font-bold' : 'text-slate-500'} shrink-0">${timeText}</span>
                         </div>
                         <div class="flex items-center justify-between gap-2 mt-0.5">
-                            <p class="text-xs ${unread > 0 ? 'text-slate-200 font-medium' : 'text-slate-400'} truncate">
+                            <p class="text-xs ${unread > 0 ? 'text-emerald-200 font-semibold' : 'text-slate-400'} truncate">
                                 ${previewText}
                             </p>
-                            ${unread > 0 ? `<span class="text-[10px] bg-emerald-500 text-slate-950 px-1.5 py-0.5 rounded-full font-bold shrink-0">+${unread}</span>` : ''}
+                            ${unread > 0 ? `<span class="text-[10px] bg-emerald-500 text-slate-950 px-2 py-0.5 rounded-full font-bold shrink-0 shadow-sm shadow-emerald-500/40">+${unread}</span>` : ''}
                         </div>
                     </div>
                 `;
@@ -639,6 +772,7 @@
 
         function closeMobileChat() {
             selectedContact = null;
+            renderedMessageIds.clear();
             document.getElementById('contacts-sidebar').classList.remove('hidden');
             document.getElementById('chat-main').classList.add('hidden');
             document.getElementById('chat-main').classList.remove('flex');
@@ -675,6 +809,43 @@
             await loadMessages();
         }
 
+        function buildMessageBubbleElement(msg) {
+            const isMine = msg.sender_id === currentUser.id;
+            const div = document.createElement('div');
+            div.dataset.msgId = String(msg.id);
+            div.className = `flex ${isMine ? 'justify-end' : 'justify-start'} animate-msg`;
+            div.innerHTML = `
+                <div class="max-w-[82%] sm:max-w-md px-4 py-2.5 rounded-2xl text-sm break-words shadow-lg ${
+                    isMine
+                        ? 'bg-gradient-to-br from-indigo-600 to-cyan-600 text-white rounded-br-none shadow-cyan-500/10'
+                        : 'glass-card text-slate-100 rounded-bl-none'
+                }">
+                    <p class="leading-relaxed">${escapeHTML(msg.content)}</p>
+                    <span class="block text-[10px] mt-1 opacity-70 text-right">
+                        ${new Date(msg.created_at).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                </div>
+            `;
+            return div;
+        }
+
+        // Ajoute un seul message de manière fluide sans recharger ni faire clignoter la conversation
+        function appendSingleMessage(msg) {
+            const container = document.getElementById('messages-container');
+            if (!container) return;
+
+            const msgKey = String(msg.id);
+            if (renderedMessageIds.has(msgKey)) return;
+
+            // Retirer le placeholder "Canal initialisé" s'il est présent
+            const emptyPlaceholder = container.querySelector('[data-empty-placeholder="true"]');
+            if (emptyPlaceholder) emptyPlaceholder.remove();
+
+            renderedMessageIds.add(msgKey);
+            container.appendChild(buildMessageBubbleElement(msg));
+            container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+        }
+
         async function loadMessages() {
             if (!selectedContact) return;
             const loadToken = ++currentLoadToken;
@@ -684,15 +855,15 @@
                 .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${selectedContact.id}),and(sender_id.eq.${selectedContact.id},receiver_id.eq.${currentUser.id})`)
                 .order('created_at', { ascending: true });
 
-            // Si l'utilisateur a changé de contact pendant le chargement, ignorer cette réponse
             if (loadToken !== currentLoadToken) return;
 
             const container = document.getElementById('messages-container');
             container.innerHTML = '';
+            renderedMessageIds.clear();
 
             if (!messages || messages.length === 0) {
                 container.innerHTML = `
-                    <div class="h-full flex flex-col items-center justify-center text-center text-slate-500">
+                    <div data-empty-placeholder="true" class="h-full flex flex-col items-center justify-center text-center text-slate-500">
                         <p class="text-xs uppercase tracking-widest font-cyber text-cyan-400/70">Canal initialisé</p>
                         <p class="text-sm text-slate-400 mt-1">Envoyez le premier message à @${escapeHTML(selectedContact.username)}</p>
                     </div>`;
@@ -700,22 +871,8 @@
             }
 
             messages.forEach(msg => {
-                const isMine = msg.sender_id === currentUser.id;
-                const div = document.createElement('div');
-                div.className = `flex ${isMine ? 'justify-end' : 'justify-start'} animate-msg`;
-                div.innerHTML = `
-                    <div class="max-w-[82%] sm:max-w-md px-4 py-2.5 rounded-2xl text-sm break-words shadow-lg ${
-                        isMine
-                            ? 'bg-gradient-to-br from-indigo-600 to-cyan-600 text-white rounded-br-none shadow-cyan-500/10'
-                            : 'glass-card text-slate-100 rounded-bl-none'
-                    }">
-                        <p class="leading-relaxed">${escapeHTML(msg.content)}</p>
-                        <span class="block text-[10px] mt-1 opacity-70 text-right">
-                            ${new Date(msg.created_at).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
-                        </span>
-                    </div>
-                `;
-                container.appendChild(div);
+                renderedMessageIds.add(String(msg.id));
+                container.appendChild(buildMessageBubbleElement(msg));
             });
 
             container.scrollTop = container.scrollHeight;
@@ -730,17 +887,40 @@
             if (!content) return;
 
             input.value = '';
-            const { data: inserted } = await db.from('messages').insert([{
+            input.focus();
+
+            // Affichage optimiste immédiat (fluide sans latence réseau)
+            const tempId = `temp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+            const optimisticMsg = {
+                id: tempId,
+                sender_id: currentUser.id,
+                receiver_id: selectedContact.id,
+                content: content,
+                created_at: new Date().toISOString()
+            };
+
+            appendSingleMessage(optimisticMsg);
+            userConversationsCache[selectedContact.id] = optimisticMsg;
+            renderContactsList();
+
+            const { data: inserted, error } = await db.from('messages').insert([{
                 sender_id: currentUser.id,
                 receiver_id: selectedContact.id,
                 content: content
             }]).select().single();
 
             if (inserted) {
+                // Remplacer l'ID temporaire par l'ID réel Supabase sans recréer la bulle
+                renderedMessageIds.delete(tempId);
+                renderedMessageIds.add(String(inserted.id));
+                const tempEl = document.querySelector(`[data-msg-id="${tempId}"]`);
+                if (tempEl) tempEl.dataset.msgId = String(inserted.id);
+
                 userConversationsCache[selectedContact.id] = inserted;
                 renderContactsList();
+            } else if (error) {
+                showSystemToast("Erreur d'envoi", error.message, "danger");
             }
-            await loadMessages();
         }
 
         // ==========================================
@@ -793,7 +973,6 @@
             const file = e.target.files?.[0];
             if (!file) return;
 
-            // Compression automatique via Canvas (160x160 JPEG) pour garantir un stockage rapide et léger
             const reader = new FileReader();
             reader.onload = (ev) => {
                 const img = new Image();
@@ -841,7 +1020,6 @@
                 return;
             }
 
-            // Vérifier disponibilité du nouveau pseudo si modifié
             if (newUsername !== currentUser.username) {
                 const { data: dup } = await db.from('users').select('id').eq('username', newUsername).neq('id', currentUser.id).maybeSingle();
                 if (dup) {
@@ -862,14 +1040,12 @@
                 bio: bio
             };
 
-            // Sauvegarde locale de secours immédiate
             saveLocalProfileExtras(currentUser.id, {
                 avatar_url: pendingAvatarData,
                 display_name: displayName,
                 bio: bio
             });
 
-            // Tentative de mise à jour complète dans Supabase (avec fallback si les colonnes optionnelles n'existent pas encore)
             let { data: updatedUser, error } = await db.from('users').update(extendedPayload).eq('id', currentUser.id).select().single();
             if (error) {
                 const fallbackRes = await db.from('users').update(basePayload).eq('id', currentUser.id).select().single();
@@ -966,6 +1142,10 @@
                         <button type="button" onclick="openAdminEditUser('${user.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-200 border border-cyan-500/40 transition">
                             Éditer
                         </button>
+                        ${user.avatar_url ? `
+                        <button type="button" onclick="adminRemoveUserAvatar('${user.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-600/30 hover:bg-rose-600/50 text-rose-200 border border-rose-500/40 transition" title="Supprimer la photo de profil">
+                            Suppr. photo
+                        </button>` : ''}
                         <button type="button" onclick="toggleUserApproval('${user.id}', ${!user.is_approved})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-white transition ${user.is_approved ? 'bg-amber-600 hover:bg-amber-500' : 'bg-emerald-600 hover:bg-emerald-500'}">
                             ${user.is_approved ? 'Bloquer' : 'Autoriser'}
                         </button>
@@ -977,6 +1157,13 @@
                 `;
                 tbody.appendChild(tr);
             });
+        }
+
+        async function adminRemoveUserAvatar(userId) {
+            if (!confirm("Supprimer la photo de profil de cet utilisateur ?")) return;
+            saveLocalProfileExtras(userId, { avatar_url: '' });
+            await db.from('users').update({ avatar_url: '' }).eq('id', userId);
+            await refreshAdminData();
         }
 
         async function toggleUserApproval(userId, newStatus) {
@@ -1091,6 +1278,10 @@
                     <input type="text" id="db-field-display-name" value="${escapeHTML(user.display_name || '')}" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
                 </div>
                 <div>
+                    <label class="block text-xs text-slate-400 mb-1">Photo de profil (URL ou vide pour supprimer)</label>
+                    <input type="text" id="db-field-avatar-url" value="${escapeHTML(user.avatar_url || '')}" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                </div>
+                <div>
                     <label class="block text-xs text-slate-400 mb-1">Mot de passe (password)</label>
                     <input type="text" id="db-field-password" value="${escapeHTML(user.password || '')}" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
                 </div>
@@ -1178,26 +1369,28 @@
             if (!adminRecordContext) return;
 
             if (adminRecordContext.table === 'users') {
-                const payload = {
+                const avatarVal = document.getElementById('db-field-avatar-url')?.value.trim() ?? '';
+                const displayNameVal = document.getElementById('db-field-display-name')?.value.trim() ?? '';
+
+                const basePayload = {
                     username: document.getElementById('db-field-username').value.trim().toLowerCase(),
                     password: document.getElementById('db-field-password').value,
                     role: document.getElementById('db-field-role').value,
                     is_approved: document.getElementById('db-field-approved').value === 'true'
                 };
-                const displayNameEl = document.getElementById('db-field-display-name');
-                if (displayNameEl) {
-                    saveLocalProfileExtras(adminRecordContext.id, { display_name: displayNameEl.value.trim() });
-                }
+                const extendedPayload = {
+                    ...basePayload,
+                    avatar_url: avatarVal,
+                    display_name: displayNameVal
+                };
 
                 if (adminRecordContext.mode === 'create') {
-                    await db.from('users').insert([payload]);
+                    const { error } = await db.from('users').insert([extendedPayload]);
+                    if (error) await db.from('users').insert([basePayload]);
                 } else {
-                    await db.from('users').update(payload).eq('id', adminRecordContext.id);
-                    if (String(adminRecordContext.id) === String(currentUser.id)) {
-                        currentUser = enrichUserWithProfile({ ...currentUser, ...payload });
-                        localStorage.setItem('chat_session', JSON.stringify(currentUser));
-                        updateHeaderUserUI();
-                    }
+                    saveLocalProfileExtras(adminRecordContext.id, { display_name: displayNameVal, avatar_url: avatarVal });
+                    const { error } = await db.from('users').update(extendedPayload).eq('id', adminRecordContext.id);
+                    if (error) await db.from('users').update(basePayload).eq('id', adminRecordContext.id);
                 }
             } else if (adminRecordContext.table === 'messages') {
                 const payload = {
@@ -1218,41 +1411,103 @@
         }
 
         // ==========================================
-        // TEMPS RÉEL (SANS DUPLICATION DE CANAUX)
+        // TEMPS RÉEL FLUIDE + NOTIFICATION COMPTE
         // ==========================================
+        function handleIncomingRealtimeMessage(msg) {
+            if (!msg || !currentUser) return;
+
+            const isForMe = String(msg.receiver_id) === String(currentUser.id);
+            const isFromMe = String(msg.sender_id) === String(currentUser.id);
+            if (!isForMe && !isFromMe) return;
+
+            const partnerId = isFromMe ? msg.receiver_id : msg.sender_id;
+            const prevLastMsg = userConversationsCache[partnerId];
+            const isBrandNew = !prevLastMsg || String(prevLastMsg.id) !== String(msg.id);
+
+            userConversationsCache[partnerId] = msg;
+
+            // Si la conversation avec cet utilisateur est ouverte : insertion fluide immédiate !
+            if (selectedContact && String(selectedContact.id) === String(partnerId)) {
+                appendSingleMessage(msg);
+            } else if (isForMe && isBrandNew) {
+                // Sinon incrémenter le badge et afficher une alerte visuelle de nouveau message
+                unreadCounts[partnerId] = (unreadCounts[partnerId] || 0) + 1;
+                const senderUser = allUsersCache.find(u => String(u.id) === String(partnerId));
+                const senderLabel = senderUser ? (senderUser.display_name || `@${senderUser.username}`) : 'Nouveau contact';
+                showSystemToast(`Nouveau message de ${senderLabel}`, msg.content, "message");
+            }
+
+            renderContactsList();
+        }
+
         function setupRealtime() {
             db.removeAllChannels();
             db.channel('public-changes')
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, async (payload) => {
-                    if (payload.eventType === 'INSERT' && payload.new && currentUser) {
-                        const msg = payload.new;
-                        if (msg.receiver_id === currentUser.id || msg.sender_id === currentUser.id) {
-                            const partnerId = msg.sender_id === currentUser.id ? msg.receiver_id : msg.sender_id;
-                            userConversationsCache[partnerId] = msg;
-
-                            if (msg.receiver_id === currentUser.id && (!selectedContact || selectedContact.id !== msg.sender_id)) {
-                                unreadCounts[msg.sender_id] = (unreadCounts[msg.sender_id] || 0) + 1;
-                            }
-                            renderContactsList();
-                        }
+                    if (payload.eventType === 'INSERT' && payload.new) {
+                        handleIncomingRealtimeMessage(payload.new);
                     } else {
                         await loadUsersAndPreviews();
+                        if (selectedContact) await loadMessages();
                     }
 
-                    if (selectedContact) loadMessages();
                     if (currentUser && currentUser.role === 'admin' && !document.getElementById('admin-modal').classList.contains('hidden')) {
                         loadAllMessagesForAdmin();
                     }
                 })
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, async () => {
-                    await loadUsersAndPreviews();
-                    const me = allUsersCache.find(u => u.id === currentUser.id);
-                    if (!me || !me.is_approved) {
-                        alert("Votre accès a été révoqué par l'administrateur.");
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, async (payload) => {
+                    if (payload.eventType === 'DELETE' && payload.old && String(payload.old.id) === String(currentUser.id)) {
+                        alert("Votre compte a été supprimé par l'administrateur.");
                         logout();
+                        return;
+                    }
+                    await loadUsersAndPreviews();
+                    if (selectedContact) {
+                        const updatedPartner = allUsersCache.find(u => String(u.id) === String(selectedContact.id));
+                        if (updatedPartner) {
+                            selectedContact = updatedPartner;
+                            const headerAvatar = document.getElementById('chat-header-avatar');
+                            if (headerAvatar) headerAvatar.innerHTML = renderAvatarHTML(selectedContact, 'w-9 h-9 text-sm');
+                        }
                     }
                 })
                 .subscribe();
+        }
+
+        // Synchronisation de secours fluide (garantit la réception instantanée même si le réseau coupe le WebSocket)
+        function startFallbackSync() {
+            if (syncPollingTimer) clearInterval(syncPollingTimer);
+            syncPollingTimer = setInterval(async () => {
+                if (!currentUser || !db) return;
+
+                // 1. Vérifier les nouveaux messages de la conversation active
+                if (selectedContact) {
+                    const { data: recentMsgs } = await db.from('messages')
+                        .select('*')
+                        .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${selectedContact.id}),and(sender_id.eq.${selectedContact.id},receiver_id.eq.${currentUser.id})`)
+                        .order('created_at', { ascending: false })
+                        .limit(15);
+
+                    if (recentMsgs && recentMsgs.length > 0) {
+                        recentMsgs.reverse().forEach(m => {
+                            if (!renderedMessageIds.has(String(m.id))) {
+                                appendSingleMessage(m);
+                                userConversationsCache[selectedContact.id] = m;
+                                renderContactsList();
+                            }
+                        });
+                    }
+                }
+
+                // 2. Vérifier silencieusement l'état du compte (ex: photo supprimée par l'admin)
+                const { data: freshMe } = await db.from('users').select('*').eq('id', currentUser.id).maybeSingle();
+                if (!freshMe) {
+                    alert("Votre compte a été supprimé par l'administrateur.");
+                    logout();
+                    return;
+                }
+                detectAndNotifyAccountChanges(enrichUserWithProfile(freshMe));
+            }, 2500);
         }
 
         function escapeHTML(str) {
