@@ -1,124 +1,342 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Messagerie Pro</title>
+    <title>NEXUS // Messagerie Futuriste</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-cyan: #06b6d4;
+            --neon-indigo: #6366f1;
+            --neon-purple: #a855f7;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.18), transparent 40%),
+                        radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.16), transparent 45%),
+                        #050814;
+            color: #e2e8f0;
+        }
+        .font-cyber {
+            font-family: 'Orbitron', sans-serif;
+        }
+        /* Effet Glassmorphism Futuriste */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.68);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.45);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.15);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            border-color: rgba(6, 182, 212, 0.5);
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.15);
+            transform: translateY(-1px);
+        }
+        .neon-glow {
+            box-shadow: 0 0 18px rgba(99, 102, 241, 0.35), inset 0 0 10px rgba(6, 182, 212, 0.15);
+        }
+        .neon-border-active {
+            border-color: #06b6d4 !important;
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.25);
+        }
+        /* Animations */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 8px rgba(6, 182, 212, 0.4); }
+            50% { box-shadow: 0 0 20px rgba(168, 85, 247, 0.7); }
+        }
+        @keyframes gridMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 40px 40px; }
+        }
+        .animate-msg {
+            animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .animate-modal {
+            animation: fadeSlideUp 0.22s ease-out forwards;
+        }
+        .cyber-grid {
+            background-image: linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+            animation: gridMove 12s linear infinite;
+        }
+        /* Scrollbar personnalisée */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); }
+        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.4); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(6, 182, 212, 0.7); }
+    </style>
 </head>
-<body class="bg-slate-100 text-slate-800 h-[100dvh] flex flex-col font-sans overflow-hidden">
+<body class="h-[100dvh] flex flex-col overflow-hidden cyber-grid selection:bg-cyan-500/30 selection:text-cyan-200">
 
     <!-- ÉCRAN D'AUTHENTIFICATION -->
-    <div id="auth-screen" class="flex-1 flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg w-full max-w-md border border-slate-200">
-            <h1 class="text-xl sm:text-2xl font-bold text-center text-indigo-600 mb-2">Messagerie Privée</h1>
-            <p class="text-xs sm:text-sm text-center text-slate-500 mb-6">Connectez-vous ou créez un compte pour discuter</p>
+    <div id="auth-screen" class="flex-1 flex items-center justify-center p-4 overflow-y-auto relative">
+        <div class="absolute w-72 h-72 bg-indigo-600/20 rounded-full blur-3xl -top-10 -left-10 pointer-events-none"></div>
+        <div class="absolute w-72 h-72 bg-cyan-500/20 rounded-full blur-3xl -bottom-10 -right-10 pointer-events-none"></div>
 
-            <div class="flex border-b border-slate-200 mb-6">
-                <button id="tab-login" type="button" onclick="switchAuthTab('login')" class="flex-1 py-2 text-sm sm:text-base font-semibold text-indigo-600 border-b-2 border-indigo-600">Connexion</button>
-                <button id="tab-register" type="button" onclick="switchAuthTab('register')" class="flex-1 py-2 text-sm sm:text-base font-semibold text-slate-400 hover:text-slate-600">Créer un compte</button>
+        <div class="glass-panel p-6 sm:p-8 rounded-2xl shadow-2xl w-full max-w-md relative z-10 animate-modal">
+            <div class="flex justify-center mb-3">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-400 flex items-center justify-center font-cyber font-bold text-white text-xl neon-glow">
+                    NX
+                </div>
+            </div>
+            <h1 class="font-cyber text-xl sm:text-2xl font-bold text-center bg-gradient-to-r from-cyan-300 via-indigo-300 to-purple-300 bg-clip-text text-transparent mb-1">
+                NEXUS MESSENGER
+            </h1>
+            <p class="text-xs sm:text-sm text-center text-slate-400 mb-6">Protocole de communication sécurisé</p>
+
+            <div class="flex border-b border-slate-700/80 mb-6">
+                <button id="tab-login" type="button" onclick="switchAuthTab('login')" class="flex-1 py-2.5 text-sm sm:text-base font-semibold text-cyan-400 border-b-2 border-cyan-400 transition">Connexion</button>
+                <button id="tab-register" type="button" onclick="switchAuthTab('register')" class="flex-1 py-2.5 text-sm sm:text-base font-semibold text-slate-400 hover:text-slate-200 transition">Créer un compte</button>
             </div>
 
             <form id="auth-form" onsubmit="handleAuth(event)" class="space-y-4">
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Nom d'utilisateur</label>
-                    <input type="text" id="auth-username" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-base" placeholder="ex: admin">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Identifiant</label>
+                    <input type="text" id="auth-username" required class="w-full px-4 py-2.5 bg-slate-900/70 border border-slate-700 text-slate-100 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 focus:outline-none text-base transition" placeholder="ex: admin">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Mot de passe</label>
-                    <input type="password" id="auth-password" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-base" placeholder="••••••••">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Mot de passe</label>
+                    <input type="password" id="auth-password" required class="w-full px-4 py-2.5 bg-slate-900/70 border border-slate-700 text-slate-100 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 focus:outline-none text-base transition" placeholder="••••••••">
                 </div>
-                <div id="auth-alert" class="hidden p-3 rounded-lg text-sm"></div>
-                <button type="submit" id="auth-submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg transition">Se connecter</button>
+                <div id="auth-alert" class="hidden p-3 rounded-xl text-sm"></div>
+                <button type="submit" id="auth-submit-btn" class="w-full bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold py-3 rounded-xl transition shadow-lg shadow-cyan-500/20 active:scale-[0.99]">
+                    Se connecter
+                </button>
             </form>
         </div>
     </div>
 
     <!-- ÉCRAN PRINCIPAL -->
     <div id="app-screen" class="hidden flex-1 flex flex-col h-full overflow-hidden">
-        <header class="bg-white border-b border-slate-200 px-3 sm:px-6 py-2.5 sm:py-3 flex justify-between items-center shadow-sm gap-2">
-            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-                <span class="bg-indigo-600 text-white font-bold px-2.5 py-1 rounded-lg text-sm shrink-0">MP</span>
-                <h1 class="font-bold text-base sm:text-lg truncate hidden xs:block sm:block">Messagerie</h1>
-                <span id="current-user-badge" class="text-[11px] sm:text-xs bg-slate-100 text-slate-700 px-2 sm:px-2.5 py-1 rounded-full font-medium border border-slate-200 truncate"></span>
-            </div>
-            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                <button id="btn-admin-panel" type="button" onclick="toggleAdminModal(true)" class="hidden bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg transition shadow-sm">
-                    <span class="hidden sm:inline">Supervision </span>Admin
+        <header class="glass-panel border-b border-slate-800/80 px-3 sm:px-6 py-2.5 sm:py-3 flex justify-between items-center gap-2 z-20">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <span class="bg-gradient-to-tr from-indigo-600 to-cyan-400 text-white font-cyber font-bold px-2.5 py-1 rounded-lg text-sm shrink-0 neon-glow">NX</span>
+                <h1 class="font-cyber font-bold text-sm sm:text-base tracking-wide text-slate-100 truncate hidden sm:block">NEXUS</h1>
+                
+                <!-- Bouton Profil Utilisateur -->
+                <button type="button" onclick="toggleProfileModal(true)" title="Modifier mon profil et mot de passe" class="flex items-center gap-2 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 hover:border-cyan-500/50 pl-1.5 pr-3 py-1 rounded-full transition group min-w-0">
+                    <div id="header-avatar-wrapper" class="w-6 h-6 rounded-full overflow-hidden bg-indigo-600 flex items-center justify-center text-[11px] font-bold text-white shrink-0"></div>
+                    <span id="current-user-badge" class="text-[11px] sm:text-xs text-cyan-300 font-medium truncate"></span>
+                    <span class="text-[10px] text-slate-400 group-hover:text-cyan-400 transition">⚙</span>
                 </button>
-                <button type="button" onclick="logout()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs sm:text-sm font-semibold px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg transition">
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <button id="btn-admin-panel" type="button" onclick="toggleAdminModal(true)" class="hidden bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl transition shadow-lg shadow-amber-500/20 flex items-center gap-1.5">
+                    <span>⚡</span>
+                    <span class="hidden sm:inline">Console DB </span><span>Admin</span>
+                </button>
+                <button type="button" onclick="logout()" class="bg-slate-800/90 hover:bg-red-500/20 hover:text-red-300 hover:border-red-500/40 border border-slate-700 text-slate-300 text-xs sm:text-sm font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl transition">
                     Déconnexion
                 </button>
             </div>
         </header>
 
         <div class="flex-1 flex overflow-hidden relative">
-            <!-- LISTE DES CONTACTS (Plein écran sur mobile tant qu'aucun contact n'est choisi) -->
-            <aside id="contacts-sidebar" class="w-full md:w-72 lg:w-80 bg-white border-r border-slate-200 flex flex-col shrink-0">
-                <div class="p-3 sm:p-4 border-b border-slate-100 flex justify-between items-center">
-                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Utilisateurs autorisés</h2>
+            <!-- LISTE DES CONTACTS AVEC APERÇU DES MESSAGES -->
+            <aside id="contacts-sidebar" class="w-full md:w-80 lg:w-96 glass-panel border-r border-slate-800/80 flex flex-col shrink-0">
+                <div class="p-3 sm:p-4 border-b border-slate-800/80 space-y-2.5">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-[11px] font-cyber font-bold uppercase tracking-widest text-cyan-400">Canaux & Contacts</h2>
+                        <span id="contacts-count" class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full">0</span>
+                    </div>
+                    <input type="text" id="contact-search" oninput="renderContactsList()" placeholder="Rechercher un utilisateur ou un message..." class="w-full px-3 py-1.5 bg-slate-900/70 border border-slate-700/80 rounded-lg text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition">
                 </div>
-                <div id="users-list" class="flex-1 overflow-y-auto divide-y divide-slate-100"></div>
+                <div id="users-list" class="flex-1 overflow-y-auto divide-y divide-slate-800/60"></div>
             </aside>
 
-            <!-- ZONE DE DISCUSSION (Cachée sur mobile tant qu'aucun contact n'est sélectionné) -->
-            <main id="chat-main" class="hidden md:flex flex-1 flex-col bg-slate-50 w-full min-w-0">
-                <div class="bg-white border-b border-slate-200 px-3 sm:px-6 py-3 sm:py-4 flex items-center gap-2 sm:gap-3">
-                    <button type="button" onclick="closeMobileChat()" class="md:hidden text-indigo-600 hover:bg-indigo-50 px-2.5 py-1 rounded-lg text-sm font-bold shrink-0">
-                        ← Retour
-                    </button>
-                    <div id="chat-header" class="font-semibold text-sm sm:text-base text-slate-700 truncate">
-                        Sélectionnez un utilisateur à gauche pour démarrer une conversation
+            <!-- ZONE DE DISCUSSION -->
+            <main id="chat-main" class="hidden md:flex flex-1 flex-col bg-slate-950/40 w-full min-w-0 relative">
+                <div class="glass-panel border-b border-slate-800/80 px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                        <button type="button" onclick="closeMobileChat()" class="md:hidden text-cyan-400 hover:bg-cyan-500/10 border border-cyan-500/30 px-2.5 py-1 rounded-lg text-xs font-bold shrink-0">
+                            ← Retour
+                        </button>
+                        <div id="chat-header-avatar" class="hidden w-9 h-9 rounded-full overflow-hidden bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center font-bold text-white text-sm shrink-0"></div>
+                        <div class="min-w-0">
+                            <div id="chat-header" class="font-semibold text-sm sm:text-base text-slate-100 truncate">
+                                Sélectionnez un contact à gauche pour ouvrir le canal
+                            </div>
+                            <div id="chat-sub-header" class="text-[11px] text-slate-400 truncate hidden"></div>
+                        </div>
                     </div>
                 </div>
-                <div id="messages-container" class="flex-1 p-3 sm:p-6 overflow-y-auto space-y-3"></div>
-                <form id="message-form" onsubmit="sendMessage(event)" class="hidden bg-white border-t border-slate-200 p-2.5 sm:p-4 flex gap-2 sm:gap-3">
-                    <input type="text" id="message-input" required autocomplete="off" placeholder="Écrivez votre message..." class="flex-1 min-w-0 px-3 sm:px-4 py-2 sm:py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-base">
-                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 sm:px-6 py-2 sm:py-2.5 rounded-lg transition text-sm sm:text-base shrink-0">Envoyer</button>
+
+                <div id="messages-container" class="flex-1 p-3 sm:p-6 overflow-y-auto space-y-3">
+                    <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 p-6">
+                        <div class="w-16 h-16 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-center justify-center text-2xl mb-3 text-cyan-400">💬</div>
+                        <p class="text-sm font-medium text-slate-400">Cliquez sur un aperçu de conversation à gauche</p>
+                        <p class="text-xs text-slate-500 mt-1">L'intégralité de l'historique s'affichera ici en temps réel.</p>
+                    </div>
+                </div>
+
+                <form id="message-form" onsubmit="sendMessage(event)" class="hidden glass-panel border-t border-slate-800/80 p-2.5 sm:p-4 flex gap-2 sm:gap-3">
+                    <input type="text" id="message-input" required autocomplete="off" placeholder="Transmettre un message chiffré..." class="flex-1 min-w-0 px-3.5 sm:px-4 py-2.5 bg-slate-900/80 border border-slate-700 text-slate-100 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 focus:outline-none text-sm sm:text-base transition">
+                    <button type="submit" class="bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold px-4 sm:px-6 py-2.5 rounded-xl transition shadow-lg shadow-cyan-500/20 text-sm sm:text-base shrink-0 active:scale-95">
+                        Envoyer
+                    </button>
                 </form>
             </main>
         </div>
     </div>
 
-    <!-- MODALE SUPERVISION ADMIN -->
-    <div id="admin-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 z-50">
-        <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] sm:max-h-[85vh] flex flex-col overflow-hidden">
-            <div class="px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
-                <h2 class="text-base sm:text-lg font-bold text-slate-800 truncate">Panneau de Supervision Administrateur</h2>
-                <button type="button" onclick="toggleAdminModal(false)" class="text-slate-400 hover:text-slate-700 font-bold text-2xl leading-none px-2">×</button>
+    <!-- MODALE PROFIL UTILISATEUR (Photo, Nom, Bio, Mot de passe) -->
+    <div id="profile-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 z-50">
+        <div class="glass-panel rounded-2xl shadow-2xl w-full max-w-lg border border-cyan-500/30 overflow-hidden animate-modal">
+            <div class="px-5 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-900/60">
+                <h2 class="font-cyber text-sm sm:text-base font-bold text-cyan-300">Configuration du Profil</h2>
+                <button type="button" onclick="toggleProfileModal(false)" class="text-slate-400 hover:text-white text-2xl leading-none px-2">×</button>
             </div>
-            
-            <div class="p-4 sm:p-6 overflow-y-auto space-y-6 sm:space-y-8">
-                <div>
-                    <h3 class="font-bold text-sm sm:text-base text-slate-700 mb-3">Gestion des Comptes Utilisateurs</h3>
-                    <div class="border border-slate-200 rounded-lg overflow-x-auto">
-                        <table class="w-full text-left text-xs sm:text-sm min-w-[420px]">
-                            <thead class="bg-slate-100 text-slate-600 border-b border-slate-200">
-                                <tr>
-                                    <th class="p-2.5 sm:p-3">Utilisateur</th>
-                                    <th class="p-2.5 sm:p-3">Statut</th>
-                                    <th class="p-2.5 sm:p-3 text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="admin-users-table" class="divide-y divide-slate-200"></tbody>
-                        </table>
+
+            <form onsubmit="saveUserProfile(event)" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+                <!-- Photo de profil -->
+                <div class="flex items-center gap-4">
+                    <div id="profile-avatar-preview" class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-2xl font-bold text-white overflow-hidden border-2 border-cyan-400/50 shrink-0"></div>
+                    <div class="space-y-2 flex-1 min-w-0">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Photo de profil</label>
+                        <div class="flex flex-wrap gap-2">
+                            <label class="cursor-pointer bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+                                Importer une image
+                                <input type="file" id="profile-avatar-file" accept="image/*" onchange="handleAvatarFileChange(event)" class="hidden">
+                            </label>
+                            <button type="button" onclick="clearAvatar()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg text-xs transition">Retirer</button>
+                        </div>
+                        <input type="url" id="profile-avatar-url" placeholder="Ou collez une URL d'image (https://...)" oninput="previewAvatarUrl(this.value)" class="w-full px-3 py-1.5 bg-slate-900/70 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+                    </div>
+                </div>
+
+                <!-- Informations du profil -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Identifiant (Login)</label>
+                        <input type="text" id="profile-username" required class="w-full px-3 py-2 bg-slate-900/70 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Nom affiché</label>
+                        <input type="text" id="profile-display-name" placeholder="Ex: Alex Mercer" class="w-full px-3 py-2 bg-slate-900/70 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-cyan-500">
                     </div>
                 </div>
 
                 <div>
-                    <h3 class="font-bold text-sm sm:text-base text-slate-700 mb-3">Journal Global de tous les Messages (Temps réel)</h3>
-                    <div class="border border-slate-200 rounded-lg overflow-x-auto max-h-64 overflow-y-auto">
-                        <table class="w-full text-left text-xs sm:text-sm min-w-[500px]">
-                            <thead class="bg-slate-100 text-slate-600 border-b border-slate-200 sticky top-0">
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Statut / Bio</label>
+                    <input type="text" id="profile-bio" placeholder="Disponible sur le réseau Nexus..." class="w-full px-3 py-2 bg-slate-900/70 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-cyan-500">
+                </div>
+
+                <!-- Changement de mot de passe -->
+                <div class="pt-3 border-t border-slate-800 space-y-3">
+                    <h3 class="text-xs font-cyber uppercase tracking-wider text-indigo-300">Sécurité & Mot de passe</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Nouveau mot de passe</label>
+                            <input type="password" id="profile-new-password" placeholder="Laisser vide si inchangé" class="w-full px-3 py-2 bg-slate-900/70 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Confirmer le mot de passe</label>
+                            <input type="password" id="profile-confirm-password" placeholder="Confirmer" class="w-full px-3 py-2 bg-slate-900/70 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-cyan-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="profile-alert" class="hidden p-3 rounded-xl text-xs"></div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="toggleProfileModal(false)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold">Annuler</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-cyan-500/20">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE SUPERVISION & ÉDITEUR INTÉGRAL DE BASE DE DONNÉES ADMIN -->
+    <div id="admin-modal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 z-50">
+        <div class="glass-panel rounded-2xl shadow-2xl w-full max-w-6xl max-h-[92vh] flex flex-col border border-amber-500/30 overflow-hidden animate-modal">
+            <div class="px-4 sm:px-6 py-3.5 border-b border-slate-800 flex flex-wrap justify-between items-center gap-2 bg-slate-900/70">
+                <div class="flex items-center gap-3">
+                    <span class="text-amber-400 text-lg">⚡</span>
+                    <h2 class="font-cyber text-sm sm:text-base font-bold text-amber-300">CONSOLE BASE DE DONNÉES (ADMIN)</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="refreshAdminData()" class="bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+                        ↻ Actualiser DB
+                    </button>
+                    <button type="button" onclick="toggleAdminModal(false)" class="text-slate-400 hover:text-white font-bold text-2xl leading-none px-2">×</button>
+                </div>
+            </div>
+
+            <!-- Onglets de navigation de la base de données -->
+            <div class="flex border-b border-slate-800 bg-slate-900/40 px-4">
+                <button type="button" id="admin-tab-users" onclick="switchAdminTab('users')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-400 border-b-2 border-amber-400 transition">
+                    Table: users (<span id="admin-users-count">0</span>)
+                </button>
+                <button type="button" id="admin-tab-messages" onclick="switchAdminTab('messages')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition">
+                    Table: messages (<span id="admin-messages-count">0</span>)
+                </button>
+            </div>
+            
+            <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
+                <!-- SECTION TABLE USERS -->
+                <div id="admin-panel-users" class="space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <p class="text-xs text-slate-400">Modifiez directement n'importe quel champ utilisateur (pseudo, mot de passe, rôle, statut, avatar) ou créez un enregistrement.</p>
+                        <button type="button" onclick="openAdminCreateUser()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+                            + Nouvel utilisateur
+                        </button>
+                    </div>
+
+                    <div class="border border-slate-800 rounded-xl overflow-x-auto">
+                        <table class="w-full text-left text-xs min-w-[760px]">
+                            <thead class="bg-slate-900/90 text-slate-400 border-b border-slate-800 uppercase">
                                 <tr>
-                                    <th class="p-2.5 sm:p-3">De</th>
-                                    <th class="p-2.5 sm:p-3">À</th>
-                                    <th class="p-2.5 sm:p-3">Message</th>
-                                    <th class="p-2.5 sm:p-3">Date</th>
+                                    <th class="p-3">ID</th>
+                                    <th class="p-3">Avatar & Pseudo</th>
+                                    <th class="p-3">Nom affiché</th>
+                                    <th class="p-3">Mot de passe</th>
+                                    <th class="p-3">Rôle</th>
+                                    <th class="p-3">Statut</th>
+                                    <th class="p-3 text-right">Actions DB</th>
                                 </tr>
                             </thead>
-                            <tbody id="admin-messages-table" class="divide-y divide-slate-200"></tbody>
+                            <tbody id="admin-users-table" class="divide-y divide-slate-800/70"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SECTION TABLE MESSAGES -->
+                <div id="admin-panel-messages" class="hidden space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <p class="text-xs text-slate-400">Visualisez, modifiez, supprimez ou injectez des messages dans l'intégralité de la table <code class="text-cyan-400">messages</code>.</p>
+                        <button type="button" onclick="openAdminCreateMessage()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+                            + Injecter un message
+                        </button>
+                    </div>
+
+                    <div class="border border-slate-800 rounded-xl overflow-x-auto max-h-[55vh] overflow-y-auto">
+                        <table class="w-full text-left text-xs min-w-[720px]">
+                            <thead class="bg-slate-900/95 text-slate-400 border-b border-slate-800 sticky top-0 uppercase">
+                                <tr>
+                                    <th class="p-3">ID</th>
+                                    <th class="p-3">Expéditeur</th>
+                                    <th class="p-3">Destinataire</th>
+                                    <th class="p-3">Contenu du message</th>
+                                    <th class="p-3">Date</th>
+                                    <th class="p-3 text-right">Actions DB</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-messages-table" class="divide-y divide-slate-800/70"></tbody>
                         </table>
                     </div>
                 </div>
@@ -126,9 +344,20 @@
         </div>
     </div>
 
+    <!-- MODALE ÉDITEUR D'ENREGISTREMENT DB (ADMIN) -->
+    <div id="admin-record-modal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 z-[60]">
+        <div class="glass-panel rounded-2xl shadow-2xl w-full max-w-md border border-cyan-500/40 overflow-hidden animate-modal">
+            <div class="px-5 py-3.5 border-b border-slate-800 flex justify-between items-center bg-slate-900/80">
+                <h3 id="admin-record-title" class="font-cyber text-sm font-bold text-cyan-300">Éditer l'enregistrement</h3>
+                <button type="button" onclick="closeAdminRecordModal()" class="text-slate-400 hover:text-white text-xl leading-none">×</button>
+            </div>
+            <form id="admin-record-form" onsubmit="submitAdminRecord(event)" class="p-5 space-y-3.5"></form>
+        </div>
+    </div>
+
     <script>
         // ==========================================
-        // 1. CONFIGURATION SUPABASE (METTEZ VOS CLÉS ICI)
+        // 1. CONFIGURATION SUPABASE
         // ==========================================
         const SUPABASE_URL = 'https://wdcokszrkkppgyubmchd.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_v6JCYag-YsJGjQuZwaRWIg_43-qK38D';
@@ -144,8 +373,52 @@
         let currentUser = null;
         let selectedContact = null;
         let allUsersCache = [];
-        let unreadCounts = {}; // Stocke les marques de messages reçus par compte
+        let userConversationsCache = {}; // { contactId: { lastMessage, unreadCount } }
+        let unreadCounts = {};
+        let currentLoadToken = 0; // Évite les race conditions lors du changement rapide de contact
+        let pendingAvatarData = null;
+        let adminRecordContext = null;
 
+        // ==========================================
+        // UTILITAIRES PROFIL & AVATAR
+        // ==========================================
+        function getLocalProfileExtras(userId) {
+            try {
+                return JSON.parse(localStorage.getItem(`nexus_profile_${userId}`) || '{}');
+            } catch {
+                return {};
+            }
+        }
+
+        function saveLocalProfileExtras(userId, extras) {
+            const existing = getLocalProfileExtras(userId);
+            localStorage.setItem(`nexus_profile_${userId}`, JSON.stringify({ ...existing, ...extras }));
+        }
+
+        function enrichUserWithProfile(user) {
+            if (!user) return user;
+            const extras = getLocalProfileExtras(user.id);
+            return {
+                ...user,
+                avatar_url: user.avatar_url || extras.avatar_url || '',
+                display_name: user.display_name || extras.display_name || '',
+                bio: user.bio || extras.bio || ''
+            };
+        }
+
+        function renderAvatarHTML(user, sizeClasses = 'w-10 h-10 text-sm') {
+            const u = enrichUserWithProfile(user);
+            const initials = (u.display_name || u.username || '?').slice(0, 2).toUpperCase();
+            if (u.avatar_url) {
+                return `<img src="${escapeHTML(u.avatar_url)}" alt="${escapeHTML(u.username)}" class="${sizeClasses} object-cover rounded-full" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <span style="display:none" class="${sizeClasses} items-center justify-center font-bold">${initials}</span>`;
+            }
+            return `<span>${initials}</span>`;
+        }
+
+        // ==========================================
+        // AUTHENTIFICATION
+        // ==========================================
         function switchAuthTab(mode) {
             authMode = mode;
             const tabLogin = document.getElementById('tab-login');
@@ -154,12 +427,12 @@
             hideAlert();
 
             if (mode === 'login') {
-                tabLogin.className = 'flex-1 py-2 text-sm sm:text-base font-semibold text-indigo-600 border-b-2 border-indigo-600';
-                tabRegister.className = 'flex-1 py-2 text-sm sm:text-base font-semibold text-slate-400 hover:text-slate-600';
+                tabLogin.className = 'flex-1 py-2.5 text-sm sm:text-base font-semibold text-cyan-400 border-b-2 border-cyan-400 transition';
+                tabRegister.className = 'flex-1 py-2.5 text-sm sm:text-base font-semibold text-slate-400 hover:text-slate-200 transition';
                 submitBtn.textContent = 'Se connecter';
             } else {
-                tabRegister.className = 'flex-1 py-2 text-sm sm:text-base font-semibold text-indigo-600 border-b-2 border-indigo-600';
-                tabLogin.className = 'flex-1 py-2 text-sm sm:text-base font-semibold text-slate-400 hover:text-slate-600';
+                tabRegister.className = 'flex-1 py-2.5 text-sm sm:text-base font-semibold text-cyan-400 border-b-2 border-cyan-400 transition';
+                tabLogin.className = 'flex-1 py-2.5 text-sm sm:text-base font-semibold text-slate-400 hover:text-slate-200 transition';
                 submitBtn.textContent = 'Créer mon compte';
             }
         }
@@ -167,7 +440,7 @@
         function showAlert(message, isError = true) {
             const alertBox = document.getElementById('auth-alert');
             alertBox.textContent = message;
-            alertBox.className = `p-3 rounded-lg text-sm ${isError ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}`;
+            alertBox.className = `p-3 rounded-xl text-sm border ${isError ? 'bg-red-500/15 border-red-500/40 text-red-300' : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'}`;
             alertBox.classList.remove('hidden');
         }
 
@@ -180,7 +453,7 @@
             hideAlert();
 
             if (!db) {
-                return showAlert("Clés Supabase non configurées dans index.html.");
+                return showAlert("Clés Supabase non configurées.");
             }
 
             const username = document.getElementById('auth-username').value.trim().toLowerCase();
@@ -208,16 +481,18 @@
                 if (!user) return showAlert("Identifiants incorrects.");
                 if (!user.is_approved) return showAlert("Votre compte n'a pas encore été autorisé par l'administrateur.");
 
-                currentUser = user;
-                localStorage.setItem('chat_session', JSON.stringify(user));
+                currentUser = enrichUserWithProfile(user);
+                localStorage.setItem('chat_session', JSON.stringify(currentUser));
                 initApp();
             }
         }
 
         function logout() {
+            if (db) db.removeAllChannels();
             currentUser = null;
             selectedContact = null;
             unreadCounts = {};
+            userConversationsCache = {};
             localStorage.removeItem('chat_session');
             closeMobileChat();
             document.getElementById('app-screen').classList.add('hidden');
@@ -225,10 +500,13 @@
             document.getElementById('auth-form').reset();
         }
 
+        // ==========================================
+        // INITIALISATION & APERÇUS DES CONVERSATIONS
+        // ==========================================
         async function initApp() {
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
-            document.getElementById('current-user-badge').textContent = `@${currentUser.username} (${currentUser.role})`;
+            updateHeaderUserUI();
 
             if (currentUser.role === 'admin') {
                 document.getElementById('btn-admin-panel').classList.remove('hidden');
@@ -236,44 +514,127 @@
                 document.getElementById('btn-admin-panel').classList.add('hidden');
             }
 
-            await loadUsers();
+            await loadUsersAndPreviews();
             setupRealtime();
         }
 
-        async function loadUsers() {
-            const { data: users } = await db.from('users').select('*').order('username', { ascending: true });
-            allUsersCache = users || [];
+        function updateHeaderUserUI() {
+            currentUser = enrichUserWithProfile(currentUser);
+            const label = currentUser.display_name ? `${currentUser.display_name} (@${currentUser.username})` : `@${currentUser.username}`;
+            document.getElementById('current-user-badge').textContent = `${label} • ${currentUser.role}`;
+            document.getElementById('header-avatar-wrapper').innerHTML = renderAvatarHTML(currentUser, 'w-6 h-6 text-[10px]');
+        }
 
+        async function loadUsersAndPreviews() {
+            const [{ data: users }, { data: myMessages }] = await Promise.all([
+                db.from('users').select('*').order('username', { ascending: true }),
+                db.from('messages')
+                    .select('*')
+                    .or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`)
+                    .order('created_at', { ascending: false })
+            ]);
+
+            allUsersCache = (users || []).map(enrichUserWithProfile);
+
+            // Construire l'aperçu du dernier message échangé avec chaque contact
+            const latestByContact = {};
+            (myMessages || []).forEach(msg => {
+                const partnerId = msg.sender_id === currentUser.id ? msg.receiver_id : msg.sender_id;
+                if (!latestByContact[partnerId]) {
+                    latestByContact[partnerId] = msg;
+                }
+            });
+            userConversationsCache = latestByContact;
+
+            renderContactsList();
+            if (currentUser.role === 'admin') renderAdminUsers();
+        }
+
+        function renderContactsList() {
             const usersListEl = document.getElementById('users-list');
+            const searchTerm = (document.getElementById('contact-search')?.value || '').trim().toLowerCase();
             usersListEl.innerHTML = '';
 
-            const approvedContacts = allUsersCache.filter(u => u.is_approved && u.id !== currentUser.id);
+            let approvedContacts = allUsersCache.filter(u => u.is_approved && u.id !== currentUser.id);
 
-            if (approvedContacts.length === 0) {
-                usersListEl.innerHTML = `<p class="p-4 text-sm text-slate-400">Aucun autre utilisateur autorisé pour le moment.</p>`;
-            } else {
-                approvedContacts.forEach(user => {
-                    const isSelected = selectedContact && selectedContact.id === user.id;
-                    const unread = unreadCounts[user.id] || 0;
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = `w-full text-left px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 transition ${isSelected ? 'bg-indigo-50 border-r-4 border-indigo-600' : unread > 0 ? 'bg-emerald-50/60' : ''}`;
-                    btn.onclick = () => selectContact(user);
-                    btn.innerHTML = `
-                        <div class="flex items-center gap-2 min-w-0">
-                            ${unread > 0 ? '<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" title="Nouveau message"></span>' : ''}
-                            <span class="${unread > 0 ? 'font-bold text-slate-900' : 'font-medium text-slate-700'} truncate">@${escapeHTML(user.username)}</span>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            ${unread > 0 ? `<span class="text-[11px] bg-emerald-600 text-white px-2 py-0.5 rounded-full font-bold shadow-sm">+${unread}</span>` : ''}
-                            ${user.role === 'admin' ? '<span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">ADMIN</span>' : ''}
-                        </div>
-                    `;
-                    usersListEl.appendChild(btn);
+            // Trier les contacts par date du dernier message échangé (les plus récents en haut)
+            approvedContacts.sort((a, b) => {
+                const msgA = userConversationsCache[a.id];
+                const msgB = userConversationsCache[b.id];
+                if (msgA && msgB) return new Date(msgB.created_at) - new Date(msgA.created_at);
+                if (msgA) return -1;
+                if (msgB) return 1;
+                return a.username.localeCompare(b.username);
+            });
+
+            if (searchTerm) {
+                approvedContacts = approvedContacts.filter(u => {
+                    const lastMsg = userConversationsCache[u.id]?.content?.toLowerCase() || '';
+                    return u.username.toLowerCase().includes(searchTerm) ||
+                           (u.display_name || '').toLowerCase().includes(searchTerm) ||
+                           lastMsg.includes(searchTerm);
                 });
             }
 
-            if (currentUser.role === 'admin') renderAdminUsers();
+            document.getElementById('contacts-count').textContent = approvedContacts.length;
+
+            if (approvedContacts.length === 0) {
+                usersListEl.innerHTML = `<p class="p-6 text-center text-xs text-slate-500">Aucun contact ou aperçu trouvé.</p>`;
+                return;
+            }
+
+            approvedContacts.forEach(user => {
+                const isSelected = selectedContact && selectedContact.id === user.id;
+                const unread = unreadCounts[user.id] || 0;
+                const lastMsg = userConversationsCache[user.id];
+
+                let previewText = '<span class="italic text-slate-500">Aucun message — Cliquez pour démarrer</span>';
+                let timeText = '';
+
+                if (lastMsg) {
+                    const prefix = lastMsg.sender_id === currentUser.id ? '<span class="text-cyan-400">Vous :</span> ' : '';
+                    previewText = `${prefix}${escapeHTML(lastMsg.content)}`;
+                    timeText = new Date(lastMsg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                }
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-full text-left px-3.5 py-3 flex items-center gap-3 transition relative group ${
+                    isSelected
+                        ? 'bg-gradient-to-r from-indigo-600/25 to-cyan-500/15 border-l-4 border-cyan-400'
+                        : unread > 0
+                            ? 'bg-emerald-500/10 hover:bg-slate-800/60'
+                            : 'hover:bg-slate-800/50'
+                }`;
+                btn.onclick = () => selectContact(user);
+
+                btn.innerHTML = `
+                    <div class="relative shrink-0">
+                        <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center font-bold text-white text-sm overflow-hidden border border-slate-700 group-hover:border-cyan-400/60 transition">
+                            ${renderAvatarHTML(user, 'w-11 h-11 text-sm')}
+                        </div>
+                        ${unread > 0 ? '<span class="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-slate-900 animate-ping"></span><span class="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-slate-900"></span>' : ''}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="${unread > 0 ? 'font-bold text-white' : 'font-semibold text-slate-200'} text-sm truncate">
+                                    ${escapeHTML(user.display_name || '@' + user.username)}
+                                </span>
+                                ${user.role === 'admin' ? '<span class="text-[9px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.2 rounded font-cyber">ADMIN</span>' : ''}
+                            </div>
+                            <span class="text-[10px] text-slate-500 shrink-0">${timeText}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 mt-0.5">
+                            <p class="text-xs ${unread > 0 ? 'text-slate-200 font-medium' : 'text-slate-400'} truncate">
+                                ${previewText}
+                            </p>
+                            ${unread > 0 ? `<span class="text-[10px] bg-emerald-500 text-slate-950 px-1.5 py-0.5 rounded-full font-bold shrink-0">+${unread}</span>` : ''}
+                        </div>
+                    </div>
+                `;
+                usersListEl.appendChild(btn);
+            });
         }
 
         function closeMobileChat() {
@@ -281,46 +642,76 @@
             document.getElementById('contacts-sidebar').classList.remove('hidden');
             document.getElementById('chat-main').classList.add('hidden');
             document.getElementById('chat-main').classList.remove('flex');
-            loadUsers();
+            renderContactsList();
         }
 
         async function selectContact(user) {
-            selectedContact = user;
-            // Effacer la marque sur ce compte dès l'ouverture de la discussion
+            selectedContact = enrichUserWithProfile(user);
             delete unreadCounts[user.id];
 
-            // Basculer l'affichage sur mobile
             document.getElementById('contacts-sidebar').classList.add('hidden');
             document.getElementById('contacts-sidebar').classList.add('md:flex');
             document.getElementById('chat-main').classList.remove('hidden');
             document.getElementById('chat-main').classList.add('flex');
 
-            document.getElementById('chat-header').textContent = `Discussion avec @${user.username}`;
+            const headerAvatar = document.getElementById('chat-header-avatar');
+            headerAvatar.classList.remove('hidden');
+            headerAvatar.innerHTML = renderAvatarHTML(selectedContact, 'w-9 h-9 text-sm');
+
+            document.getElementById('chat-header').textContent = selectedContact.display_name
+                ? `${selectedContact.display_name} (@${selectedContact.username})`
+                : `@${selectedContact.username}`;
+
+            const subHeader = document.getElementById('chat-sub-header');
+            if (selectedContact.bio) {
+                subHeader.textContent = selectedContact.bio;
+                subHeader.classList.remove('hidden');
+            } else {
+                subHeader.classList.add('hidden');
+            }
+
             document.getElementById('message-form').classList.remove('hidden');
-            loadUsers();
+            renderContactsList();
             await loadMessages();
         }
 
         async function loadMessages() {
             if (!selectedContact) return;
+            const loadToken = ++currentLoadToken;
 
             const { data: messages } = await db.from('messages')
                 .select('*')
                 .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${selectedContact.id}),and(sender_id.eq.${selectedContact.id},receiver_id.eq.${currentUser.id})`)
                 .order('created_at', { ascending: true });
 
+            // Si l'utilisateur a changé de contact pendant le chargement, ignorer cette réponse
+            if (loadToken !== currentLoadToken) return;
+
             const container = document.getElementById('messages-container');
             container.innerHTML = '';
 
-            (messages || []).forEach(msg => {
+            if (!messages || messages.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center text-slate-500">
+                        <p class="text-xs uppercase tracking-widest font-cyber text-cyan-400/70">Canal initialisé</p>
+                        <p class="text-sm text-slate-400 mt-1">Envoyez le premier message à @${escapeHTML(selectedContact.username)}</p>
+                    </div>`;
+                return;
+            }
+
+            messages.forEach(msg => {
                 const isMine = msg.sender_id === currentUser.id;
                 const div = document.createElement('div');
-                div.className = `flex ${isMine ? 'justify-end' : 'justify-start'}`;
+                div.className = `flex ${isMine ? 'justify-end' : 'justify-start'} animate-msg`;
                 div.innerHTML = `
-                    <div class="max-w-[82%] sm:max-w-md px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl shadow-sm text-sm break-words ${isMine ? 'bg-indigo-600 text-white rounded-br-none' : 'bg-white text-slate-800 border border-slate-200 rounded-bl-none'}">
-                        <p>${escapeHTML(msg.content)}</p>
+                    <div class="max-w-[82%] sm:max-w-md px-4 py-2.5 rounded-2xl text-sm break-words shadow-lg ${
+                        isMine
+                            ? 'bg-gradient-to-br from-indigo-600 to-cyan-600 text-white rounded-br-none shadow-cyan-500/10'
+                            : 'glass-card text-slate-100 rounded-bl-none'
+                    }">
+                        <p class="leading-relaxed">${escapeHTML(msg.content)}</p>
                         <span class="block text-[10px] mt-1 opacity-70 text-right">
-                            ${new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            ${new Date(msg.created_at).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
                         </span>
                     </div>
                 `;
@@ -339,48 +730,249 @@
             if (!content) return;
 
             input.value = '';
-            await db.from('messages').insert([{
+            const { data: inserted } = await db.from('messages').insert([{
                 sender_id: currentUser.id,
                 receiver_id: selectedContact.id,
                 content: content
-            }]);
+            }]).select().single();
 
+            if (inserted) {
+                userConversationsCache[selectedContact.id] = inserted;
+                renderContactsList();
+            }
             await loadMessages();
         }
 
-        function toggleAdminModal(show) {
-            const modal = document.getElementById('admin-modal');
+        // ==========================================
+        // GESTION DU PROFIL UTILISATEUR (Avatar, Infos, Mot de passe)
+        // ==========================================
+        function toggleProfileModal(show) {
+            const modal = document.getElementById('profile-modal');
+            const alertBox = document.getElementById('profile-alert');
+            alertBox.classList.add('hidden');
+
             if (show) {
+                currentUser = enrichUserWithProfile(currentUser);
+                pendingAvatarData = currentUser.avatar_url || '';
+                document.getElementById('profile-username').value = currentUser.username || '';
+                document.getElementById('profile-display-name').value = currentUser.display_name || '';
+                document.getElementById('profile-bio').value = currentUser.bio || '';
+                document.getElementById('profile-avatar-url').value = currentUser.avatar_url?.startsWith('http') ? currentUser.avatar_url : '';
+                document.getElementById('profile-new-password').value = '';
+                document.getElementById('profile-confirm-password').value = '';
+                updateProfileAvatarPreview(pendingAvatarData);
                 modal.classList.remove('hidden');
-                renderAdminUsers();
-                loadAllMessagesForAdmin();
             } else {
                 modal.classList.add('hidden');
             }
         }
 
+        function updateProfileAvatarPreview(src) {
+            const preview = document.getElementById('profile-avatar-preview');
+            if (src) {
+                preview.innerHTML = `<img src="${escapeHTML(src)}" class="w-full h-full object-cover" alt="Avatar">`;
+            } else {
+                const initials = (currentUser.display_name || currentUser.username || '?').slice(0, 2).toUpperCase();
+                preview.innerHTML = `<span>${initials}</span>`;
+            }
+        }
+
+        function previewAvatarUrl(url) {
+            pendingAvatarData = url.trim();
+            updateProfileAvatarPreview(pendingAvatarData);
+        }
+
+        function clearAvatar() {
+            pendingAvatarData = '';
+            document.getElementById('profile-avatar-url').value = '';
+            document.getElementById('profile-avatar-file').value = '';
+            updateProfileAvatarPreview('');
+        }
+
+        function handleAvatarFileChange(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+
+            // Compression automatique via Canvas (160x160 JPEG) pour garantir un stockage rapide et léger
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const size = 160;
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    const minSide = Math.min(img.width, img.height);
+                    const sx = (img.width - minSide) / 2;
+                    const sy = (img.height - minSide) / 2;
+                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                    pendingAvatarData = canvas.toDataURL('image/jpeg', 0.82);
+                    document.getElementById('profile-avatar-url').value = '';
+                    updateProfileAvatarPreview(pendingAvatarData);
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function saveUserProfile(e) {
+            e.preventDefault();
+            const alertBox = document.getElementById('profile-alert');
+            alertBox.classList.add('hidden');
+
+            const newUsername = document.getElementById('profile-username').value.trim().toLowerCase();
+            const displayName = document.getElementById('profile-display-name').value.trim();
+            const bio = document.getElementById('profile-bio').value.trim();
+            const newPass = document.getElementById('profile-new-password').value;
+            const confirmPass = document.getElementById('profile-confirm-password').value;
+
+            if (!newUsername) {
+                alertBox.textContent = "L'identifiant ne peut pas être vide.";
+                alertBox.className = "p-3 rounded-xl text-xs bg-red-500/20 border border-red-500/40 text-red-300";
+                alertBox.classList.remove('hidden');
+                return;
+            }
+
+            if (newPass && newPass !== confirmPass) {
+                alertBox.textContent = "Les deux mots de passe ne correspondent pas.";
+                alertBox.className = "p-3 rounded-xl text-xs bg-red-500/20 border border-red-500/40 text-red-300";
+                alertBox.classList.remove('hidden');
+                return;
+            }
+
+            // Vérifier disponibilité du nouveau pseudo si modifié
+            if (newUsername !== currentUser.username) {
+                const { data: dup } = await db.from('users').select('id').eq('username', newUsername).neq('id', currentUser.id).maybeSingle();
+                if (dup) {
+                    alertBox.textContent = "Cet identifiant est déjà utilisé par un autre compte.";
+                    alertBox.className = "p-3 rounded-xl text-xs bg-red-500/20 border border-red-500/40 text-red-300";
+                    alertBox.classList.remove('hidden');
+                    return;
+                }
+            }
+
+            const basePayload = { username: newUsername };
+            if (newPass) basePayload.password = newPass;
+
+            const extendedPayload = {
+                ...basePayload,
+                avatar_url: pendingAvatarData,
+                display_name: displayName,
+                bio: bio
+            };
+
+            // Sauvegarde locale de secours immédiate
+            saveLocalProfileExtras(currentUser.id, {
+                avatar_url: pendingAvatarData,
+                display_name: displayName,
+                bio: bio
+            });
+
+            // Tentative de mise à jour complète dans Supabase (avec fallback si les colonnes optionnelles n'existent pas encore)
+            let { data: updatedUser, error } = await db.from('users').update(extendedPayload).eq('id', currentUser.id).select().single();
+            if (error) {
+                const fallbackRes = await db.from('users').update(basePayload).eq('id', currentUser.id).select().single();
+                if (fallbackRes.error) {
+                    alertBox.textContent = "Erreur lors de la mise à jour : " + fallbackRes.error.message;
+                    alertBox.className = "p-3 rounded-xl text-xs bg-red-500/20 border border-red-500/40 text-red-300";
+                    alertBox.classList.remove('hidden');
+                    return;
+                }
+                updatedUser = fallbackRes.data;
+            }
+
+            currentUser = enrichUserWithProfile({ ...currentUser, ...updatedUser, avatar_url: pendingAvatarData, display_name: displayName, bio: bio });
+            localStorage.setItem('chat_session', JSON.stringify(currentUser));
+            updateHeaderUserUI();
+            await loadUsersAndPreviews();
+
+            alertBox.textContent = "Profil et paramètres mis à jour avec succès !";
+            alertBox.className = "p-3 rounded-xl text-xs bg-emerald-500/20 border border-emerald-500/40 text-emerald-300";
+            alertBox.classList.remove('hidden');
+
+            setTimeout(() => toggleProfileModal(false), 900);
+        }
+
+        // ==========================================
+        // CONSOLE ADMIN INTÉGRALE (CRUD USERS & MESSAGES)
+        // ==========================================
+        function switchAdminTab(tab) {
+            const tabUsers = document.getElementById('admin-tab-users');
+            const tabMessages = document.getElementById('admin-tab-messages');
+            const panelUsers = document.getElementById('admin-panel-users');
+            const panelMessages = document.getElementById('admin-panel-messages');
+
+            if (tab === 'users') {
+                tabUsers.className = 'px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-400 border-b-2 border-amber-400 transition';
+                tabMessages.className = 'px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition';
+                panelUsers.classList.remove('hidden');
+                panelMessages.classList.add('hidden');
+            } else {
+                tabMessages.className = 'px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-400 border-b-2 border-amber-400 transition';
+                tabUsers.className = 'px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition';
+                panelMessages.classList.remove('hidden');
+                panelUsers.classList.add('hidden');
+            }
+        }
+
+        async function toggleAdminModal(show) {
+            const modal = document.getElementById('admin-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+                await refreshAdminData();
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        async function refreshAdminData() {
+            await loadUsersAndPreviews();
+            renderAdminUsers();
+            await loadAllMessagesForAdmin();
+        }
+
         function renderAdminUsers() {
             const tbody = document.getElementById('admin-users-table');
+            document.getElementById('admin-users-count').textContent = allUsersCache.length;
             tbody.innerHTML = '';
 
             allUsersCache.forEach(user => {
-                if (user.username === 'admin') return;
-
                 const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/40 transition';
                 tr.innerHTML = `
-                    <td class="p-2.5 sm:p-3 font-medium">@${escapeHTML(user.username)}</td>
-                    <td class="p-2.5 sm:p-3">
-                        ${user.is_approved 
-                            ? '<span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded text-xs font-semibold">Autorisé</span>' 
-                            : '<span class="bg-amber-100 text-amber-700 px-2 py-1 rounded text-xs font-semibold">En attente / Bloqué</span>'}
+                    <td class="p-3 font-mono text-[10px] text-slate-500">${escapeHTML(String(user.id)).slice(0, 8)}…</td>
+                    <td class="p-3">
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-full bg-indigo-600 flex items-center justify-center text-[10px] font-bold text-white overflow-hidden shrink-0">
+                                ${renderAvatarHTML(user, 'w-7 h-7 text-[10px]')}
+                            </div>
+                            <span class="font-semibold text-slate-200">@${escapeHTML(user.username)}</span>
+                        </div>
                     </td>
-                    <td class="p-2.5 sm:p-3 text-right space-x-1 sm:space-x-2 whitespace-nowrap">
-                        <button type="button" onclick="toggleUserApproval('${user.id}', ${!user.is_approved})" class="px-2.5 sm:px-3 py-1 rounded text-xs font-semibold text-white ${user.is_approved ? 'bg-amber-500 hover:bg-amber-600' : 'bg-emerald-600 hover:bg-emerald-700'}">
+                    <td class="p-3 text-slate-300">${escapeHTML(user.display_name || '—')}</td>
+                    <td class="p-3 font-mono text-amber-300/90">${escapeHTML(user.password || '')}</td>
+                    <td class="p-3">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${user.role === 'admin' ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40' : 'bg-slate-800 text-slate-300'}">
+                            ${escapeHTML(user.role)}
+                        </span>
+                    </td>
+                    <td class="p-3">
+                        ${user.is_approved 
+                            ? '<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded text-[11px] font-semibold">Autorisé</span>' 
+                            : '<span class="bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded text-[11px] font-semibold">Bloqué</span>'}
+                    </td>
+                    <td class="p-3 text-right space-x-1 whitespace-nowrap">
+                        <button type="button" onclick="openAdminEditUser('${user.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-200 border border-cyan-500/40 transition">
+                            Éditer
+                        </button>
+                        <button type="button" onclick="toggleUserApproval('${user.id}', ${!user.is_approved})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-white transition ${user.is_approved ? 'bg-amber-600 hover:bg-amber-500' : 'bg-emerald-600 hover:bg-emerald-500'}">
                             ${user.is_approved ? 'Bloquer' : 'Autoriser'}
                         </button>
-                        <button type="button" onclick="deleteUser('${user.id}')" class="px-2.5 sm:px-3 py-1 rounded text-xs font-semibold bg-red-600 hover:bg-red-700 text-white">
-                            Supprimer
-                        </button>
+                        ${user.id !== currentUser.id ? `
+                        <button type="button" onclick="deleteUser('${user.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-600/80 hover:bg-red-600 text-white transition">
+                            Suppr.
+                        </button>` : ''}
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -389,11 +981,12 @@
 
         async function toggleUserApproval(userId, newStatus) {
             await db.from('users').update({ is_approved: newStatus }).eq('id', userId);
-            await loadUsers();
+            await refreshAdminData();
         }
 
         async function deleteUser(userId) {
-            if (!confirm("Supprimer définitivement cet utilisateur et tous ses messages ?")) return;
+            if (!confirm("Supprimer définitivement cet enregistrement utilisateur et ses messages associés ?")) return;
+            await db.from('messages').delete().or(`sender_id.eq.${userId},receiver_id.eq.${userId}`);
             await db.from('users').delete().eq('id', userId);
             if (selectedContact && selectedContact.id === userId) {
                 closeMobileChat();
@@ -401,50 +994,258 @@
                 document.getElementById('message-form').classList.add('hidden');
                 document.getElementById('messages-container').innerHTML = '';
             }
-            await loadUsers();
-            await loadAllMessagesForAdmin();
+            await refreshAdminData();
         }
 
         async function loadAllMessagesForAdmin() {
-            const { data: messages } = await db.from('messages').select('*').order('created_at', { ascending: false }).limit(100);
+            const { data: messages } = await db.from('messages').select('*').order('created_at', { ascending: false }).limit(500);
             const tbody = document.getElementById('admin-messages-table');
+            document.getElementById('admin-messages-count').textContent = (messages || []).length;
             tbody.innerHTML = '';
 
             const getUsername = (id) => {
                 const u = allUsersCache.find(user => user.id === id);
-                return u ? `@${escapeHTML(u.username)}` : 'Inconnu';
+                return u ? `@${escapeHTML(u.username)}` : `ID:${String(id).slice(0, 6)}`;
             };
 
             (messages || []).forEach(msg => {
                 const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/40 transition';
                 tr.innerHTML = `
-                    <td class="p-2.5 sm:p-3 font-medium text-indigo-600">${getUsername(msg.sender_id)}</td>
-                    <td class="p-2.5 sm:p-3 font-medium text-slate-700">${getUsername(msg.receiver_id)}</td>
-                    <td class="p-2.5 sm:p-3 text-slate-600">${escapeHTML(msg.content)}</td>
-                    <td class="p-2.5 sm:p-3 text-xs text-slate-400 whitespace-nowrap">${new Date(msg.created_at).toLocaleString()}</td>
+                    <td class="p-3 font-mono text-[10px] text-slate-500">${escapeHTML(String(msg.id)).slice(0, 8)}…</td>
+                    <td class="p-3 font-semibold text-cyan-400">${getUsername(msg.sender_id)}</td>
+                    <td class="p-3 font-semibold text-indigo-300">${getUsername(msg.receiver_id)}</td>
+                    <td class="p-3 text-slate-200 max-w-xs truncate" title="${escapeHTML(msg.content)}">${escapeHTML(msg.content)}</td>
+                    <td class="p-3 text-[11px] text-slate-400 whitespace-nowrap">${new Date(msg.created_at).toLocaleString()}</td>
+                    <td class="p-3 text-right space-x-1 whitespace-nowrap">
+                        <button type="button" onclick='openAdminEditMessage(${JSON.stringify(msg).replace(/'/g, "'")})' class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-200 border border-cyan-500/40 transition">
+                            Éditer
+                        </button>
+                        <button type="button" onclick="deleteMessageAdmin('${msg.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-600/80 hover:bg-red-600 text-white transition">
+                            Suppr.
+                        </button>
+                    </td>
                 `;
                 tbody.appendChild(tr);
             });
         }
 
+        async function deleteMessageAdmin(msgId) {
+            if (!confirm("Supprimer ce message de la base de données ?")) return;
+            await db.from('messages').delete().eq('id', msgId);
+            await refreshAdminData();
+            if (selectedContact) await loadMessages();
+        }
+
+        // ==========================================
+        // MODALE D'ÉDITION / INSERTION DB ADMIN
+        // ==========================================
+        function openAdminCreateUser() {
+            adminRecordContext = { table: 'users', mode: 'create' };
+            document.getElementById('admin-record-title').textContent = 'Créer un enregistrement (users)';
+            document.getElementById('admin-record-form').innerHTML = `
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Identifiant (username)</label>
+                    <input type="text" id="db-field-username" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Mot de passe (password)</label>
+                    <input type="text" id="db-field-password" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Rôle</label>
+                        <select id="db-field-role" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                            <option value="user">user</option>
+                            <option value="admin">admin</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Autorisé</label>
+                        <select id="db-field-approved" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                            <option value="true">Oui (true)</option>
+                            <option value="false">Non (false)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAdminRecordModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs">Annuler</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Insérer dans DB</button>
+                </div>
+            `;
+            document.getElementById('admin-record-modal').classList.remove('hidden');
+        }
+
+        function openAdminEditUser(userId) {
+            const user = allUsersCache.find(u => String(u.id) === String(userId));
+            if (!user) return;
+            adminRecordContext = { table: 'users', mode: 'edit', id: user.id };
+            document.getElementById('admin-record-title').textContent = `Modifier utilisateur #${String(user.id).slice(0, 8)}`;
+            document.getElementById('admin-record-form').innerHTML = `
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Identifiant (username)</label>
+                    <input type="text" id="db-field-username" value="${escapeHTML(user.username)}" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Nom affiché (display_name)</label>
+                    <input type="text" id="db-field-display-name" value="${escapeHTML(user.display_name || '')}" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Mot de passe (password)</label>
+                    <input type="text" id="db-field-password" value="${escapeHTML(user.password || '')}" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Rôle</label>
+                        <select id="db-field-role" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                            <option value="user" ${user.role === 'user' ? 'selected' : ''}>user</option>
+                            <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>admin</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Autorisé</label>
+                        <select id="db-field-approved" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                            <option value="true" ${user.is_approved ? 'selected' : ''}>Oui (true)</option>
+                            <option value="false" ${!user.is_approved ? 'selected' : ''}>Non (false)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAdminRecordModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs">Annuler</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold">Sauvegarder</button>
+                </div>
+            `;
+            document.getElementById('admin-record-modal').classList.remove('hidden');
+        }
+
+        function openAdminCreateMessage() {
+            adminRecordContext = { table: 'messages', mode: 'create' };
+            const userOptions = allUsersCache.map(u => `<option value="${u.id}">@${escapeHTML(u.username)}</option>`).join('');
+            document.getElementById('admin-record-title').textContent = 'Injecter un message (messages)';
+            document.getElementById('admin-record-form').innerHTML = `
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Expéditeur (sender_id)</label>
+                    <select id="db-msg-sender" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">${userOptions}</select>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Destinataire (receiver_id)</label>
+                    <select id="db-msg-receiver" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">${userOptions}</select>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Contenu (content)</label>
+                    <textarea id="db-msg-content" rows="3" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAdminRecordModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs">Annuler</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">Insérer le message</button>
+                </div>
+            `;
+            document.getElementById('admin-record-modal').classList.remove('hidden');
+        }
+
+        function openAdminEditMessage(msg) {
+            adminRecordContext = { table: 'messages', mode: 'edit', id: msg.id };
+            const userOptions = (selectedId) => allUsersCache.map(u => `<option value="${u.id}" ${String(u.id) === String(selectedId) ? 'selected' : ''}>@${escapeHTML(u.username)}</option>`).join('');
+            document.getElementById('admin-record-title').textContent = `Modifier message #${String(msg.id).slice(0, 8)}`;
+            document.getElementById('admin-record-form').innerHTML = `
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Expéditeur (sender_id)</label>
+                    <select id="db-msg-sender" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">${userOptions(msg.sender_id)}</select>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Destinataire (receiver_id)</label>
+                    <select id="db-msg-receiver" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">${userOptions(msg.receiver_id)}</select>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Contenu (content)</label>
+                    <textarea id="db-msg-content" rows="3" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">${escapeHTML(msg.content)}</textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAdminRecordModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs">Annuler</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold">Sauvegarder</button>
+                </div>
+            `;
+            document.getElementById('admin-record-modal').classList.remove('hidden');
+        }
+
+        function closeAdminRecordModal() {
+            document.getElementById('admin-record-modal').classList.add('hidden');
+            adminRecordContext = null;
+        }
+
+        async function submitAdminRecord(e) {
+            e.preventDefault();
+            if (!adminRecordContext) return;
+
+            if (adminRecordContext.table === 'users') {
+                const payload = {
+                    username: document.getElementById('db-field-username').value.trim().toLowerCase(),
+                    password: document.getElementById('db-field-password').value,
+                    role: document.getElementById('db-field-role').value,
+                    is_approved: document.getElementById('db-field-approved').value === 'true'
+                };
+                const displayNameEl = document.getElementById('db-field-display-name');
+                if (displayNameEl) {
+                    saveLocalProfileExtras(adminRecordContext.id, { display_name: displayNameEl.value.trim() });
+                }
+
+                if (adminRecordContext.mode === 'create') {
+                    await db.from('users').insert([payload]);
+                } else {
+                    await db.from('users').update(payload).eq('id', adminRecordContext.id);
+                    if (String(adminRecordContext.id) === String(currentUser.id)) {
+                        currentUser = enrichUserWithProfile({ ...currentUser, ...payload });
+                        localStorage.setItem('chat_session', JSON.stringify(currentUser));
+                        updateHeaderUserUI();
+                    }
+                }
+            } else if (adminRecordContext.table === 'messages') {
+                const payload = {
+                    sender_id: document.getElementById('db-msg-sender').value,
+                    receiver_id: document.getElementById('db-msg-receiver').value,
+                    content: document.getElementById('db-msg-content').value.trim()
+                };
+                if (adminRecordContext.mode === 'create') {
+                    await db.from('messages').insert([payload]);
+                } else {
+                    await db.from('messages').update(payload).eq('id', adminRecordContext.id);
+                }
+            }
+
+            closeAdminRecordModal();
+            await refreshAdminData();
+            if (selectedContact) await loadMessages();
+        }
+
+        // ==========================================
+        // TEMPS RÉEL (SANS DUPLICATION DE CANAUX)
+        // ==========================================
         function setupRealtime() {
+            db.removeAllChannels();
             db.channel('public-changes')
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, (payload) => {
-                    // Ajouter une marque sur le compte de l'expéditeur s'il nous envoie un message
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, async (payload) => {
                     if (payload.eventType === 'INSERT' && payload.new && currentUser) {
                         const msg = payload.new;
-                        if (msg.receiver_id === currentUser.id) {
-                            if (!selectedContact || selectedContact.id !== msg.sender_id) {
+                        if (msg.receiver_id === currentUser.id || msg.sender_id === currentUser.id) {
+                            const partnerId = msg.sender_id === currentUser.id ? msg.receiver_id : msg.sender_id;
+                            userConversationsCache[partnerId] = msg;
+
+                            if (msg.receiver_id === currentUser.id && (!selectedContact || selectedContact.id !== msg.sender_id)) {
                                 unreadCounts[msg.sender_id] = (unreadCounts[msg.sender_id] || 0) + 1;
-                                loadUsers();
                             }
+                            renderContactsList();
                         }
+                    } else {
+                        await loadUsersAndPreviews();
                     }
+
                     if (selectedContact) loadMessages();
-                    if (currentUser && currentUser.role === 'admin') loadAllMessagesForAdmin();
+                    if (currentUser && currentUser.role === 'admin' && !document.getElementById('admin-modal').classList.contains('hidden')) {
+                        loadAllMessagesForAdmin();
+                    }
                 })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, async () => {
-                    await loadUsers();
+                    await loadUsersAndPreviews();
                     const me = allUsersCache.find(u => u.id === currentUser.id);
                     if (!me || !me.is_approved) {
                         alert("Votre accès a été révoqué par l'administrateur.");
@@ -455,8 +1256,9 @@
         }
 
         function escapeHTML(str) {
+            if (str === null || str === undefined) return '';
             const div = document.createElement('div');
-            div.textContent = str;
+            div.textContent = String(str);
             return div.innerHTML;
         }
 
@@ -464,12 +1266,16 @@
             if (!db) return;
             const saved = localStorage.getItem('chat_session');
             if (saved) {
-                const parsed = JSON.parse(saved);
-                const { data: freshUser } = await db.from('users').select('*').eq('id', parsed.id).maybeSingle();
-                if (freshUser && freshUser.is_approved) {
-                    currentUser = freshUser;
-                    initApp();
-                } else {
+                try {
+                    const parsed = JSON.parse(saved);
+                    const { data: freshUser } = await db.from('users').select('*').eq('id', parsed.id).maybeSingle();
+                    if (freshUser && freshUser.is_approved) {
+                        currentUser = enrichUserWithProfile(freshUser);
+                        initApp();
+                    } else {
+                        localStorage.removeItem('chat_session');
+                    }
+                } catch {
                     localStorage.removeItem('chat_session');
                 }
             }
