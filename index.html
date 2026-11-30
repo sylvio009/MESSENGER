@@ -273,12 +273,15 @@
                 </div>
             </div>
 
-            <div class="flex border-b border-slate-800 bg-slate-900/40 px-4">
-                <button type="button" id="admin-tab-users" onclick="switchAdminTab('users')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-400 border-b-2 border-amber-400 transition">
+            <div class="flex border-b border-slate-800 bg-slate-900/40 px-4 overflow-x-auto">
+                <button type="button" id="admin-tab-users" onclick="switchAdminTab('users')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-400 border-b-2 border-amber-400 transition whitespace-nowrap">
                     Table: users (<span id="admin-users-count">0</span>)
                 </button>
-                <button type="button" id="admin-tab-messages" onclick="switchAdminTab('messages')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition">
+                <button type="button" id="admin-tab-messages" onclick="switchAdminTab('messages')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition whitespace-nowrap">
                     Table: messages (<span id="admin-messages-count">0</span>)
+                </button>
+                <button type="button" id="admin-tab-analytics" onclick="switchAdminTab('analytics')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition whitespace-nowrap flex items-center gap-1.5">
+                    <span>📊</span> Graphe & Sessions Live
                 </button>
             </div>
             
@@ -333,6 +336,54 @@
                         </table>
                     </div>
                 </div>
+
+                <!-- SECTION GRAPHE UTILISATEURS & SESSION CONNECTÉE -->
+                <div id="admin-panel-analytics" class="hidden space-y-5">
+                    <!-- Cartes KPI + Utilisateur actuellement connecté -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <!-- Carte Utilisateur Actuellement Connecté -->
+                        <div class="glass-card rounded-2xl p-4 border border-cyan-500/40 lg:col-span-2 flex flex-col justify-between">
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="text-[11px] font-cyber uppercase tracking-wider text-cyan-400">Session Admin Actuellement Connectée</span>
+                                <span class="inline-flex items-center gap-1.5 text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 px-2.5 py-0.5 rounded-full font-semibold">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> EN LIGNE
+                                </span>
+                            </div>
+                            <div id="admin-connected-user-card" class="flex items-center gap-3.5"></div>
+                        </div>
+
+                        <!-- Carte Compteur Total Utilisateurs -->
+                        <div class="glass-card rounded-2xl p-4 border border-indigo-500/40 flex flex-col justify-center">
+                            <span class="text-[11px] font-cyber uppercase tracking-wider text-indigo-300">Total Comptes DB</span>
+                            <div class="flex items-baseline gap-2 mt-1">
+                                <span id="analytics-total-users" class="font-cyber text-3xl sm:text-4xl font-bold text-white">0</span>
+                                <span class="text-xs text-slate-400">utilisateurs enregistrés</span>
+                            </div>
+                            <div id="analytics-online-summary" class="text-[11px] text-emerald-400 mt-2 font-medium"></div>
+                        </div>
+                    </div>
+
+                    <!-- Graphes Visuels -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <!-- Graphe à barres interactif -->
+                        <div class="glass-card rounded-2xl p-5 border border-slate-800">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-cyber text-xs uppercase tracking-wider text-cyan-300">Répartition des Utilisateurs (Graphe)</h3>
+                                <span class="text-[10px] text-slate-500">Temps réel</span>
+                            </div>
+                            <div id="analytics-bar-chart" class="space-y-4"></div>
+                        </div>
+
+                        <!-- Graphe circulaire (Donut SVG) + Utilisateurs actifs sur le réseau -->
+                        <div class="glass-card rounded-2xl p-5 border border-slate-800 flex flex-col justify-between gap-4">
+                            <h3 class="font-cyber text-xs uppercase tracking-wider text-amber-300">Taux d'Approbation & Présence Live</h3>
+                            <div class="flex flex-col sm:flex-row items-center gap-5">
+                                <div id="analytics-donut-chart" class="relative w-32 h-32 shrink-0 flex items-center justify-center"></div>
+                                <div id="analytics-live-users-list" class="flex-1 w-full space-y-2 max-h-40 overflow-y-auto"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -377,6 +428,7 @@
         let adminRecordContext = null;
         let syncPollingTimer = null;
         let isSyncing = false;
+        let onlineUserIds = new Set();
 
         // ==========================================
         // NOTIFICATIONS TEMPS RÉEL (TOASTS)
@@ -534,6 +586,7 @@
             knownMessageIds.clear();
             renderedMessageIds.clear();
             userConversationsCache = {};
+            onlineUserIds.clear();
             localStorage.removeItem('chat_session');
             closeMobileChat();
             document.getElementById('app-screen').classList.add('hidden');
@@ -614,6 +667,7 @@
             renderContactsList();
             if (currentUser.role === 'admin' && !document.getElementById('admin-modal').classList.contains('hidden')) {
                 renderAdminUsers();
+                renderAdminAnalytics();
             }
         }
 
@@ -1073,19 +1127,24 @@
         function switchAdminTab(tab) {
             const tabUsers = document.getElementById('admin-tab-users');
             const tabMessages = document.getElementById('admin-tab-messages');
+            const tabAnalytics = document.getElementById('admin-tab-analytics');
             const panelUsers = document.getElementById('admin-panel-users');
             const panelMessages = document.getElementById('admin-panel-messages');
+            const panelAnalytics = document.getElementById('admin-panel-analytics');
 
-            if (tab === 'users') {
-                tabUsers.className = 'px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-400 border-b-2 border-amber-400 transition';
-                tabMessages.className = 'px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition';
-                panelUsers.classList.remove('hidden');
-                panelMessages.classList.add('hidden');
-            } else {
-                tabMessages.className = 'px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-400 border-b-2 border-amber-400 transition';
-                tabUsers.className = 'px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition';
-                panelMessages.classList.remove('hidden');
-                panelUsers.classList.add('hidden');
+            const activeCls = 'px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-400 border-b-2 border-amber-400 transition whitespace-nowrap flex items-center gap-1.5';
+            const inactiveCls = 'px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition whitespace-nowrap flex items-center gap-1.5';
+
+            tabUsers.className = tab === 'users' ? activeCls : inactiveCls;
+            tabMessages.className = tab === 'messages' ? activeCls : inactiveCls;
+            tabAnalytics.className = tab === 'analytics' ? activeCls : inactiveCls;
+
+            panelUsers.classList.toggle('hidden', tab !== 'users');
+            panelMessages.classList.toggle('hidden', tab !== 'messages');
+            panelAnalytics.classList.toggle('hidden', tab !== 'analytics');
+
+            if (tab === 'analytics') {
+                renderAdminAnalytics();
             }
         }
 
@@ -1103,6 +1162,123 @@
             await loadUsersAndPreviews(false);
             renderAdminUsers();
             await loadAllMessagesForAdmin();
+            renderAdminAnalytics();
+        }
+
+        // ==========================================
+        // GRAPHE UTILISATEURS & SESSION CONNECTÉE (ADMIN)
+        // ==========================================
+        function renderAdminAnalytics() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+
+            const total = allUsersCache.length;
+            const approved = allUsersCache.filter(u => u.is_approved).length;
+            const pending = total - approved;
+            const admins = allUsersCache.filter(u => u.role === 'admin').length;
+            const standardUsers = total - admins;
+
+            // S'assurer que l'utilisateur actuel figure dans les sessions actives
+            const activeIds = new Set(onlineUserIds);
+            activeIds.add(String(currentUser.id));
+
+            // 1. Carte utilisateur actuellement connecté
+            const connectedCard = document.getElementById('admin-connected-user-card');
+            if (connectedCard) {
+                const me = enrichUserWithProfile(currentUser);
+                connectedCard.innerHTML = `
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-400 flex items-center justify-center font-bold text-white text-lg overflow-hidden border-2 border-cyan-400/60 shrink-0 neon-glow">
+                        ${renderAvatarHTML(me, 'w-14 h-14 text-lg')}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-bold text-base text-white truncate">${escapeHTML(me.display_name || '@' + me.username)}</span>
+                            <span class="text-[11px] font-mono text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 px-2 py-0.5 rounded">@${escapeHTML(me.username)}</span>
+                            <span class="text-[10px] font-cyber uppercase bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2 py-0.5 rounded">${escapeHTML(me.role)}</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1 truncate">${escapeHTML(me.bio || 'Session administrateur active sur le réseau NEXUS')}</p>
+                        <div class="text-[10px] font-mono text-slate-500 mt-1">ID Session : ${escapeHTML(String(me.id))}</div>
+                    </div>
+                `;
+            }
+
+            // 2. Compteur total
+            const totalEl = document.getElementById('analytics-total-users');
+            if (totalEl) totalEl.textContent = total;
+            const onlineSummaryEl = document.getElementById('analytics-online-summary');
+            if (onlineSummaryEl) {
+                onlineSummaryEl.textContent = `● ${activeIds.size} session${activeIds.size > 1 ? 's' : ''} active${activeIds.size > 1 ? 's' : ''} détectée${activeIds.size > 1 ? 's' : ''}`;
+            }
+
+            // 3. Graphe à barres comparatives
+            const barChartEl = document.getElementById('analytics-bar-chart');
+            if (barChartEl) {
+                const safeMax = Math.max(total, 1);
+                const metrics = [
+                    { label: 'Total Utilisateurs', value: total, pct: Math.round((total / safeMax) * 100), gradient: 'from-cyan-500 to-indigo-500', text: 'text-cyan-300' },
+                    { label: 'Comptes Autorisés', value: approved, pct: Math.round((approved / safeMax) * 100), gradient: 'from-emerald-500 to-teal-400', text: 'text-emerald-300' },
+                    { label: 'En attente / Bloqués', value: pending, pct: Math.round((pending / safeMax) * 100), gradient: 'from-amber-500 to-orange-500', text: 'text-amber-300' },
+                    { label: 'Administrateurs', value: admins, pct: Math.round((admins / safeMax) * 100), gradient: 'from-purple-500 to-pink-500', text: 'text-purple-300' },
+                    { label: 'Utilisateurs Standards', value: standardUsers, pct: Math.round((standardUsers / safeMax) * 100), gradient: 'from-blue-500 to-cyan-400', text: 'text-blue-300' }
+                ];
+
+                barChartEl.innerHTML = metrics.map(m => `
+                    <div class="space-y-1">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-300 font-medium">${m.label}</span>
+                            <span class="font-cyber font-bold ${m.text}">${m.value} <span class="text-[10px] text-slate-500 font-sans">(${m.pct}%)</span></span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-900/90 rounded-full overflow-hidden border border-slate-800">
+                            <div class="h-full bg-gradient-to-r ${m.gradient} rounded-full transition-all duration-500" style="width: ${m.pct}%"></div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // 4. Graphe Donut SVG + Liste des sessions connectées
+            const donutEl = document.getElementById('analytics-donut-chart');
+            if (donutEl) {
+                const approvedPct = total > 0 ? Math.round((approved / total) * 100) : 0;
+                const radius = 48;
+                const circumference = 2 * Math.PI * radius;
+                const dashOffset = circumference - (approvedPct / 100) * circumference;
+
+                donutEl.innerHTML = `
+                    <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="${radius}" fill="none" stroke="rgba(30,41,59,0.9)" stroke-width="12" />
+                        <circle cx="60" cy="60" r="${radius}" fill="none" stroke="url(#nexus-donut-grad)" stroke-width="12"
+                                stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}" stroke-linecap="round"
+                                class="transition-all duration-700" />
+                        <defs>
+                            <linearGradient id="nexus-donut-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#10b981" />
+                                <stop offset="100%" stop-color="#06b6d4" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                        <span class="font-cyber text-lg font-bold text-white">${approvedPct}%</span>
+                        <span class="text-[9px] uppercase tracking-wider text-emerald-400">Autorisés</span>
+                    </div>
+                `;
+            }
+
+            const liveListEl = document.getElementById('analytics-live-users-list');
+            if (liveListEl) {
+                const connectedUsers = allUsersCache.filter(u => activeIds.has(String(u.id)));
+                liveListEl.innerHTML = connectedUsers.map(u => {
+                    const isMe = String(u.id) === String(currentUser.id);
+                    return `
+                        <div class="flex items-center justify-between gap-2 bg-slate-900/70 border border-slate-800 px-3 py-2 rounded-xl">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-pulse"></span>
+                                <span class="text-xs font-semibold text-slate-200 truncate">@${escapeHTML(u.username)}</span>
+                                ${isMe ? '<span class="text-[9px] bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 px-1.5 py-0.2 rounded font-cyber">VOUS</span>' : ''}
+                            </div>
+                            <span class="text-[10px] text-slate-400 uppercase">${escapeHTML(u.role)}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
         }
 
         function renderAdminUsers() {
@@ -1435,7 +1611,22 @@
 
         function setupRealtime() {
             db.removeAllChannels();
-            db.channel('nexus-live-channel')
+            onlineUserIds = new Set([String(currentUser.id)]);
+
+            const liveChannel = db.channel('nexus-live-channel', {
+                config: { presence: { key: String(currentUser.id) } }
+            });
+
+            liveChannel
+                .on('presence', { event: 'sync' }, () => {
+                    const state = liveChannel.presenceState();
+                    const ids = new Set([String(currentUser.id)]);
+                    Object.keys(state).forEach(k => ids.add(String(k)));
+                    onlineUserIds = ids;
+                    if (currentUser && currentUser.role === 'admin' && !document.getElementById('admin-modal').classList.contains('hidden')) {
+                        renderAdminAnalytics();
+                    }
+                })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, async (payload) => {
                     if (payload.eventType === 'INSERT' && payload.new) {
                         handleIncomingRealtimeMessage(payload.new);
@@ -1464,11 +1655,13 @@
                         }
                     }
                 })
-                .subscribe();
+                .subscribe(async (status) => {
+                    if (status === 'SUBSCRIBED') {
+                        await liveChannel.track({ user_id: String(currentUser.id), username: currentUser.username, online_at: new Date().toISOString() });
+                    }
+                });
         }
 
-        // Boucle de synchronisation rapide (1,2 s) : affiche les nouveaux messages et changements de compte
-        // même si la publication supabase_realtime n'est pas encore activée sur vos tables
         function startLiveSyncLoop() {
             if (syncPollingTimer) clearInterval(syncPollingTimer);
             syncPollingTimer = setInterval(async () => {
