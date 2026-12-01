@@ -12,29 +12,111 @@
             --neon-cyan: #06b6d4;
             --neon-indigo: #6366f1;
             --neon-purple: #a855f7;
+            --bg-base: #050814;
+            --bg-glow-1: rgba(99, 102, 241, 0.18);
+            --bg-glow-2: rgba(6, 182, 212, 0.16);
+            --panel-bg: rgba(15, 23, 42, 0.68);
+            --card-bg: rgba(30, 41, 59, 0.45);
+            --text-main: #e2e8f0;
+            --grid-line: rgba(56, 189, 248, 0.04);
+        }
+        body[data-theme="emerald"] {
+            --neon-cyan: #10b981;
+            --neon-indigo: #059669;
+            --neon-purple: #34d399;
+            --bg-base: #03120e;
+            --bg-glow-1: rgba(16, 185, 129, 0.20);
+            --bg-glow-2: rgba(5, 150, 105, 0.18);
+            --panel-bg: rgba(6, 28, 22, 0.72);
+            --card-bg: rgba(12, 46, 36, 0.50);
+            --text-main: #ecfdf5;
+            --grid-line: rgba(16, 185, 129, 0.05);
+        }
+        body[data-theme="amethyst"] {
+            --neon-cyan: #e879f9;
+            --neon-indigo: #9333ea;
+            --neon-purple: #c084fc;
+            --bg-base: #0d0618;
+            --bg-glow-1: rgba(147, 51, 234, 0.22);
+            --bg-glow-2: rgba(232, 121, 249, 0.16);
+            --panel-bg: rgba(24, 12, 42, 0.72);
+            --card-bg: rgba(42, 20, 70, 0.48);
+            --text-main: #f5f3ff;
+            --grid-line: rgba(192, 132, 252, 0.05);
+        }
+        body[data-theme="amber"] {
+            --neon-cyan: #f59e0b;
+            --neon-indigo: #ea580c;
+            --neon-purple: #fbbf24;
+            --bg-base: #120b04;
+            --bg-glow-1: rgba(234, 88, 12, 0.20);
+            --bg-glow-2: rgba(245, 158, 11, 0.16);
+            --panel-bg: rgba(32, 20, 10, 0.74);
+            --card-bg: rgba(54, 33, 16, 0.48);
+            --text-main: #fffbeb;
+            --grid-line: rgba(245, 158, 11, 0.05);
+        }
+        body[data-theme="crimson"] {
+            --neon-cyan: #fb7185;
+            --neon-indigo: #e11d48;
+            --neon-purple: #f43f5e;
+            --bg-base: #130509;
+            --bg-glow-1: rgba(225, 29, 72, 0.22);
+            --bg-glow-2: rgba(251, 113, 133, 0.16);
+            --panel-bg: rgba(34, 10, 18, 0.74);
+            --card-bg: rgba(58, 16, 30, 0.48);
+            --text-main: #fff1f2;
+            --grid-line: rgba(251, 113, 133, 0.05);
+        }
+        body[data-theme="light"] {
+            --neon-cyan: #0284c7;
+            --neon-indigo: #4f46e5;
+            --neon-purple: #7c3aed;
+            --bg-base: #e2e8f0;
+            --bg-glow-1: rgba(79, 70, 229, 0.14);
+            --bg-glow-2: rgba(2, 132, 199, 0.14);
+            --panel-bg: rgba(248, 250, 252, 0.86);
+            --card-bg: rgba(241, 245, 249, 0.88);
+            --text-main: #0f172a;
+            --grid-line: rgba(2, 132, 199, 0.07);
         }
         body {
             font-family: 'Inter', sans-serif;
-            background: radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.18), transparent 40%),
-                        radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.16), transparent 45%),
-                        #050814;
-            color: #e2e8f0;
+            background: radial-gradient(circle at 15% 20%, var(--bg-glow-1), transparent 40%),
+                        radial-gradient(circle at 85% 80%, var(--bg-glow-2), transparent 45%),
+                        var(--bg-base);
+            color: var(--text-main);
+            transition: background 0.35s ease, color 0.35s ease;
         }
+        body[data-theme="light"] .text-slate-100,
+        body[data-theme="light"] .text-slate-200 { color: #0f172a !important; }
+        body[data-theme="light"] .text-slate-300,
+        body[data-theme="light"] .text-slate-400 { color: #475569 !important; }
+        body[data-theme="light"] .text-cyan-300,
+        body[data-theme="light"] .text-cyan-400 { color: #0369a1 !important; }
+        body[data-theme="light"] .bg-slate-900\/70,
+        body[data-theme="light"] .bg-slate-900\/80,
+        body[data-theme="light"] .bg-slate-950\/40,
+        body[data-theme="light"] .bg-slate-800\/80,
+        body[data-theme="light"] .bg-slate-800\/90 { background-color: rgba(226, 232, 240, 0.85) !important; }
+        body[data-theme="light"] .border-slate-700,
+        body[data-theme="light"] .border-slate-800,
+        body[data-theme="light"] .border-slate-800\/80 { border-color: rgba(148, 163, 184, 0.45) !important; }
         .font-cyber { font-family: 'Orbitron', sans-serif; }
         .glass-panel {
-            background: rgba(15, 23, 42, 0.68);
+            background: var(--panel-bg);
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
             border: 1px solid rgba(148, 163, 184, 0.14);
         }
         .glass-card {
-            background: rgba(30, 41, 59, 0.45);
+            background: var(--card-bg);
             backdrop-filter: blur(12px);
             border: 1px solid rgba(56, 189, 248, 0.15);
             transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
         .glass-card:hover {
-            border-color: rgba(6, 182, 212, 0.5);
+            border-color: var(--neon-cyan);
             box-shadow: 0 0 20px rgba(6, 182, 212, 0.15);
             transform: translateY(-1px);
         }
@@ -57,8 +139,8 @@
         .animate-toast { animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         .animate-modal { animation: fadeSlideUp 0.22s ease-out forwards; }
         .cyber-grid {
-            background-image: linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
-                              linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+            background-image: linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+                              linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
             background-size: 40px 40px;
             animation: gridMove 12s linear infinite;
         }
@@ -119,8 +201,8 @@
                 <span class="bg-gradient-to-tr from-green-600 to-cyan-400 text-white font-cyber font-bold px-2.5 py-1 rounded-lg text-sm shrink-0 neon-glow">NX</span>
                   
                 
-                <button type="button" onclick="toggleProfileModal(true)" title="Modifier mon profil et mot de passe" class="flex items-center gap-2 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 hover:border-cyan-500/50 pl-1.5 pr-3 py-1 rounded-full transition group min-w-0">
-                    <div id="header-avatar-wrapper" class="w-6 h-6 rounded-full overflow-hidden bg-indigo-600 flex items-center justify-center text-[11px] font-bold text-white shrink-0"></div>
+                <button type="button" onclick="toggleProfileModal(true)" title="Modifier mon profil, thème et mot de passe" class="flex items-center gap-2 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 hover:border-cyan-500/50 pl-1.5 pr-3 py-1 rounded-full transition group min-w-0">
+                    <div id="header-avatar-wrapper" onclick="event.stopPropagation(); openProfileViewer(currentUser)" title="Agrandir ma photo de profil" class="w-6 h-6 rounded-full overflow-hidden bg-indigo-600 flex items-center justify-center text-[11px] font-bold text-white shrink-0 cursor-zoom-in ring-1 ring-cyan-400/40"></div>
                     <span id="current-user-badge" class="text-[11px] sm:text-xs text-cyan-300 font-medium truncate"></span>
                     <span class="text-[10px] text-slate-400 group-hover:text-cyan-400 transition">⚙</span>
                 </button>
@@ -165,7 +247,7 @@
                         <button type="button" onclick="closeMobileChat()" class="md:hidden text-cyan-400 hover:bg-cyan-500/10 border border-cyan-500/30 px-2.5 py-1 rounded-lg text-xs font-bold shrink-0">
                             ← Retour
                         </button>
-                        <div id="chat-header-avatar" class="hidden w-9 h-9 rounded-full overflow-hidden bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center font-bold text-white text-sm shrink-0"></div>
+                        <div id="chat-header-avatar" onclick="openProfileViewer(selectedContact)" title="Voir la photo de profil en grand" class="hidden w-9 h-9 rounded-full overflow-hidden bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center font-bold text-white text-sm shrink-0 cursor-zoom-in ring-2 ring-transparent hover:ring-cyan-400/70 transition"></div>
                         <div class="min-w-0">
                             <div id="chat-header" class="font-semibold text-sm sm:text-base text-slate-100 truncate">
                                 Sélectionnez un contact à gauche pour ouvrir le canal
@@ -183,13 +265,59 @@
                     </div>
                 </div>
 
-                <form id="message-form" onsubmit="sendMessage(event)" class="hidden glass-panel border-t border-slate-800/80 p-2.5 sm:p-4 flex gap-2 sm:gap-3">
-                    <input type="text" id="message-input" required autocomplete="off" placeholder="Transmettre un message chiffré..." class="flex-1 min-w-0 px-3.5 sm:px-4 py-2.5 bg-slate-900/80 border border-slate-700 text-slate-100 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 focus:outline-none text-sm sm:text-base transition">
+                <!-- BARRE D'APERÇU PHOTO AVANT ENVOI -->
+                <div id="chat-image-preview-bar" class="hidden glass-panel border-t border-slate-800/80 px-3 sm:px-4 py-2 flex items-center justify-between gap-3 bg-slate-900/90">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <img id="chat-image-preview-img" src="" alt="Aperçu photo" class="w-12 h-12 object-cover rounded-lg border border-cyan-500/40 shrink-0">
+                        <div class="min-w-0">
+                            <p class="text-xs font-semibold text-cyan-300 truncate">Photo importée prête à l'envoi</p>
+                            <p class="text-[11px] text-slate-400 truncate">Ajoutez un texte optionnel ou cliquez sur Envoyer</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="clearChatImageAttachment()" class="text-xs bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 px-2.5 py-1 rounded-lg transition shrink-0">
+                        ✕ Retirer
+                    </button>
+                </div>
+
+                <form id="message-form" onsubmit="sendMessage(event)" class="hidden glass-panel border-t border-slate-800/80 p-2.5 sm:p-4 flex items-center gap-2 sm:gap-3">
+                    <label title="Importer une photo" class="cursor-pointer bg-slate-800/90 hover:bg-cyan-500/20 text-cyan-300 border border-slate-700 hover:border-cyan-500/50 p-2.5 rounded-xl transition shrink-0 flex items-center justify-center">
+                        <span class="text-base sm:text-lg leading-none">📷</span>
+                        <input type="file" id="chat-image-input" accept="image/*" onchange="handleChatImageSelect(event)" class="hidden">
+                    </label>
+                    <input type="text" id="message-input" autocomplete="off" placeholder="Transmettre un message chiffré..." class="flex-1 min-w-0 px-3.5 sm:px-4 py-2.5 bg-slate-900/80 border border-slate-700 text-slate-100 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 focus:outline-none text-sm sm:text-base transition">
                     <button type="submit" class="bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold px-4 sm:px-6 py-2.5 rounded-xl transition shadow-lg shadow-cyan-500/20 text-sm sm:text-base shrink-0 active:scale-95">
                         Envoyer
                     </button>
                 </form>
             </main>
+        </div>
+    </div>
+
+    <!-- MODALE TRANSFERT DE MESSAGE -->
+    <div id="forward-modal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 z-[65]">
+        <div class="glass-panel rounded-2xl shadow-2xl w-full max-w-md border border-cyan-500/40 overflow-hidden animate-modal">
+            <div class="px-5 py-3.5 border-b border-slate-800 flex justify-between items-center bg-slate-900/80">
+                <h3 class="font-cyber text-sm font-bold text-cyan-300 flex items-center gap-2">
+                    <span>↪</span> Transférer le message
+                </h3>
+                <button type="button" onclick="closeForwardModal()" class="text-slate-400 hover:text-white text-2xl leading-none">×</button>
+            </div>
+            <div class="p-4 space-y-3">
+                <div id="forward-preview-box" class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-300 max-h-36 overflow-y-auto"></div>
+                <input type="text" id="forward-search" oninput="renderForwardUsersList()" placeholder="Rechercher un destinataire..." class="w-full px-3 py-2 bg-slate-900/70 border border-slate-700 rounded-xl text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+                <div id="forward-users-list" class="max-h-60 overflow-y-auto divide-y divide-slate-800/70 border border-slate-800 rounded-xl"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE CONSULTATION PHOTO DE PROFIL / IMAGE EN GRAND FORMAT -->
+    <div id="pdp-viewer-modal" onclick="closeProfileViewer()" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 z-[80]">
+        <div onclick="event.stopPropagation()" class="glass-panel rounded-2xl border border-cyan-500/40 p-4 sm:p-5 max-w-lg w-full shadow-2xl animate-modal flex flex-col items-center text-center relative">
+            <button type="button" onclick="closeProfileViewer()" class="absolute top-3 right-3 bg-slate-900/80 hover:bg-red-500/20 text-slate-300 hover:text-white w-8 h-8 rounded-full flex items-center justify-center text-lg transition">×</button>
+            <div id="pdp-viewer-media" class="w-64 h-64 sm:w-80 sm:h-80 rounded-2xl overflow-hidden bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-5xl font-bold text-white border-2 border-cyan-400/50 shadow-xl my-2"></div>
+            <h3 id="pdp-viewer-name" class="font-bold text-base sm:text-lg text-slate-100 mt-2"></h3>
+            <p id="pdp-viewer-username" class="text-xs font-mono text-cyan-400"></p>
+            <p id="pdp-viewer-bio" class="text-xs text-slate-400 mt-1.5 max-w-sm"></p>
         </div>
     </div>
 
@@ -203,7 +331,7 @@
 
             <form onsubmit="saveUserProfile(event)" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
                 <div class="flex items-center gap-4">
-                    <div id="profile-avatar-preview" class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-2xl font-bold text-white overflow-hidden border-2 border-cyan-400/50 shrink-0"></div>
+                    <div id="profile-avatar-preview" onclick="openProfileViewer({ ...currentUser, avatar_url: pendingAvatarData })" title="Cliquer pour agrandir la photo" class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-2xl font-bold text-white overflow-hidden border-2 border-cyan-400/50 shrink-0 cursor-zoom-in"></div>
                     <div class="space-y-2 flex-1 min-w-0">
                         <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Photo de profil</label>
                         <div class="flex flex-wrap gap-2">
@@ -231,6 +359,41 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-400 mb-1">Statut / Bio</label>
                     <input type="text" id="profile-bio" placeholder="Disponible sur le réseau Nexus..." class="w-full px-3 py-2 bg-slate-900/70 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-cyan-500">
+                </div>
+
+                <!-- SÉLECTEUR DE THÈME PERSONNEL -->
+                <div class="pt-3 border-t border-slate-800 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-cyber uppercase tracking-wider text-cyan-300">Thème Personnel du Compte</h3>
+                        <span id="profile-theme-label" class="text-[11px] text-slate-400">Cyber Cyan</span>
+                    </div>
+                    <input type="hidden" id="profile-theme-value" value="cyber">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="theme-selector-grid">
+                        <button type="button" data-theme-choice="cyber" onclick="selectUserTheme('cyber')" class="theme-choice-btn flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-xs text-slate-200 hover:border-cyan-400 transition">
+                            <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-indigo-500 to-cyan-400 shrink-0"></span>
+                            <span>Cyber Cyan</span>
+                        </button>
+                        <button type="button" data-theme-choice="emerald" onclick="selectUserTheme('emerald')" class="theme-choice-btn flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-xs text-slate-200 hover:border-emerald-400 transition">
+                            <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-emerald-700 to-emerald-400 shrink-0"></span>
+                            <span>Matrix Émeraude</span>
+                        </button>
+                        <button type="button" data-theme-choice="amethyst" onclick="selectUserTheme('amethyst')" class="theme-choice-btn flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-xs text-slate-200 hover:border-fuchsia-400 transition">
+                            <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-purple-700 to-fuchsia-400 shrink-0"></span>
+                            <span>Néon Améthyste</span>
+                        </button>
+                        <button type="button" data-theme-choice="amber" onclick="selectUserTheme('amber')" class="theme-choice-btn flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-xs text-slate-200 hover:border-amber-400 transition">
+                            <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-orange-600 to-amber-400 shrink-0"></span>
+                            <span>Solaire Ambre</span>
+                        </button>
+                        <button type="button" data-theme-choice="crimson" onclick="selectUserTheme('crimson')" class="theme-choice-btn flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-xs text-slate-200 hover:border-rose-400 transition">
+                            <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-rose-700 to-pink-400 shrink-0"></span>
+                            <span>Crimson Nuit</span>
+                        </button>
+                        <button type="button" data-theme-choice="light" onclick="selectUserTheme('light')" class="theme-choice-btn flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-xs text-slate-200 hover:border-sky-400 transition">
+                            <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-slate-200 to-sky-400 border border-slate-400 shrink-0"></span>
+                            <span>Clair Arctique</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="pt-3 border-t border-slate-800 space-y-3">
@@ -273,12 +436,15 @@
                 </div>
             </div>
 
-            <div class="flex border-b border-slate-800 bg-slate-900/40 px-4">
-                <button type="button" id="admin-tab-users" onclick="switchAdminTab('users')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-400 border-b-2 border-amber-400 transition">
+            <div class="flex border-b border-slate-800 bg-slate-900/40 px-4 overflow-x-auto">
+                <button type="button" id="admin-tab-users" onclick="switchAdminTab('users')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-400 border-b-2 border-amber-400 transition whitespace-nowrap">
                     Table: users (<span id="admin-users-count">0</span>)
                 </button>
-                <button type="button" id="admin-tab-messages" onclick="switchAdminTab('messages')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition">
+                <button type="button" id="admin-tab-messages" onclick="switchAdminTab('messages')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition whitespace-nowrap">
                     Table: messages (<span id="admin-messages-count">0</span>)
+                </button>
+                <button type="button" id="admin-tab-analytics" onclick="switchAdminTab('analytics')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition whitespace-nowrap flex items-center gap-1.5">
+                    <span>📊</span> Graphe & Sessions Live
                 </button>
             </div>
             
@@ -333,6 +499,54 @@
                         </table>
                     </div>
                 </div>
+
+                <!-- SECTION GRAPHE UTILISATEURS & SESSION CONNECTÉE -->
+                <div id="admin-panel-analytics" class="hidden space-y-5">
+                    <!-- Cartes KPI + Utilisateur actuellement connecté -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <!-- Carte Utilisateur Actuellement Connecté -->
+                        <div class="glass-card rounded-2xl p-4 border border-cyan-500/40 lg:col-span-2 flex flex-col justify-between">
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="text-[11px] font-cyber uppercase tracking-wider text-cyan-400">Session Admin Actuellement Connectée</span>
+                                <span class="inline-flex items-center gap-1.5 text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 px-2.5 py-0.5 rounded-full font-semibold">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> EN LIGNE
+                                </span>
+                            </div>
+                            <div id="admin-connected-user-card" class="flex items-center gap-3.5"></div>
+                        </div>
+
+                        <!-- Carte Compteur Total Utilisateurs -->
+                        <div class="glass-card rounded-2xl p-4 border border-indigo-500/40 flex flex-col justify-center">
+                            <span class="text-[11px] font-cyber uppercase tracking-wider text-indigo-300">Total Comptes DB</span>
+                            <div class="flex items-baseline gap-2 mt-1">
+                                <span id="analytics-total-users" class="font-cyber text-3xl sm:text-4xl font-bold text-white">0</span>
+                                <span class="text-xs text-slate-400">utilisateurs enregistrés</span>
+                            </div>
+                            <div id="analytics-online-summary" class="text-[11px] text-emerald-400 mt-2 font-medium"></div>
+                        </div>
+                    </div>
+
+                    <!-- Graphes Visuels -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <!-- Graphe à barres interactif -->
+                        <div class="glass-card rounded-2xl p-5 border border-slate-800">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-cyber text-xs uppercase tracking-wider text-cyan-300">Répartition des Utilisateurs (Graphe)</h3>
+                                <span class="text-[10px] text-slate-500">Temps réel</span>
+                            </div>
+                            <div id="analytics-bar-chart" class="space-y-4"></div>
+                        </div>
+
+                        <!-- Graphe circulaire (Donut SVG) + Utilisateurs actifs sur le réseau -->
+                        <div class="glass-card rounded-2xl p-5 border border-slate-800 flex flex-col justify-between gap-4">
+                            <h3 class="font-cyber text-xs uppercase tracking-wider text-amber-300">Taux d'Approbation & Présence Live</h3>
+                            <div class="flex flex-col sm:flex-row items-center gap-5">
+                                <div id="analytics-donut-chart" class="relative w-32 h-32 shrink-0 flex items-center justify-center"></div>
+                                <div id="analytics-live-users-list" class="flex-1 w-full space-y-2 max-h-40 overflow-y-auto"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -377,6 +591,19 @@
         let adminRecordContext = null;
         let syncPollingTimer = null;
         let isSyncing = false;
+        let onlineUserIds = new Set();
+        let pendingChatImageData = null;
+        let messageToForward = null;
+        let messagesByIdCache = {};
+
+        const THEME_LABELS = {
+            cyber: 'Cyber Cyan',
+            emerald: 'Matrix Émeraude',
+            amethyst: 'Néon Améthyste',
+            amber: 'Solaire Ambre',
+            crimson: 'Crimson Nuit',
+            light: 'Clair Arctique'
+        };
 
         // ==========================================
         // NOTIFICATIONS TEMPS RÉEL (TOASTS)
@@ -416,6 +643,249 @@
         }
 
         // ==========================================
+        // GESTION DES MESSAGES (TEXTE + PHOTO + TRANSFERT)
+        // ==========================================
+        function parseMessagePayload(rawContent) {
+            if (!rawContent) return { text: '', image: null, forwarded: false };
+            if (typeof rawContent === 'string' && rawContent.startsWith('__NX_MSG__:')) {
+                try {
+                    const data = JSON.parse(rawContent.slice('__NX_MSG__:'.length));
+                    return {
+                        text: data.text || '',
+                        image: data.image || null,
+                        forwarded: Boolean(data.forwarded)
+                    };
+                } catch {
+                    return { text: rawContent, image: null, forwarded: false };
+                }
+            }
+            return { text: String(rawContent), image: null, forwarded: false };
+        }
+
+        function serializeMessagePayload({ text = '', image = null, forwarded = false }) {
+            if (!image && !forwarded) return text;
+            return '__NX_MSG__:' + JSON.stringify({ text, image, forwarded });
+        }
+
+        function getMessagePreviewText(rawContent) {
+            const parsed = parseMessagePayload(rawContent);
+            const prefix = parsed.forwarded ? '↪ ' : '';
+            if (parsed.image && parsed.text) return `${prefix}📷 ${parsed.text}`;
+            if (parsed.image) return `${prefix}📷 Photo`;
+            return `${prefix}${parsed.text}`;
+        }
+
+        function compressChatImage(file, maxDim = 920, quality = 0.78) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let { width, height } = img;
+                        if (width > maxDim || height > maxDim) {
+                            if (width > height) {
+                                height = Math.round((height * maxDim) / width);
+                                width = maxDim;
+                            } else {
+                                width = Math.round((width * maxDim) / height);
+                                height = maxDim;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = ev.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleChatImageSelect(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+                pendingChatImageData = await compressChatImage(file);
+                document.getElementById('chat-image-preview-img').src = pendingChatImageData;
+                document.getElementById('chat-image-preview-bar').classList.remove('hidden');
+            } catch {
+                showSystemToast("Erreur photo", "Impossible d'importer cette image.", "danger");
+            }
+        }
+
+        function clearChatImageAttachment() {
+            pendingChatImageData = null;
+            const fileInput = document.getElementById('chat-image-input');
+            if (fileInput) fileInput.value = '';
+            document.getElementById('chat-image-preview-bar').classList.add('hidden');
+            document.getElementById('chat-image-preview-img').src = '';
+        }
+
+        function openForwardModal(msgId) {
+            const msg = messagesByIdCache[String(msgId)];
+            if (!msg) return;
+            messageToForward = msg;
+
+            const parsed = parseMessagePayload(msg.content);
+            const previewBox = document.getElementById('forward-preview-box');
+            previewBox.innerHTML = `
+                ${parsed.image ? `<img src="${escapeHTML(parsed.image)}" alt="Aperçu transfert" class="max-h-24 rounded-lg mb-1.5 border border-slate-700">` : ''}
+                ${parsed.text ? `<p class="whitespace-pre-wrap break-words text-slate-200">${escapeHTML(parsed.text)}</p>` : ''}
+            `;
+
+            document.getElementById('forward-search').value = '';
+            renderForwardUsersList();
+            document.getElementById('forward-modal').classList.remove('hidden');
+        }
+
+        function closeForwardModal() {
+            document.getElementById('forward-modal').classList.add('hidden');
+            messageToForward = null;
+        }
+
+        function renderForwardUsersList() {
+            const listEl = document.getElementById('forward-users-list');
+            const q = (document.getElementById('forward-search')?.value || '').trim().toLowerCase();
+
+            const recipients = allUsersCache.filter(u =>
+                u.is_approved &&
+                String(u.id) !== String(currentUser.id) &&
+                (!q || u.username.toLowerCase().includes(q) || (u.display_name || '').toLowerCase().includes(q))
+            );
+
+            if (recipients.length === 0) {
+                listEl.innerHTML = `<p class="p-4 text-center text-xs text-slate-500">Aucun destinataire trouvé.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = recipients.map(u => {
+                const enriched = enrichUserWithProfile(u);
+                return `
+                    <button type="button" onclick="confirmForwardMessage('${enriched.id}')" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-800/70 transition text-left">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center font-bold text-white text-xs overflow-hidden shrink-0">
+                                ${renderAvatarHTML(enriched, 'w-8 h-8 text-xs')}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-semibold text-slate-100 truncate">${escapeHTML(enriched.display_name || '@' + enriched.username)}</div>
+                                <div class="text-[10px] text-slate-400 truncate">@${escapeHTML(enriched.username)}</div>
+                            </div>
+                        </div>
+                        <span class="text-[11px] bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 px-2.5 py-1 rounded-lg font-semibold shrink-0">
+                            Transférer
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        async function confirmForwardMessage(targetUserId) {
+            if (!messageToForward || !currentUser || !db) return;
+            const targetUser = allUsersCache.find(u => String(u.id) === String(targetUserId));
+            if (!targetUser) return;
+
+            const parsed = parseMessagePayload(messageToForward.content);
+            const forwardedContent = serializeMessagePayload({
+                text: parsed.text,
+                image: parsed.image,
+                forwarded: true
+            });
+
+            closeForwardModal();
+
+            const { data: inserted, error } = await db.from('messages').insert([{
+                sender_id: currentUser.id,
+                receiver_id: targetUser.id,
+                content: forwardedContent
+            }]).select().single();
+
+            if (error) {
+                showSystemToast("Erreur de transfert", error.message, "danger");
+                return;
+            }
+
+            if (inserted) {
+                const realId = String(inserted.id);
+                knownMessageIds.add(realId);
+                messagesByIdCache[realId] = inserted;
+                userConversationsCache[targetUser.id] = inserted;
+                renderContactsList();
+
+                if (selectedContact && String(selectedContact.id) === String(targetUser.id)) {
+                    appendSingleMessage(inserted);
+                }
+            }
+
+            showSystemToast("Message transféré", `Transmis à ${targetUser.display_name || '@' + targetUser.username}`, "info");
+        }
+
+        // ==========================================
+        // CONSULTATION PDP & IMAGES EN GRAND FORMAT
+        // ==========================================
+        function openProfileViewer(user) {
+            if (!user) return;
+            const u = enrichUserWithProfile(user);
+            const mediaEl = document.getElementById('pdp-viewer-media');
+            const initials = (u.display_name || u.username || '?').slice(0, 2).toUpperCase();
+
+            if (u.avatar_url) {
+                mediaEl.innerHTML = `<img src="${escapeHTML(u.avatar_url)}" alt="${escapeHTML(u.username)}" class="w-full h-full object-cover">`;
+            } else {
+                mediaEl.innerHTML = `<span>${initials}</span>`;
+            }
+
+            document.getElementById('pdp-viewer-name').textContent = u.display_name || `@${u.username}`;
+            document.getElementById('pdp-viewer-username').textContent = `@${u.username}${u.role ? ' • ' + u.role.toUpperCase() : ''}`;
+            document.getElementById('pdp-viewer-bio').textContent = u.bio || 'Aucune bio renseignée';
+            document.getElementById('pdp-viewer-modal').classList.remove('hidden');
+        }
+
+        function openImageFullScreen(src, caption = '') {
+            if (!src) return;
+            const mediaEl = document.getElementById('pdp-viewer-media');
+            mediaEl.innerHTML = `<img src="${escapeHTML(src)}" alt="Photo partagée" class="w-full h-full object-contain bg-slate-950">`;
+            document.getElementById('pdp-viewer-name').textContent = caption || 'Photo partagée';
+            document.getElementById('pdp-viewer-username').textContent = '';
+            document.getElementById('pdp-viewer-bio').textContent = '';
+            document.getElementById('pdp-viewer-modal').classList.remove('hidden');
+        }
+
+        function closeProfileViewer() {
+            document.getElementById('pdp-viewer-modal').classList.add('hidden');
+        }
+
+        // ==========================================
+        // THÈME PERSONNEL PAR COMPTE
+        // ==========================================
+        function applyUserTheme(themeName) {
+            const validTheme = THEME_LABELS[themeName] ? themeName : 'cyber';
+            if (validTheme === 'cyber') {
+                document.body.removeAttribute('data-theme');
+            } else {
+                document.body.setAttribute('data-theme', validTheme);
+            }
+            const hiddenInput = document.getElementById('profile-theme-value');
+            if (hiddenInput) hiddenInput.value = validTheme;
+            const labelEl = document.getElementById('profile-theme-label');
+            if (labelEl) labelEl.textContent = THEME_LABELS[validTheme];
+
+            document.querySelectorAll('.theme-choice-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-theme-choice') === validTheme;
+                btn.classList.toggle('ring-2', isSelected);
+                btn.classList.toggle('ring-cyan-400', isSelected);
+                btn.classList.toggle('border-cyan-400', isSelected);
+            });
+        }
+
+        function selectUserTheme(themeName) {
+            applyUserTheme(themeName);
+        }
+
+        // ==========================================
         // UTILITAIRES PROFIL & AVATAR
         // ==========================================
         function getLocalProfileExtras(userId) {
@@ -442,7 +912,8 @@
                 ...user,
                 avatar_url: hasDbAvatar ? (user.avatar_url || '') : (extras.avatar_url || ''),
                 display_name: hasDbDisplayName ? (user.display_name || '') : (extras.display_name || ''),
-                bio: hasDbBio ? (user.bio || '') : (extras.bio || '')
+                bio: hasDbBio ? (user.bio || '') : (extras.bio || ''),
+                theme: extras.theme || user.theme || 'cyber'
             };
         }
 
@@ -534,6 +1005,9 @@
             knownMessageIds.clear();
             renderedMessageIds.clear();
             userConversationsCache = {};
+            onlineUserIds.clear();
+            clearChatImageAttachment();
+            applyUserTheme('cyber');
             localStorage.removeItem('chat_session');
             closeMobileChat();
             document.getElementById('app-screen').classList.add('hidden');
@@ -562,6 +1036,7 @@
 
         function updateHeaderUserUI() {
             currentUser = enrichUserWithProfile(currentUser);
+            applyUserTheme(currentUser.theme || 'cyber');
             const label = currentUser.display_name ? `${currentUser.display_name} (@${currentUser.username})` : `@${currentUser.username}`;
             document.getElementById('current-user-badge').textContent = `${label} • ${currentUser.role}`;
             document.getElementById('header-avatar-wrapper').innerHTML = renderAvatarHTML(currentUser, 'w-6 h-6 text-[10px]');
@@ -586,6 +1061,7 @@
             const latestByContact = {};
             (myMessages || []).forEach(msg => {
                 const msgId = String(msg.id);
+                messagesByIdCache[msgId] = msg;
                 const partnerId = String(msg.sender_id) === String(currentUser.id) ? msg.receiver_id : msg.sender_id;
 
                 if (!latestByContact[partnerId]) {
@@ -602,7 +1078,7 @@
                             unreadCounts[partnerId] = (unreadCounts[partnerId] || 0) + 1;
                             const senderUser = allUsersCache.find(u => String(u.id) === String(partnerId));
                             const senderLabel = senderUser ? (senderUser.display_name || `@${senderUser.username}`) : 'Contact';
-                            showSystemToast(`Nouveau message de ${senderLabel}`, msg.content, "message");
+                            showSystemToast(`Nouveau message de ${senderLabel}`, getMessagePreviewText(msg.content), "message");
                         }
                     }
                 } else {
@@ -614,6 +1090,7 @@
             renderContactsList();
             if (currentUser.role === 'admin' && !document.getElementById('admin-modal').classList.contains('hidden')) {
                 renderAdminUsers();
+                renderAdminAnalytics();
             }
         }
 
@@ -696,7 +1173,7 @@
 
             if (searchTerm) {
                 approvedContacts = approvedContacts.filter(u => {
-                    const lastMsg = userConversationsCache[u.id]?.content?.toLowerCase() || '';
+                    const lastMsg = userConversationsCache[u.id] ? getMessagePreviewText(userConversationsCache[u.id].content).toLowerCase() : '';
                     return u.username.toLowerCase().includes(searchTerm) ||
                            (u.display_name || '').toLowerCase().includes(searchTerm) ||
                            lastMsg.includes(searchTerm);
@@ -720,7 +1197,7 @@
 
                 if (lastMsg) {
                     const prefix = String(lastMsg.sender_id) === String(currentUser.id) ? '<span class="text-cyan-400">Vous :</span> ' : '';
-                    previewText = `${prefix}${escapeHTML(lastMsg.content)}`;
+                    previewText = `${prefix}${escapeHTML(getMessagePreviewText(lastMsg.content))}`;
                     timeText = new Date(lastMsg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                 }
 
@@ -736,7 +1213,7 @@
                 btn.onclick = () => selectContact(user);
 
                 btn.innerHTML = `
-                    <div class="relative shrink-0">
+                    <div onclick="event.stopPropagation(); openProfileViewer(allUsersCache.find(x => String(x.id) === '${user.id}'))" title="Voir la photo de profil en grand" class="relative shrink-0 cursor-zoom-in">
                         <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center font-bold text-white text-sm overflow-hidden border border-slate-700 group-hover:border-cyan-400/60 transition">
                             ${renderAvatarHTML(user, 'w-11 h-11 text-sm')}
                         </div>
@@ -767,6 +1244,7 @@
         function closeMobileChat() {
             selectedContact = null;
             renderedMessageIds.clear();
+            clearChatImageAttachment();
             document.getElementById('contacts-sidebar').classList.remove('hidden');
             document.getElementById('chat-main').classList.add('hidden');
             document.getElementById('chat-main').classList.remove('flex');
@@ -776,6 +1254,7 @@
         async function selectContact(user) {
             selectedContact = enrichUserWithProfile(user);
             delete unreadCounts[user.id];
+            clearChatImageAttachment();
 
             document.getElementById('contacts-sidebar').classList.add('hidden');
             document.getElementById('contacts-sidebar').classList.add('md:flex');
@@ -805,6 +1284,9 @@
 
         function buildMessageBubbleElement(msg) {
             const isMine = String(msg.sender_id) === String(currentUser.id);
+            const parsed = parseMessagePayload(msg.content);
+            messagesByIdCache[String(msg.id)] = msg;
+
             const div = document.createElement('div');
             div.dataset.msgId = String(msg.id);
             div.className = `flex ${isMine ? 'justify-end' : 'justify-start'} animate-msg`;
@@ -814,10 +1296,17 @@
                         ? 'bg-gradient-to-br from-indigo-600 to-cyan-600 text-white rounded-br-none shadow-cyan-500/10'
                         : 'glass-card text-slate-100 rounded-bl-none'
                 }">
-                    <p class="leading-relaxed">${escapeHTML(msg.content)}</p>
-                    <span class="block text-[10px] mt-1 opacity-70 text-right">
-                        ${new Date(msg.created_at).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
-                    </span>
+                    ${parsed.forwarded ? `<div class="text-[10px] italic opacity-80 mb-1 flex items-center gap-1"><span>↪</span> Message transféré</div>` : ''}
+                    ${parsed.image ? `<img src="${escapeHTML(parsed.image)}" alt="Photo partagée" onclick="openImageFullScreen(this.src)" class="max-h-64 w-auto rounded-xl mb-1.5 border border-white/15 cursor-zoom-in object-cover">` : ''}
+                    ${parsed.text ? `<p class="leading-relaxed whitespace-pre-wrap">${escapeHTML(parsed.text)}</p>` : ''}
+                    <div class="flex items-center justify-between gap-3 mt-1">
+                        <button type="button" onclick="openForwardModal('${msg.id}')" title="Transférer ce message à un autre utilisateur" class="text-[10px] opacity-75 hover:opacity-100 underline decoration-dotted transition">
+                            ↪ Transférer
+                        </button>
+                        <span class="text-[10px] opacity-70">
+                            ${new Date(msg.created_at).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                    </div>
                 </div>
             `;
             return div;
@@ -828,6 +1317,7 @@
             if (!container) return;
 
             const msgKey = String(msg.id);
+            messagesByIdCache[msgKey] = msg;
             if (renderedMessageIds.has(msgKey)) return;
 
             const emptyPlaceholder = container.querySelector('[data-empty-placeholder="true"]');
@@ -867,6 +1357,7 @@
                 const key = String(msg.id);
                 renderedMessageIds.add(key);
                 knownMessageIds.add(key);
+                messagesByIdCache[key] = msg;
                 container.appendChild(buildMessageBubbleElement(msg));
             });
 
@@ -878,10 +1369,14 @@
             if (!selectedContact) return;
 
             const input = document.getElementById('message-input');
-            const content = input.value.trim();
-            if (!content) return;
+            const text = input.value.trim();
+            const image = pendingChatImageData;
+            if (!text && !image) return;
+
+            const content = serializeMessagePayload({ text, image, forwarded: false });
 
             input.value = '';
+            clearChatImageAttachment();
             input.focus();
 
             const tempId = `temp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -905,13 +1400,19 @@
 
             if (inserted) {
                 const realId = String(inserted.id);
+                delete messagesByIdCache[tempId];
+                messagesByIdCache[realId] = inserted;
                 renderedMessageIds.delete(tempId);
                 knownMessageIds.delete(tempId);
                 renderedMessageIds.add(realId);
                 knownMessageIds.add(realId);
 
                 const tempEl = document.querySelector(`[data-msg-id="${tempId}"]`);
-                if (tempEl) tempEl.dataset.msgId = realId;
+                if (tempEl) {
+                    tempEl.dataset.msgId = realId;
+                    const forwardBtn = tempEl.querySelector('button[onclick^="openForwardModal"]');
+                    if (forwardBtn) forwardBtn.setAttribute('onclick', `openForwardModal('${realId}')`);
+                }
 
                 userConversationsCache[selectedContact.id] = inserted;
                 renderContactsList();
@@ -937,9 +1438,11 @@
                 document.getElementById('profile-avatar-url').value = currentUser.avatar_url?.startsWith('http') ? currentUser.avatar_url : '';
                 document.getElementById('profile-new-password').value = '';
                 document.getElementById('profile-confirm-password').value = '';
+                applyUserTheme(currentUser.theme || 'cyber');
                 updateProfileAvatarPreview(pendingAvatarData);
                 modal.classList.remove('hidden');
             } else {
+                applyUserTheme(currentUser?.theme || 'cyber');
                 modal.classList.add('hidden');
             }
         }
@@ -975,7 +1478,7 @@
                 const img = new Image();
                 img.onload = () => {
                     const canvas = document.createElement('canvas');
-                    const size = 160;
+                    const size = 240;
                     canvas.width = size;
                     canvas.height = size;
                     const ctx = canvas.getContext('2d');
@@ -983,7 +1486,7 @@
                     const sx = (img.width - minSide) / 2;
                     const sy = (img.height - minSide) / 2;
                     ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-                    pendingAvatarData = canvas.toDataURL('image/jpeg', 0.82);
+                    pendingAvatarData = canvas.toDataURL('image/jpeg', 0.85);
                     document.getElementById('profile-avatar-url').value = '';
                     updateProfileAvatarPreview(pendingAvatarData);
                 };
@@ -1000,6 +1503,7 @@
             const newUsername = document.getElementById('profile-username').value.trim().toLowerCase();
             const displayName = document.getElementById('profile-display-name').value.trim();
             const bio = document.getElementById('profile-bio').value.trim();
+            const selectedTheme = document.getElementById('profile-theme-value').value || 'cyber';
             const newPass = document.getElementById('profile-new-password').value;
             const confirmPass = document.getElementById('profile-confirm-password').value;
 
@@ -1040,7 +1544,8 @@
             saveLocalProfileExtras(currentUser.id, {
                 avatar_url: pendingAvatarData,
                 display_name: displayName,
-                bio: bio
+                bio: bio,
+                theme: selectedTheme
             });
 
             let { data: updatedUser, error } = await db.from('users').update(extendedPayload).eq('id', currentUser.id).select().single();
@@ -1055,12 +1560,12 @@
                 updatedUser = fallbackRes.data;
             }
 
-            currentUser = enrichUserWithProfile({ ...currentUser, ...updatedUser, avatar_url: pendingAvatarData, display_name: displayName, bio: bio });
+            currentUser = enrichUserWithProfile({ ...currentUser, ...updatedUser, avatar_url: pendingAvatarData, display_name: displayName, bio: bio, theme: selectedTheme });
             localStorage.setItem('chat_session', JSON.stringify(currentUser));
             updateHeaderUserUI();
             await loadUsersAndPreviews(false);
 
-            alertBox.textContent = "Profil et paramètres mis à jour avec succès !";
+            alertBox.textContent = "Profil et thème personnel mis à jour avec succès !";
             alertBox.className = "p-3 rounded-xl text-xs bg-emerald-500/20 border border-emerald-500/40 text-emerald-300";
             alertBox.classList.remove('hidden');
 
@@ -1073,19 +1578,24 @@
         function switchAdminTab(tab) {
             const tabUsers = document.getElementById('admin-tab-users');
             const tabMessages = document.getElementById('admin-tab-messages');
+            const tabAnalytics = document.getElementById('admin-tab-analytics');
             const panelUsers = document.getElementById('admin-panel-users');
             const panelMessages = document.getElementById('admin-panel-messages');
+            const panelAnalytics = document.getElementById('admin-panel-analytics');
 
-            if (tab === 'users') {
-                tabUsers.className = 'px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-400 border-b-2 border-amber-400 transition';
-                tabMessages.className = 'px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition';
-                panelUsers.classList.remove('hidden');
-                panelMessages.classList.add('hidden');
-            } else {
-                tabMessages.className = 'px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-400 border-b-2 border-amber-400 transition';
-                tabUsers.className = 'px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition';
-                panelMessages.classList.remove('hidden');
-                panelUsers.classList.add('hidden');
+            const activeCls = 'px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-400 border-b-2 border-amber-400 transition whitespace-nowrap flex items-center gap-1.5';
+            const inactiveCls = 'px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition whitespace-nowrap flex items-center gap-1.5';
+
+            tabUsers.className = tab === 'users' ? activeCls : inactiveCls;
+            tabMessages.className = tab === 'messages' ? activeCls : inactiveCls;
+            tabAnalytics.className = tab === 'analytics' ? activeCls : inactiveCls;
+
+            panelUsers.classList.toggle('hidden', tab !== 'users');
+            panelMessages.classList.toggle('hidden', tab !== 'messages');
+            panelAnalytics.classList.toggle('hidden', tab !== 'analytics');
+
+            if (tab === 'analytics') {
+                renderAdminAnalytics();
             }
         }
 
@@ -1103,6 +1613,123 @@
             await loadUsersAndPreviews(false);
             renderAdminUsers();
             await loadAllMessagesForAdmin();
+            renderAdminAnalytics();
+        }
+
+        // ==========================================
+        // GRAPHE UTILISATEURS & SESSION CONNECTÉE (ADMIN)
+        // ==========================================
+        function renderAdminAnalytics() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+
+            const total = allUsersCache.length;
+            const approved = allUsersCache.filter(u => u.is_approved).length;
+            const pending = total - approved;
+            const admins = allUsersCache.filter(u => u.role === 'admin').length;
+            const standardUsers = total - admins;
+
+            // S'assurer que l'utilisateur actuel figure dans les sessions actives
+            const activeIds = new Set(onlineUserIds);
+            activeIds.add(String(currentUser.id));
+
+            // 1. Carte utilisateur actuellement connecté
+            const connectedCard = document.getElementById('admin-connected-user-card');
+            if (connectedCard) {
+                const me = enrichUserWithProfile(currentUser);
+                connectedCard.innerHTML = `
+                    <div onclick="openProfileViewer(currentUser)" class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-400 flex items-center justify-center font-bold text-white text-lg overflow-hidden border-2 border-cyan-400/60 shrink-0 neon-glow cursor-zoom-in">
+                        ${renderAvatarHTML(me, 'w-14 h-14 text-lg')}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-bold text-base text-white truncate">${escapeHTML(me.display_name || '@' + me.username)}</span>
+                            <span class="text-[11px] font-mono text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 px-2 py-0.5 rounded">@${escapeHTML(me.username)}</span>
+                            <span class="text-[10px] font-cyber uppercase bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2 py-0.5 rounded">${escapeHTML(me.role)}</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1 truncate">${escapeHTML(me.bio || 'Session administrateur active sur le réseau NEXUS')}</p>
+                        <div class="text-[10px] font-mono text-slate-500 mt-1">ID Session : ${escapeHTML(String(me.id))}</div>
+                    </div>
+                `;
+            }
+
+            // 2. Compteur total
+            const totalEl = document.getElementById('analytics-total-users');
+            if (totalEl) totalEl.textContent = total;
+            const onlineSummaryEl = document.getElementById('analytics-online-summary');
+            if (onlineSummaryEl) {
+                onlineSummaryEl.textContent = `● ${activeIds.size} session${activeIds.size > 1 ? 's' : ''} active${activeIds.size > 1 ? 's' : ''} détectée${activeIds.size > 1 ? 's' : ''}`;
+            }
+
+            // 3. Graphe à barres comparatives
+            const barChartEl = document.getElementById('analytics-bar-chart');
+            if (barChartEl) {
+                const safeMax = Math.max(total, 1);
+                const metrics = [
+                    { label: 'Total Utilisateurs', value: total, pct: Math.round((total / safeMax) * 100), gradient: 'from-cyan-500 to-indigo-500', text: 'text-cyan-300' },
+                    { label: 'Comptes Autorisés', value: approved, pct: Math.round((approved / safeMax) * 100), gradient: 'from-emerald-500 to-teal-400', text: 'text-emerald-300' },
+                    { label: 'En attente / Bloqués', value: pending, pct: Math.round((pending / safeMax) * 100), gradient: 'from-amber-500 to-orange-500', text: 'text-amber-300' },
+                    { label: 'Administrateurs', value: admins, pct: Math.round((admins / safeMax) * 100), gradient: 'from-purple-500 to-pink-500', text: 'text-purple-300' },
+                    { label: 'Utilisateurs Standards', value: standardUsers, pct: Math.round((standardUsers / safeMax) * 100), gradient: 'from-blue-500 to-cyan-400', text: 'text-blue-300' }
+                ];
+
+                barChartEl.innerHTML = metrics.map(m => `
+                    <div class="space-y-1">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-300 font-medium">${m.label}</span>
+                            <span class="font-cyber font-bold ${m.text}">${m.value} <span class="text-[10px] text-slate-500 font-sans">(${m.pct}%)</span></span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-900/90 rounded-full overflow-hidden border border-slate-800">
+                            <div class="h-full bg-gradient-to-r ${m.gradient} rounded-full transition-all duration-500" style="width: ${m.pct}%"></div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // 4. Graphe Donut SVG + Liste des sessions connectées
+            const donutEl = document.getElementById('analytics-donut-chart');
+            if (donutEl) {
+                const approvedPct = total > 0 ? Math.round((approved / total) * 100) : 0;
+                const radius = 48;
+                const circumference = 2 * Math.PI * radius;
+                const dashOffset = circumference - (approvedPct / 100) * circumference;
+
+                donutEl.innerHTML = `
+                    <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="${radius}" fill="none" stroke="rgba(30,41,59,0.9)" stroke-width="12" />
+                        <circle cx="60" cy="60" r="${radius}" fill="none" stroke="url(#nexus-donut-grad)" stroke-width="12"
+                                stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}" stroke-linecap="round"
+                                class="transition-all duration-700" />
+                        <defs>
+                            <linearGradient id="nexus-donut-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#10b981" />
+                                <stop offset="100%" stop-color="#06b6d4" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                        <span class="font-cyber text-lg font-bold text-white">${approvedPct}%</span>
+                        <span class="text-[9px] uppercase tracking-wider text-emerald-400">Autorisés</span>
+                    </div>
+                `;
+            }
+
+            const liveListEl = document.getElementById('analytics-live-users-list');
+            if (liveListEl) {
+                const connectedUsers = allUsersCache.filter(u => activeIds.has(String(u.id)));
+                liveListEl.innerHTML = connectedUsers.map(u => {
+                    const isMe = String(u.id) === String(currentUser.id);
+                    return `
+                        <div class="flex items-center justify-between gap-2 bg-slate-900/70 border border-slate-800 px-3 py-2 rounded-xl">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-pulse"></span>
+                                <span class="text-xs font-semibold text-slate-200 truncate">@${escapeHTML(u.username)}</span>
+                                ${isMe ? '<span class="text-[9px] bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 px-1.5 py-0.2 rounded font-cyber">VOUS</span>' : ''}
+                            </div>
+                            <span class="text-[10px] text-slate-400 uppercase">${escapeHTML(u.role)}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
         }
 
         function renderAdminUsers() {
@@ -1117,7 +1744,7 @@
                     <td class="p-3 font-mono text-[10px] text-slate-500">${escapeHTML(String(user.id)).slice(0, 8)}…</td>
                     <td class="p-3">
                         <div class="flex items-center gap-2">
-                            <div class="w-7 h-7 rounded-full bg-indigo-600 flex items-center justify-center text-[10px] font-bold text-white overflow-hidden shrink-0">
+                            <div onclick="openProfileViewer(allUsersCache.find(x => String(x.id) === '${user.id}'))" title="Agrandir la photo de profil" class="w-7 h-7 rounded-full bg-indigo-600 flex items-center justify-center text-[10px] font-bold text-white overflow-hidden shrink-0 cursor-zoom-in">
                                 ${renderAvatarHTML(user, 'w-7 h-7 text-[10px]')}
                             </div>
                             <span class="font-semibold text-slate-200">@${escapeHTML(user.username)}</span>
@@ -1199,7 +1826,7 @@
                     <td class="p-3 font-mono text-[10px] text-slate-500">${escapeHTML(String(msg.id)).slice(0, 8)}…</td>
                     <td class="p-3 font-semibold text-cyan-400">${getUsername(msg.sender_id)}</td>
                     <td class="p-3 font-semibold text-indigo-300">${getUsername(msg.receiver_id)}</td>
-                    <td class="p-3 text-slate-200 max-w-xs truncate" title="${escapeHTML(msg.content)}">${escapeHTML(msg.content)}</td>
+                    <td class="p-3 text-slate-200 max-w-xs truncate" title="${escapeHTML(getMessagePreviewText(msg.content))}">${escapeHTML(getMessagePreviewText(msg.content))}</td>
                     <td class="p-3 text-[11px] text-slate-400 whitespace-nowrap">${new Date(msg.created_at).toLocaleString()}</td>
                     <td class="p-3 text-right space-x-1 whitespace-nowrap">
                         <button type="button" onclick='openAdminEditMessage(${JSON.stringify(msg).replace(/'/g, "'")})' class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-200 border border-cyan-500/40 transition">
@@ -1411,6 +2038,7 @@
             if (!msg || !currentUser) return;
 
             const msgId = String(msg.id);
+            messagesByIdCache[msgId] = msg;
             const isForMe = String(msg.receiver_id) === String(currentUser.id);
             const isFromMe = String(msg.sender_id) === String(currentUser.id);
             if (!isForMe && !isFromMe) return;
@@ -1427,7 +2055,7 @@
                 unreadCounts[partnerId] = (unreadCounts[partnerId] || 0) + 1;
                 const senderUser = allUsersCache.find(u => String(u.id) === String(partnerId));
                 const senderLabel = senderUser ? (senderUser.display_name || `@${senderUser.username}`) : 'Nouveau contact';
-                showSystemToast(`Nouveau message de ${senderLabel}`, msg.content, "message");
+                showSystemToast(`Nouveau message de ${senderLabel}`, getMessagePreviewText(msg.content), "message");
             }
 
             renderContactsList();
@@ -1435,7 +2063,22 @@
 
         function setupRealtime() {
             db.removeAllChannels();
-            db.channel('nexus-live-channel')
+            onlineUserIds = new Set([String(currentUser.id)]);
+
+            const liveChannel = db.channel('nexus-live-channel', {
+                config: { presence: { key: String(currentUser.id) } }
+            });
+
+            liveChannel
+                .on('presence', { event: 'sync' }, () => {
+                    const state = liveChannel.presenceState();
+                    const ids = new Set([String(currentUser.id)]);
+                    Object.keys(state).forEach(k => ids.add(String(k)));
+                    onlineUserIds = ids;
+                    if (currentUser && currentUser.role === 'admin' && !document.getElementById('admin-modal').classList.contains('hidden')) {
+                        renderAdminAnalytics();
+                    }
+                })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, async (payload) => {
                     if (payload.eventType === 'INSERT' && payload.new) {
                         handleIncomingRealtimeMessage(payload.new);
@@ -1464,11 +2107,13 @@
                         }
                     }
                 })
-                .subscribe();
+                .subscribe(async (status) => {
+                    if (status === 'SUBSCRIBED') {
+                        await liveChannel.track({ user_id: String(currentUser.id), username: currentUser.username, online_at: new Date().toISOString() });
+                    }
+                });
         }
 
-        // Boucle de synchronisation rapide (1,2 s) : affiche les nouveaux messages et changements de compte
-        // même si la publication supabase_realtime n'est pas encore activée sur vos tables
         function startLiveSyncLoop() {
             if (syncPollingTimer) clearInterval(syncPollingTimer);
             syncPollingTimer = setInterval(async () => {
