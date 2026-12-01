@@ -149,7 +149,6 @@
         ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.4); border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: rgba(6, 182, 212, 0.7); }
     </style>
-
 </head>
 <body class="h-[100dvh] flex flex-col overflow-hidden cyber-grid selection:bg-cyan-500/30 selection:text-cyan-200">
 
@@ -199,8 +198,7 @@
         <header class="glass-panel border-b border-slate-800/80 px-3 sm:px-6 py-2.5 sm:py-3 flex justify-between items-center gap-2 z-20">
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <span class="bg-gradient-to-tr from-green-600 to-cyan-400 text-white font-cyber font-bold px-2.5 py-1 rounded-lg text-sm shrink-0 neon-glow">NX</span>
-                  
-                
+
                 <button type="button" onclick="toggleProfileModal(true)" title="Modifier mon profil, thème et mot de passe" class="flex items-center gap-2 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 hover:border-cyan-500/50 pl-1.5 pr-3 py-1 rounded-full transition group min-w-0">
                     <div id="header-avatar-wrapper" onclick="event.stopPropagation(); openProfileViewer(currentUser)" title="Agrandir ma photo de profil" class="w-6 h-6 rounded-full overflow-hidden bg-indigo-600 flex items-center justify-center text-[11px] font-bold text-white shrink-0 cursor-zoom-in ring-1 ring-cyan-400/40"></div>
                     <span id="current-user-badge" class="text-[11px] sm:text-xs text-cyan-300 font-medium truncate"></span>
@@ -209,16 +207,16 @@
                 <span id="realtime-status" class="hidden sm:inline-flex items-center gap-1 text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live
                 </span>
-                                <h1 class="font-cyber font-bold text-sm sm:text-base tracking-wide text-slate-100 truncate hidden sm:block">NEXUS</h1>
-
+                <h1 class="font-cyber font-bold text-sm sm:text-base tracking-wide text-slate-100 truncate hidden sm:block">NEXUS</h1>
             </div>
 
             <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                <button id="btn-admin-panel" type="button" onclick="toggleAdminModal(true)" class="hidden bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl transition shadow-lg shadow-amber-500/20 flex items-center gap-1.5">
+                <button id="btn-admin-panel" type="button" onclick="toggleAdminModal(true)" class="hidden relative bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl transition shadow-lg shadow-amber-500/20 flex items-center gap-1.5">
                     <span>⚡</span>
                     <span class="hidden sm:inline">Console DB </span><span>Admin</span>
+                    <span id="admin-pending-badge" class="hidden ml-1 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
                 </button>
-                <button type="button" onclick="logout()" class="bg-slate-800/90 hover:bg-red-500/20 hover:text-red-300 hover:border-red-500/40 border border-slate-700 text-slate-300 text-xs sm:text-sm font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl transition">
+                <button id="btn-logout" type="button" onclick="logout()" class="bg-slate-800/90 hover:bg-red-500/20 hover:text-red-300 hover:border-red-500/40 border border-slate-700 text-slate-300 text-xs sm:text-sm font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl transition cursor-pointer">
                     Déconnexion
                 </button>
             </div>
@@ -436,6 +434,9 @@
                 </div>
             </div>
 
+            <!-- NOTIFICATION DANS LA CONSOLE DB POUR NOUVEAUX COMPTES À AUTORISER -->
+            <div id="admin-pending-banner" class="hidden px-4 sm:px-6 py-2.5 bg-amber-500/15 border-b border-amber-500/40 flex flex-wrap items-center justify-between gap-2"></div>
+
             <div class="flex border-b border-slate-800 bg-slate-900/40 px-4 overflow-x-auto">
                 <button type="button" id="admin-tab-users" onclick="switchAdminTab('users')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-400 border-b-2 border-amber-400 transition whitespace-nowrap">
                     Table: users (<span id="admin-users-count">0</span>)
@@ -447,7 +448,7 @@
                     <span>📊</span> Graphe & Sessions Live
                 </button>
             </div>
-            
+
             <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
                 <div id="admin-panel-users" class="space-y-4">
                     <div class="flex flex-wrap justify-between items-center gap-2">
@@ -502,9 +503,7 @@
 
                 <!-- SECTION GRAPHE UTILISATEURS & SESSION CONNECTÉE -->
                 <div id="admin-panel-analytics" class="hidden space-y-5">
-                    <!-- Cartes KPI + Utilisateur actuellement connecté -->
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                        <!-- Carte Utilisateur Actuellement Connecté -->
                         <div class="glass-card rounded-2xl p-4 border border-cyan-500/40 lg:col-span-2 flex flex-col justify-between">
                             <div class="flex items-center justify-between gap-2 mb-3">
                                 <span class="text-[11px] font-cyber uppercase tracking-wider text-cyan-400">Session Admin Actuellement Connectée</span>
@@ -515,7 +514,6 @@
                             <div id="admin-connected-user-card" class="flex items-center gap-3.5"></div>
                         </div>
 
-                        <!-- Carte Compteur Total Utilisateurs -->
                         <div class="glass-card rounded-2xl p-4 border border-indigo-500/40 flex flex-col justify-center">
                             <span class="text-[11px] font-cyber uppercase tracking-wider text-indigo-300">Total Comptes DB</span>
                             <div class="flex items-baseline gap-2 mt-1">
@@ -526,9 +524,7 @@
                         </div>
                     </div>
 
-                    <!-- Graphes Visuels -->
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <!-- Graphe à barres interactif -->
                         <div class="glass-card rounded-2xl p-5 border border-slate-800">
                             <div class="flex items-center justify-between mb-4">
                                 <h3 class="font-cyber text-xs uppercase tracking-wider text-cyan-300">Répartition des Utilisateurs (Graphe)</h3>
@@ -537,7 +533,6 @@
                             <div id="analytics-bar-chart" class="space-y-4"></div>
                         </div>
 
-                        <!-- Graphe circulaire (Donut SVG) + Utilisateurs actifs sur le réseau -->
                         <div class="glass-card rounded-2xl p-5 border border-slate-800 flex flex-col justify-between gap-4">
                             <h3 class="font-cyber text-xs uppercase tracking-wider text-amber-300">Taux d'Approbation & Présence Live</h3>
                             <div class="flex flex-col sm:flex-row items-center gap-5">
@@ -568,7 +563,7 @@
         // ==========================================
         const SUPABASE_URL = 'https://wdcokszrkkppgyubmchd.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_v6JCYag-YsJGjQuZwaRWIg_43-qK38D';
-        
+
         let db = null;
         try {
             db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -580,16 +575,20 @@
 
         let authMode = 'login';
         let currentUser = null;
+        let sessionEpoch = 0; // Invalide toute opération asynchrone après déconnexion
+        let isRealtimeConnected = false;
         let selectedContact = null;
         let allUsersCache = [];
-        let userConversationsCache = {}; // { contactId: lastMessage }
+        let knownUserIds = new Set();
+        let userConversationsCache = {};
         let unreadCounts = {};
-        let knownMessageIds = new Set(); // Tous les IDs de messages déjà connus dans cette session
-        let renderedMessageIds = new Set(); // IDs affichés dans le chat actif
+        let knownMessageIds = new Set();
+        let renderedMessageIds = new Set();
         let currentLoadToken = 0;
         let pendingAvatarData = null;
         let adminRecordContext = null;
         let syncPollingTimer = null;
+        let approvalWatchTimer = null;
         let isSyncing = false;
         let onlineUserIds = new Set();
         let pendingChatImageData = null;
@@ -928,8 +927,44 @@
         }
 
         // ==========================================
-        // AUTHENTIFICATION
+        // AUTHENTIFICATION & ATTENTE D'AUTORISATION
         // ==========================================
+        function stopApprovalWatch() {
+            if (approvalWatchTimer) {
+                clearInterval(approvalWatchTimer);
+                approvalWatchTimer = null;
+            }
+        }
+
+        function startApprovalWatch(username, password) {
+            stopApprovalWatch();
+            if (!db) return;
+
+            approvalWatchTimer = setInterval(async () => {
+                if (!db || currentUser) {
+                    stopApprovalWatch();
+                    return;
+                }
+                try {
+                    const { data: user } = await db.from('users')
+                        .select('*')
+                        .eq('username', username)
+                        .eq('password', password)
+                        .maybeSingle();
+
+                    if (user && user.is_approved) {
+                        stopApprovalWatch();
+                        currentUser = enrichUserWithProfile(user);
+                        localStorage.setItem('chat_session', JSON.stringify(currentUser));
+                        showAlert("Compte autorisé par l'administrateur ! Redirection vers votre compte...", false);
+                        initApp();
+                    }
+                } catch {
+                    // Silencieux en arrière-plan
+                }
+            }, 2500);
+        }
+
         function switchAuthTab(mode) {
             authMode = mode;
             const tabLogin = document.getElementById('tab-login');
@@ -951,7 +986,7 @@
         function showAlert(message, isError = true) {
             const alertBox = document.getElementById('auth-alert');
             alertBox.textContent = message;
-            alertBox.className = `p-3 rounded-xl text-sm border ${isError ? 'bg-red-500/15 border-red-500/40 text-red-300' : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'}`;
+            alertBox.className = `p-3 rounded-xl text-sm border ${isError ? 'bg-red-500/15 border-red-500/40 text-red-300' : 'bg-amber-500/15 border-amber-500/40 text-amber-200'}`;
             alertBox.classList.remove('hidden');
         }
 
@@ -976,8 +1011,8 @@
                 const { error } = await db.from('users').insert([{ username, password, role: 'user', is_approved: false }]);
                 if (error) return showAlert("Erreur création : " + error.message);
 
-                showAlert("Compte créé avec succès ! En attente de validation par l'administrateur.", false);
-                document.getElementById('auth-form').reset();
+                showAlert("Compte créé. Veuillez attendre l'autorisation de l'administrateur avant d'accéder à votre compte.", false);
+                startApprovalWatch(username, password);
                 switchAuthTab('login');
             } else {
                 const { data: user, error } = await db.from('users')
@@ -988,8 +1023,13 @@
 
                 if (error) return showAlert("Erreur connexion : " + error.message);
                 if (!user) return showAlert("Identifiants incorrects.");
-                if (!user.is_approved) return showAlert("Votre compte n'a pas encore été autorisé par l'administrateur.");
+                if (!user.is_approved) {
+                    showAlert("Votre compte n'a pas encore été autorisé. Veuillez attendre l'autorisation de l'administrateur ; vous serez dirigé automatiquement dès validation.", false);
+                    startApprovalWatch(username, password);
+                    return;
+                }
 
+                stopApprovalWatch();
                 currentUser = enrichUserWithProfile(user);
                 localStorage.setItem('chat_session', JSON.stringify(currentUser));
                 initApp();
@@ -997,28 +1037,54 @@
         }
 
         function logout() {
-            if (db) db.removeAllChannels();
-            if (syncPollingTimer) clearInterval(syncPollingTimer);
+            sessionEpoch += 1;
+            stopApprovalWatch();
+            if (syncPollingTimer) {
+                clearInterval(syncPollingTimer);
+                syncPollingTimer = null;
+            }
+            if (db && typeof db.removeAllChannels === 'function') {
+                try { db.removeAllChannels(); } catch (_) {}
+            }
+
             currentUser = null;
             selectedContact = null;
+            isRealtimeConnected = false;
+            isSyncing = false;
+            knownUserIds.clear();
             unreadCounts = {};
             knownMessageIds.clear();
             renderedMessageIds.clear();
+            messagesByIdCache = {};
             userConversationsCache = {};
             onlineUserIds.clear();
             clearChatImageAttachment();
             applyUserTheme('cyber');
-            localStorage.removeItem('chat_session');
-            closeMobileChat();
+
+            try { localStorage.removeItem('chat_session'); } catch (_) {}
+
+            document.getElementById('profile-modal').classList.add('hidden');
+            document.getElementById('admin-modal').classList.add('hidden');
+            document.getElementById('admin-record-modal').classList.add('hidden');
+            document.getElementById('forward-modal').classList.add('hidden');
+            document.getElementById('pdp-viewer-modal').classList.add('hidden');
+
+            document.getElementById('contacts-sidebar').classList.remove('hidden');
+            document.getElementById('chat-main').classList.add('hidden');
+            document.getElementById('chat-main').classList.remove('flex');
+            document.getElementById('message-form').classList.add('hidden');
+
             document.getElementById('app-screen').classList.add('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
             document.getElementById('auth-form').reset();
+            hideAlert();
         }
 
         // ==========================================
         // INITIALISATION & APERÇUS DES CONVERSATIONS
         // ==========================================
         async function initApp() {
+            const myEpoch = ++sessionEpoch;
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
             updateHeaderUserUI();
@@ -1029,12 +1095,14 @@
                 document.getElementById('btn-admin-panel').classList.add('hidden');
             }
 
-            await loadUsersAndPreviews(true);
-            setupRealtime();
-            startLiveSyncLoop();
+            await loadUsersAndPreviews(true, myEpoch);
+            if (!currentUser || myEpoch !== sessionEpoch) return;
+            setupRealtime(myEpoch);
+            startLiveSyncLoop(myEpoch);
         }
 
         function updateHeaderUserUI() {
+            if (!currentUser) return;
             currentUser = enrichUserWithProfile(currentUser);
             applyUserTheme(currentUser.theme || 'cyber');
             const label = currentUser.display_name ? `${currentUser.display_name} (@${currentUser.username})` : `@${currentUser.username}`;
@@ -1042,7 +1110,50 @@
             document.getElementById('header-avatar-wrapper').innerHTML = renderAvatarHTML(currentUser, 'w-6 h-6 text-[10px]');
         }
 
-        async function loadUsersAndPreviews(isInitialLoad = false) {
+        function updateAdminPendingUI(usersList) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const pendingUsers = usersList.filter(u => !u.is_approved);
+            const badge = document.getElementById('admin-pending-badge');
+            const banner = document.getElementById('admin-pending-banner');
+
+            if (badge) {
+                if (pendingUsers.length > 0) {
+                    badge.textContent = pendingUsers.length;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+
+            if (banner) {
+                if (pendingUsers.length === 0) {
+                    banner.classList.add('hidden');
+                    banner.innerHTML = '';
+                } else {
+                    banner.classList.remove('hidden');
+                    const chips = pendingUsers.slice(0, 5).map(u => `
+                        <span class="inline-flex items-center gap-1.5 bg-slate-900/90 border border-amber-500/40 px-2.5 py-1 rounded-lg text-xs text-amber-200">
+                            <span>@${escapeHTML(u.username)}</span>
+                            <button type="button" onclick="toggleUserApproval('${u.id}', true)" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded transition">
+                                Autoriser
+                            </button>
+                        </span>
+                    `).join('');
+                    const extra = pendingUsers.length > 5 ? `<span class="text-xs text-amber-300">+${pendingUsers.length - 5} autre(s)</span>` : '';
+                    banner.innerHTML = `
+                        <div class="flex items-center gap-2 text-xs font-semibold text-amber-300">
+                            <span>🔔</span>
+                            <span>${pendingUsers.length} nouveau${pendingUsers.length > 1 ? 'x' : ''} compte${pendingUsers.length > 1 ? 's' : ''} en attente d'autorisation :</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">${chips}${extra}</div>
+                    `;
+                }
+            }
+        }
+
+        async function loadUsersAndPreviews(isInitialLoad = false, expectedEpoch = sessionEpoch) {
+            if (!currentUser || !db || expectedEpoch !== sessionEpoch) return;
+
             const [{ data: users }, { data: myMessages }] = await Promise.all([
                 db.from('users').select('*').order('username', { ascending: true }),
                 db.from('messages')
@@ -1051,11 +1162,32 @@
                     .order('created_at', { ascending: false })
             ]);
 
-            allUsersCache = (users || []).map(enrichUserWithProfile);
+            if (!currentUser || expectedEpoch !== sessionEpoch) return;
+
+            const enrichedUsers = (users || []).map(enrichUserWithProfile);
+
+            if (!isInitialLoad && currentUser.role === 'admin') {
+                const newlyCreated = enrichedUsers.filter(u => !knownUserIds.has(String(u.id)) && !u.is_approved);
+                newlyCreated.forEach(u => {
+                    showSystemToast(
+                        "Nouveau compte à autoriser",
+                        `Le compte @${u.username} attend votre validation dans la Console DB Admin.`,
+                        "warning"
+                    );
+                });
+            }
+
+            knownUserIds = new Set(enrichedUsers.map(u => String(u.id)));
+            allUsersCache = enrichedUsers;
+
+            if (currentUser.role === 'admin') {
+                updateAdminPendingUI(allUsersCache);
+            }
 
             const freshMe = allUsersCache.find(u => String(u.id) === String(currentUser.id));
             if (freshMe) {
                 detectAndNotifyAccountChanges(freshMe);
+                if (!currentUser || expectedEpoch !== sessionEpoch) return;
             }
 
             const latestByContact = {};
@@ -1068,7 +1200,6 @@
                     latestByContact[partnerId] = msg;
                 }
 
-                // Détecter tout nouveau message reçu depuis le dernier contrôle
                 if (!isInitialLoad && !knownMessageIds.has(msgId)) {
                     knownMessageIds.add(msgId);
                     if (String(msg.receiver_id) === String(currentUser.id)) {
@@ -1099,7 +1230,7 @@
             const changes = [];
 
             if (!freshMe.is_approved) {
-                alert("Votre accès a été révoqué par l'administrateur.");
+                showSystemToast("Accès révoqué", "Votre compte n'est plus autorisé par l'administrateur.", "danger");
                 logout();
                 return;
             }
@@ -1145,6 +1276,7 @@
         }
 
         function renderContactsList() {
+            if (!currentUser) return;
             const usersListEl = document.getElementById('users-list');
             const searchTerm = (document.getElementById('contact-search')?.value || '').trim().toLowerCase();
             usersListEl.innerHTML = '';
@@ -1330,15 +1462,16 @@
         }
 
         async function loadMessages() {
-            if (!selectedContact) return;
+            if (!selectedContact || !currentUser) return;
             const loadToken = ++currentLoadToken;
+            const myEpoch = sessionEpoch;
 
             const { data: messages } = await db.from('messages')
                 .select('*')
                 .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${selectedContact.id}),and(sender_id.eq.${selectedContact.id},receiver_id.eq.${currentUser.id})`)
                 .order('created_at', { ascending: true });
 
-            if (loadToken !== currentLoadToken) return;
+            if (loadToken !== currentLoadToken || myEpoch !== sessionEpoch || !currentUser) return;
 
             const container = document.getElementById('messages-container');
             container.innerHTML = '';
@@ -1366,7 +1499,7 @@
 
         async function sendMessage(e) {
             e.preventDefault();
-            if (!selectedContact) return;
+            if (!selectedContact || !currentUser) return;
 
             const input = document.getElementById('message-input');
             const text = input.value.trim();
@@ -1429,7 +1562,7 @@
             const alertBox = document.getElementById('profile-alert');
             alertBox.classList.add('hidden');
 
-            if (show) {
+            if (show && currentUser) {
                 currentUser = enrichUserWithProfile(currentUser);
                 pendingAvatarData = currentUser.avatar_url || '';
                 document.getElementById('profile-username').value = currentUser.username || '';
@@ -1452,7 +1585,7 @@
             if (src) {
                 preview.innerHTML = `<img src="${escapeHTML(src)}" class="w-full h-full object-cover" alt="Avatar">`;
             } else {
-                const initials = (currentUser.display_name || currentUser.username || '?').slice(0, 2).toUpperCase();
+                const initials = (currentUser?.display_name || currentUser?.username || '?').slice(0, 2).toUpperCase();
                 preview.innerHTML = `<span>${initials}</span>`;
             }
         }
@@ -1497,6 +1630,7 @@
 
         async function saveUserProfile(e) {
             e.preventDefault();
+            if (!currentUser) return;
             const alertBox = document.getElementById('profile-alert');
             alertBox.classList.add('hidden');
 
@@ -1628,11 +1762,9 @@
             const admins = allUsersCache.filter(u => u.role === 'admin').length;
             const standardUsers = total - admins;
 
-            // S'assurer que l'utilisateur actuel figure dans les sessions actives
             const activeIds = new Set(onlineUserIds);
             activeIds.add(String(currentUser.id));
 
-            // 1. Carte utilisateur actuellement connecté
             const connectedCard = document.getElementById('admin-connected-user-card');
             if (connectedCard) {
                 const me = enrichUserWithProfile(currentUser);
@@ -1652,7 +1784,6 @@
                 `;
             }
 
-            // 2. Compteur total
             const totalEl = document.getElementById('analytics-total-users');
             if (totalEl) totalEl.textContent = total;
             const onlineSummaryEl = document.getElementById('analytics-online-summary');
@@ -1660,7 +1791,6 @@
                 onlineSummaryEl.textContent = `● ${activeIds.size} session${activeIds.size > 1 ? 's' : ''} active${activeIds.size > 1 ? 's' : ''} détectée${activeIds.size > 1 ? 's' : ''}`;
             }
 
-            // 3. Graphe à barres comparatives
             const barChartEl = document.getElementById('analytics-bar-chart');
             if (barChartEl) {
                 const safeMax = Math.max(total, 1);
@@ -1685,7 +1815,6 @@
                 `).join('');
             }
 
-            // 4. Graphe Donut SVG + Liste des sessions connectées
             const donutEl = document.getElementById('analytics-donut-chart');
             if (donutEl) {
                 const approvedPct = total > 0 ? Math.round((approved / total) * 100) : 0;
@@ -1758,9 +1887,9 @@
                         </span>
                     </td>
                     <td class="p-3">
-                        ${user.is_approved 
-                            ? '<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded text-[11px] font-semibold">Autorisé</span>' 
-                            : '<span class="bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded text-[11px] font-semibold">Bloqué</span>'}
+                        ${user.is_approved
+                            ? '<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded text-[11px] font-semibold">Autorisé</span>'
+                            : '<span class="bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded text-[11px] font-semibold">En attente</span>'}
                     </td>
                     <td class="p-3 text-right space-x-1 whitespace-nowrap">
                         <button type="button" onclick="openAdminEditUser('${user.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-200 border border-cyan-500/40 transition">
@@ -1809,6 +1938,7 @@
         }
 
         async function loadAllMessagesForAdmin() {
+            if (!currentUser || currentUser.role !== 'admin') return;
             const { data: messages } = await db.from('messages').select('*').order('created_at', { ascending: false }).limit(500);
             const tbody = document.getElementById('admin-messages-table');
             document.getElementById('admin-messages-count').textContent = (messages || []).length;
@@ -2032,7 +2162,7 @@
         }
 
         // ==========================================
-        // TEMPS RÉEL + SYNCHRONISATION RAPIDE GARANTIE
+        // TEMPS RÉEL + SYNCHRONISATION PERFORMANTE
         // ==========================================
         function handleIncomingRealtimeMessage(msg) {
             if (!msg || !currentUser) return;
@@ -2061,8 +2191,10 @@
             renderContactsList();
         }
 
-        function setupRealtime() {
-            db.removeAllChannels();
+        function setupRealtime(myEpoch = sessionEpoch) {
+            if (!currentUser || !db || myEpoch !== sessionEpoch) return;
+            try { db.removeAllChannels(); } catch (_) {}
+            isRealtimeConnected = false;
             onlineUserIds = new Set([String(currentUser.id)]);
 
             const liveChannel = db.channel('nexus-live-channel', {
@@ -2071,19 +2203,21 @@
 
             liveChannel
                 .on('presence', { event: 'sync' }, () => {
+                    if (!currentUser || myEpoch !== sessionEpoch) return;
                     const state = liveChannel.presenceState();
                     const ids = new Set([String(currentUser.id)]);
                     Object.keys(state).forEach(k => ids.add(String(k)));
                     onlineUserIds = ids;
-                    if (currentUser && currentUser.role === 'admin' && !document.getElementById('admin-modal').classList.contains('hidden')) {
+                    if (currentUser.role === 'admin' && !document.getElementById('admin-modal').classList.contains('hidden')) {
                         renderAdminAnalytics();
                     }
                 })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, async (payload) => {
+                    if (!currentUser || myEpoch !== sessionEpoch) return;
                     if (payload.eventType === 'INSERT' && payload.new) {
                         handleIncomingRealtimeMessage(payload.new);
                     } else {
-                        await loadUsersAndPreviews(false);
+                        await loadUsersAndPreviews(false, myEpoch);
                         if (selectedContact) await loadMessages();
                     }
 
@@ -2092,12 +2226,14 @@
                     }
                 })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, async (payload) => {
+                    if (!currentUser || myEpoch !== sessionEpoch) return;
                     if (payload.eventType === 'DELETE' && payload.old && String(payload.old.id) === String(currentUser.id)) {
-                        alert("Votre compte a été supprimé par l'administrateur.");
+                        showSystemToast("Compte supprimé", "Votre compte a été supprimé par l'administrateur.", "danger");
                         logout();
                         return;
                     }
-                    await loadUsersAndPreviews(false);
+                    await loadUsersAndPreviews(false, myEpoch);
+                    if (!currentUser || myEpoch !== sessionEpoch) return;
                     if (selectedContact) {
                         const updatedPartner = allUsersCache.find(u => String(u.id) === String(selectedContact.id));
                         if (updatedPartner) {
@@ -2108,23 +2244,30 @@
                     }
                 })
                 .subscribe(async (status) => {
-                    if (status === 'SUBSCRIBED') {
+                    if (!currentUser || myEpoch !== sessionEpoch) return;
+                    isRealtimeConnected = status === 'SUBSCRIBED';
+                    if (isRealtimeConnected) {
                         await liveChannel.track({ user_id: String(currentUser.id), username: currentUser.username, online_at: new Date().toISOString() });
                     }
                 });
         }
 
-        function startLiveSyncLoop() {
+        function startLiveSyncLoop(myEpoch = sessionEpoch) {
             if (syncPollingTimer) clearInterval(syncPollingTimer);
+            let tick = 0;
             syncPollingTimer = setInterval(async () => {
-                if (!currentUser || !db || isSyncing) return;
+                if (!currentUser || !db || myEpoch !== sessionEpoch || isSyncing) return;
+                // Quand Realtime est connecté, vérifier toutes les ~6s (3 ticks de 2s) ; sinon toutes les 2s
+                tick += 1;
+                if (isRealtimeConnected && tick % 3 !== 0) return;
+
                 isSyncing = true;
                 try {
-                    await loadUsersAndPreviews(false);
+                    await loadUsersAndPreviews(false, myEpoch);
                 } finally {
                     isSyncing = false;
                 }
-            }, 1200);
+            }, 2000);
         }
 
         function escapeHTML(str) {
