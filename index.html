@@ -68,18 +68,26 @@
             --text-main: #fff1f2;
             --grid-line: rgba(251, 113, 133, 0.05);
         }
+     
+
         body[data-theme="light"] {
-            --neon-cyan: #0284c7;
-            --neon-indigo: #4f46e5;
-            --neon-purple: #7c3aed;
-            --bg-base: #e2e8f0;
-            --bg-glow-1: rgba(79, 70, 229, 0.14);
-            --bg-glow-2: rgba(2, 132, 199, 0.14);
-            --panel-bg: rgba(248, 250, 252, 0.86);
-            --card-bg: rgba(241, 245, 249, 0.88);
-            --text-main: #0f172a;
-            --grid-line: rgba(2, 132, 199, 0.07);
-        }
+  --neon-cyan: #0369a1;        /* Bleu plus profond et plus lisible sur fond clair */
+  --neon-indigo: #4338ca;      /* Indigo soutenu pour les actions principales */
+  --neon-purple: #6d28d9;      /* Violet plus foncé pour un vrai contraste de lecture */
+
+  --bg-base: #e2e8f0;
+  --bg-glow-1: rgba(79, 70, 229, 0.10);
+  --bg-glow-2: rgba(2, 132, 199, 0.10);
+
+  --panel-bg: rgba(255, 255, 255, 0.94); /* Plus propre et plus net que 0.86 */
+  --card-bg: #f1f5f9;                   /* Surface uniforme et lisible pour les cartes/champs */
+
+  --text-main: #0f172a;
+  --text-muted: #475569;       /* Pour les labels secondaires et descriptions */
+  --text-placeholder: #64748b; /* Plus lisible que le gris très clair actuel */
+  --border-subtle: #cbd5e1;
+  --grid-line: rgba(15, 23, 42, 0.06);
+}
         body {
             font-family: 'Inter', sans-serif;
             background: radial-gradient(circle at 15% 20%, var(--bg-glow-1), transparent 40%),
