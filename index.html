@@ -337,15 +337,17 @@
                 <img src="nx3.png" width="65"> <!--<span class="bg-gradient-to-tr from-green-700 to-cyan-100 text-white font-cyber font-bold px-2.5 py-1 rounded-lg text-sm shrink-0 neon-glow"> </span>-->
 
                
-                <span id="realtime-status" class="hidden sm:inline-flex items-center gap-1 text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live
-                </span>
+                
                 <h1 class="font-cyber font-bold text-sm sm:text-base tracking-wide text-slate-100 truncate hidden lg:block">NEXUS</h1>
                  <button type="button" onclick="toggleProfileModal(true)" title="Modifier mon profil, thème et mot de passe" class="flex items-center gap-2 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 hover:border-cyan-500/50 pl-1.5 pr-3 py-1 rounded-full transition group min-w-0">
                     <div id="header-avatar-wrapper" onclick="event.stopPropagation(); openProfileViewer(currentUser)" title="Agrandir ma photo de profil" class="w-6 h-6 rounded-full overflow-hidden bg-indigo-600 flex items-center justify-center text-[11px] font-bold text-white shrink-0 cursor-zoom-in ring-1 ring-cyan-400/40"></div>
                     <span id="current-user-badge" class="text-[11px] sm:text-xs text-cyan-300 font-medium truncate"></span>
                     <span class="text-[10px] text-slate-400 group-hover:text-cyan-400 transition">⚙</span>
                 </button>
+
+                <span id="realtime-status" class="hidden sm:inline-flex items-center gap-1 text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live
+                </span>
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
