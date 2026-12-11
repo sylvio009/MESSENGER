@@ -2511,7 +2511,7 @@
             if (!selectedContact) return;
             const subHeader = document.getElementById('chat-sub-header');
             if (!subHeader) return;
-            const isOnline = onlineUserIds.has(String(selectedContact.id));
+            const isOnline = isUserCurrentlyOnline(selectedContact);
             const isTyping = typingToMeUserIds.has(String(selectedContact.id));
 
             if (isTyping) {
