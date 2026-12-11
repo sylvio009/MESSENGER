@@ -3841,6 +3841,7 @@ function markConversationAsRead(contact) {
                     if (!currentUser || myEpoch !== sessionEpoch || !payload?.text) return;
                     displayBroadcastBanner(`ADMIN (@${payload.sender || 'système'}) : ${payload.text}`);
                     playCyberTone('msg');
+               });
                     .on('broadcast', { event: 'message_read' }, ({ payload }) => {
                     if (!currentUser || !payload) return;
                     if (String(payload.sender_id) !== String(currentUser.id)) return;
@@ -3854,9 +3855,10 @@ function markConversationAsRead(contact) {
                             badge.classList.add('text-cyan-400', 'font-semibold');
                         }
                     });
+                      });
+               
                 })
-                })
-                })
+                
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, async (payload) => {
                     if (!currentUser || myEpoch !== sessionEpoch) return;
                     if (payload.eventType === 'INSERT' && payload.new) {
