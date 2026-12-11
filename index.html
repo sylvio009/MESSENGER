@@ -3805,8 +3805,8 @@ function sendReadReceipt(senderId, messageIds) {
 function markConversationAsRead(contact) {
     if (!contact || !currentUser) return;
     const idsToAck = [];
-    document.querySelectorAll('[data-message-id]').forEach(el => {
-        const msgId = String(el.getAttribute('data-message-id'));
+    document.querySelectorAll('[data-msg-id]').forEach(el => {
+        const msgId = String(el.dataset.msgId);
         const cached = messagesByIdCache[msgId];
         if (cached && String(cached.sender_id) === String(contact.id) && String(cached.receiver_id) === String(currentUser.id)) {
             idsToAck.push(msgId);
@@ -3837,13 +3837,13 @@ function markConversationAsRead(contact) {
                 .on('presence', { event: 'sync' }, () => syncPresenceStateFromChannel(liveChannel, myEpoch))
                 .on('presence', { event: 'join' }, () => syncPresenceStateFromChannel(liveChannel, myEpoch))
                 .on('presence', { event: 'leave' }, () => syncPresenceStateFromChannel(liveChannel, myEpoch))
-                .on('broadcast', { event: 'admin_announcement' }, ({ payload }) => {
+        .on('broadcast', { event: 'admin_announcement' }, ({ payload }) => {
                     if (!currentUser || myEpoch !== sessionEpoch || !payload?.text) return;
                     displayBroadcastBanner(`ADMIN (@${payload.sender || 'système'}) : ${payload.text}`);
                     playCyberTone('msg');
-               }
-                    .on('broadcast', { event: 'message_read' }, ({ payload }) => {
-                    if (!currentUser || !payload) return;
+                })
+                .on('broadcast', { event: 'message_read' }, ({ payload }) => {
+                    if (!currentUser || myEpoch !== sessionEpoch || !payload) return;
                     if (String(payload.sender_id) !== String(currentUser.id)) return;
                     const ids = Array.isArray(payload.message_ids) ? payload.message_ids : [];
                     ids.forEach(id => {
@@ -3855,9 +3855,9 @@ function markConversationAsRead(contact) {
                             badge.classList.add('text-cyan-400', 'font-semibold');
                         }
                     });
-                      });
-               
                 })
+               
+                
                 
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, async (payload) => {
                     if (!currentUser || myEpoch !== sessionEpoch) return;
