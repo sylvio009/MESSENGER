@@ -68,26 +68,21 @@
             --text-main: #fff1f2;
             --grid-line: rgba(251, 113, 133, 0.05);
         }
-     
-
         body[data-theme="light"] {
-          --neon-cyan: #0369a1;        /* Bleu plus profond et plus lisible sur fond clair */
-          --neon-indigo: #4338ca;      /* Indigo soutenu pour les actions principales */
-          --neon-purple: #6d28d9;      /* Violet plus foncé pour un vrai contraste de lecture */
-
+          --neon-cyan: #0369a1;
+          --neon-indigo: #4338ca;
+          --neon-purple: #6d28d9;
           --bg-base: #e2e8f0;
           --bg-glow-1: rgba(79, 70, 229, 0.10);
-            --bg-glow-2: rgba(2, 132, 199, 0.10);
-
-          --panel-bg: rgba(255, 255, 255, 0.94); /* Plus propre et plus net que 0.86 */
-          --card-bg: #f1f5f9;                   /* Surface uniforme et lisible pour les cartes/champs */
-
+          --bg-glow-2: rgba(2, 132, 199, 0.10);
+          --panel-bg: rgba(255, 255, 255, 0.94);
+          --card-bg: #f1f5f9;
           --text-main: #0f172a;
-          --text-muted: #475569;       /* Pour les labels secondaires et descriptions */
-          --text-placeholder: #64748b; /* Plus lisible que le gris très clair actuel */
-        --border-subtle: #cbd5e1;
+          --text-muted: #475569;
+          --text-placeholder: #64748b;
+          --border-subtle: #cbd5e1;
           --grid-line: rgba(15, 23, 42, 0.06);
-}
+        }
         body {
             font-family: 'Inter', sans-serif;
             background: radial-gradient(circle at 15% 20%, var(--bg-glow-1), transparent 40%),
@@ -254,7 +249,6 @@
 
                 <!-- CHAMPS SUPPLÉMENTAIRES CONFORMES POUR L'INSCRIPTION -->
                 <div id="register-only-fields" class="hidden space-y-3.5 pt-1">
-                    <!-- Jauge de robustesse -->
                     <div class="space-y-1.5 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
                         <div class="flex justify-between items-center text-[11px]">
                             <span class="text-slate-400">Robustesse du mot de passe :</span>
@@ -333,30 +327,27 @@
     <!-- ÉCRAN PRINCIPAL -->
     <div id="app-screen" class="hidden flex-1 flex flex-col h-full overflow-hidden">
         <header class="glass-panel border-b border-slate-800/80 px-3 sm:px-6 py-2.5 sm:py-3 grid grid-cols-3 items-center gap-2 z-20">
-  <!-- Gauche -->
-  <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-    <img src="nx3.png" width="65" alt="NX">
-    <button type="button" onclick="toggleProfileModal(true)" title="Modifier mon profil, thème et mot de passe" class="flex items-center gap-2 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 hover:border-cyan-500/50 pl-1.5 pr-3 py-1 rounded-full transition group min-w-0">
-      <div id="header-avatar-wrapper" onclick="event.stopPropagation(); openProfileViewer(currentUser)" title="Agrandir ma photo de profil" class="w-6 h-6 rounded-full overflow-hidden bg-indigo-600 flex items-center justify-center text-[11px] font-bold text-white shrink-0 cursor-zoom-in ring-1 ring-cyan-400/40"></div>
-      <span id="current-user-badge" class="text-[11px] sm:text-xs text-cyan-300 font-medium truncate"></span>
-      <span class="text-[10px] text-slate-400 group-hover:text-cyan-400 transition">⚙</span>
-    </button>
-    <span id="realtime-status" class="hidden sm:inline-flex items-center gap-1 text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live
-    </span>
-  </div>
+            <!-- Gauche -->
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <img src="nx3.png" width="65" alt="NX">
+                <button type="button" onclick="toggleProfileModal(true)" title="Modifier mon profil, thème et mot de passe" class="flex items-center gap-2 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 hover:border-cyan-500/50 pl-1.5 pr-3 py-1 rounded-full transition group min-w-0">
+                    <div id="header-avatar-wrapper" onclick="event.stopPropagation(); openProfileViewer(currentUser)" title="Agrandir ma photo de profil" class="w-6 h-6 rounded-full overflow-hidden bg-indigo-600 flex items-center justify-center text-[11px] font-bold text-white shrink-0 cursor-zoom-in ring-1 ring-cyan-400/40"></div>
+                    <span id="current-user-badge" class="text-[11px] sm:text-xs text-cyan-300 font-medium truncate"></span>
+                    <span class="text-[10px] text-slate-400 group-hover:text-cyan-400 transition">⚙</span>
+                </button>
+                <span id="realtime-status" class="hidden sm:inline-flex items-center gap-1 text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live
+                </span>
+            </div>
 
-  <!-- Centre (ex-ligne 351) -->
-  <div class="flex items-center justify-center min-w-0">
-    <h1 class="font-cyber font-bold text-sm sm:text-base tracking-wide text-slate-100 flex items-center gap-2 truncate">
-      <img src="nexus.png" width="150" alt="NEXUS" class="shrink-0">
-     <!-- <span class="hidden lg:inline">NEXUS</span>-->
-    </h1>
-  </div>
+            <!-- Centre -->
+            <div class="flex items-center justify-center min-w-0">
+                <h1 class="font-cyber font-bold text-sm sm:text-base tracking-wide text-slate-100 flex items-center gap-2 truncate">
+                    <img src="nexus.png" width="150" alt="NEXUS" class="shrink-0">
+                </h1>
+            </div>
 
-
-    <!-- Vos boutons existants (btn-sound-toggle, btn-admin-panel, btn-logout) -->
-
+            <!-- Droite -->
             <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0 justify-end">
                 <button id="btn-sound-toggle" type="button" onclick="toggleSoundEffects()" title="Activer / couper les effets sonores" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-xs px-2.5 py-1.5 sm:py-2 rounded-xl transition">
                     🔔
@@ -386,12 +377,12 @@
                     </div>
                     <input type="text" id="contact-search" oninput="renderContactsList()" placeholder="Rechercher un utilisateur ou un message... (Ctrl+K)" class="w-full px-3 py-1.5 bg-slate-900/70 border border-slate-700/80 rounded-lg text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition">
                 </div>
-              <div id="users-list" class="flex-1 overflow-y-auto divide-y divide-slate-800/60"></div>
+                <div id="users-list" class="flex-1 overflow-y-auto divide-y divide-slate-800/60"></div>
             </aside>
 
             <!-- ZONE DE DISCUSSION -->
             <main id="chat-main" class="hidden md:flex flex-1 flex-col bg-slate-950/40 w-full min-w-0 relative">
-                <div class="glass-panel border-b border-slate-800/80 px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+                <div class="glass-panel border-b border-slate-800/80 px-3 sm:px-6 py-3 flex items-center justify-between gap-2 z-10">
                     <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                         <button type="button" onclick="closeMobileChat()" class="md:hidden text-cyan-400 hover:bg-cyan-500/10 border border-cyan-500/30 px-2.5 py-1 rounded-lg text-xs font-bold shrink-0">
                             ← Retour
@@ -405,7 +396,6 @@
                         </div>
                     </div>
 
-                    <!-- OUTILS DE CONVERSATION PRO -->
                     <div id="chat-toolbar-actions" class="hidden flex items-center gap-1.5 shrink-0">
                         <button type="button" onclick="toggleChatInSearch()" title="Rechercher dans cette discussion" class="bg-slate-800/90 hover:bg-cyan-500/20 text-slate-300 hover:text-cyan-300 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs transition">
                             🔍
@@ -417,7 +407,7 @@
                 </div>
 
                 <!-- BANDEAU MESSAGE ÉPINGLÉ -->
-                <div id="pinned-message-banner" class="hidden glass-panel border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 flex items-center justify-between gap-2 text-xs">
+                <div id="pinned-message-banner" class="hidden glass-panel border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 flex items-center justify-between gap-2 text-xs z-10">
                     <button type="button" onclick="scrollToPinnedMessage()" class="flex items-center gap-2 min-w-0 text-left hover:opacity-90 transition">
                         <span class="text-amber-400 shrink-0">📌</span>
                         <span class="font-semibold text-amber-300 shrink-0">Épinglé :</span>
@@ -427,27 +417,21 @@
                 </div>
 
                 <!-- BARRE DE RECHERCHE INTERNE AU CHAT -->
-                <div id="chat-in-search-bar" class="hidden glass-panel border-b border-slate-800/80 px-4 py-2 flex items-center gap-2 bg-slate-900/90">
+                <div id="chat-in-search-bar" class="hidden glass-panel border-b border-slate-800/80 px-4 py-2 flex items-center gap-2 bg-slate-900/90 z-10">
                     <span class="text-xs text-cyan-400">🔍</span>
                     <input type="text" id="chat-in-search-input" oninput="filterRenderedMessages()" placeholder="Filtrer les messages de cette conversation..." class="flex-1 bg-transparent text-xs text-slate-100 focus:outline-none">
                     <span id="chat-in-search-count" class="text-[10px] text-slate-400"></span>
                     <button type="button" onclick="toggleChatInSearch(false)" class="text-xs text-slate-400 hover:text-white px-2">Fermer</button>
                 </div>
-                <div class="pointer-events-none select-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-center z-0 opacity 20">
-  <img src="nx3.png" alt="NX" class="w-28 sm:w-36 h-auto object-contain">
-</div>
-                <div id="messages-container" class="flex-1 p-3 sm:p-6 overflow-y-auto space-y-3">
-                    
+
+                <!-- LOGO NX CENTRÉ DANS LA ZONE DE CHAT (TOUS LES COMPTES) -->
+                <div class="pointer-events-none select-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-center z-0 opacity-20">
+                    <img src="nx3.png" alt="NX" class="w-28 sm:w-36 h-auto object-contain">
+                </div>
+
+                <div id="messages-container" class="relative z-10 flex-1 p-3 sm:p-6 overflow-y-auto space-y-3">
                     <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 p-6">
-                        <br/>
-                        <br/>
-                        <br/>
-                        <br/>
-                        <br/>
-                        <br/>
-                        <br/>
-                        <br/>
-                       <!-- <div class="w-16 h-16 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-center justify-center text-2xl mb-3 text-cyan-400">💬</div>-->
+                        <br/><br/><br/><br/><br/><br/><br/><br/>
                         <p class="text-sm font-medium text-slate-400">Cliquez sur un aperçu de conversation à gauche</p>
                         <p class="text-xs text-slate-500 mt-1">Réactions, sondages, citations, messages épinglés, photos et commandes fun disponibles.</p>
                     </div>
@@ -457,7 +441,6 @@
                 <div id="emoji-picker-popover" class="hidden mx-3 sm:mx-4 mb-2 glass-panel border border-cyan-500/40 rounded-2xl p-3 shadow-2xl animate-modal z-30">
                     <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2.5">
                         <div class="flex flex-wrap gap-1.5">
-                          <!--  <button type="button" onclick="switchPickerTab('emojis')" id="picker-tab-emojis" class="text-xs font-semibold text-cyan-300 bg-cyan-500/20 px-2.5 py-1 rounded-lg">😀 Emojis</button>-->
                             <button type="button" onclick="switchPickerTab('stickers')" id="picker-tab-stickers" class="text-xs font-semibold text-slate-400 hover:text-white px-2.5 py-1 rounded-lg">⚡ Stickers</button>
                             <button type="button" onclick="switchPickerTab('commands')" id="picker-tab-commands" class="text-xs font-semibold text-slate-400 hover:text-white px-2.5 py-1 rounded-lg">🎮 Fun / Sondage</button>
                         </div>
@@ -489,7 +472,7 @@
                 </div>
 
                 <!-- BARRE DE RÉPONSE / CITATION OU ÉDITION -->
-                <div id="chat-context-bar" class="hidden glass-panel border-t border-slate-800/80 px-3 sm:px-4 py-2 flex items-center justify-between gap-3 bg-slate-900/95">
+                <div id="chat-context-bar" class="hidden glass-panel border-t border-slate-800/80 px-3 sm:px-4 py-2 flex items-center justify-between gap-3 bg-slate-900/95 z-10">
                     <div class="flex items-center gap-2.5 min-w-0 border-l-2 border-cyan-400 pl-2.5">
                         <div class="min-w-0">
                             <p id="chat-context-title" class="text-[11px] font-bold text-cyan-300 truncate">Réponse à...</p>
@@ -502,7 +485,7 @@
                 </div>
 
                 <!-- BARRE D'APERÇU PHOTO AVANT ENVOI -->
-                <div id="chat-image-preview-bar" class="hidden glass-panel border-t border-slate-800/80 px-3 sm:px-4 py-2 flex items-center justify-between gap-3 bg-slate-900/90">
+                <div id="chat-image-preview-bar" class="hidden glass-panel border-t border-slate-800/80 px-3 sm:px-4 py-2 flex items-center justify-between gap-3 bg-slate-900/90 z-10">
                     <div class="flex items-center gap-3 min-w-0">
                         <img id="chat-image-preview-img" src="" alt="Aperçu photo" class="w-12 h-12 object-cover rounded-lg border border-cyan-500/40 shrink-0">
                         <div class="min-w-0">
@@ -515,7 +498,7 @@
                     </button>
                 </div>
 
-                <form id="message-form" onsubmit="sendMessage(event)" class="hidden glass-panel border-t border-slate-800/80 p-2.5 sm:p-4 flex items-center gap-1.5 sm:gap-2.5">
+                <form id="message-form" onsubmit="sendMessage(event)" class="hidden glass-panel border-t border-slate-800/80 p-2.5 sm:p-4 flex items-center gap-1.5 sm:gap-2.5 z-10">
                     <button type="button" onclick="toggleEmojiPicker()" title="Emojis, Stickers & Commandes Fun" class="bg-slate-800/90 hover:bg-indigo-500/20 text-amber-300 border border-slate-700 hover:border-indigo-500/50 p-2.5 rounded-xl transition shrink-0 flex items-center justify-center">
                         <span class="text-base sm:text-lg leading-none">😀</span>
                     </button>
@@ -704,7 +687,6 @@
                 </div>
             </div>
 
-            <!-- NOTIFICATION DANS LA CONSOLE DB POUR NOUVEAUX COMPTES À AUTORISER -->
             <div id="admin-pending-banner" class="hidden px-4 sm:px-6 py-2.5 bg-amber-500/15 border-b border-amber-500/40 flex flex-wrap items-center justify-between gap-2"></div>
 
             <div class="flex border-b border-slate-800 bg-slate-900/40 px-4 overflow-x-auto">
@@ -889,9 +871,6 @@
     </div>
 
     <script>
-        // ==========================================
-        // 1. CONFIGURATION SUPABASE (INCHANGÉE)
-        // ==========================================
         const SUPABASE_URL = 'https://wdcokszrkkppgyubmchd.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_v6JCYag-YsJGjQuZwaRWIg_43-qK38D';
 
@@ -909,6 +888,7 @@
         let sessionEpoch = 0;
         let isRealtimeConnected = false;
         let liveChannelRef = null;
+        let presenceHeartbeatTimer = null;
         let selectedContact = null;
         let allUsersCache = [];
         let adminMessagesCache = [];
@@ -936,7 +916,6 @@
         let soundEnabled = localStorage.getItem('nexus_sound') !== 'off';
         let adminAuditLogs = [];
 
-        // Sécurité Anti-Brute-Force Connexion
         let failedLoginAttempts = 0;
         let loginLockUntil = 0;
         let pendingWatchCreds = null;
@@ -969,9 +948,6 @@
             'Les signaux NEXUS sont au vert !'
         ];
 
-        // ==========================================
-        // RACCOURCIS CLAVIER GLOBAUX
-        // ==========================================
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeProfileViewer();
@@ -987,9 +963,6 @@
             }
         });
 
-        // ==========================================
-        // EFFETS SONORES WEBAUDIO & CONFETTIS
-        // ==========================================
         function playCyberTone(type = 'msg') {
             if (!soundEnabled) return;
             try {
@@ -1047,9 +1020,6 @@
             }
         }
 
-        // ==========================================
-        // JOURNAL D'AUDIT ADMIN
-        // ==========================================
         function logAdminEvent(action, detail = '') {
             const entry = {
                 time: new Date().toLocaleTimeString(),
@@ -1100,9 +1070,6 @@
             URL.revokeObjectURL(url);
         }
 
-        // ==========================================
-        // NOTIFICATIONS TEMPS RÉEL (TOASTS)
-        // ==========================================
         function showSystemToast(title, message, type = 'info') {
             const container = document.getElementById('toast-container');
             if (!container) return;
@@ -1137,9 +1104,6 @@
             }, 5000);
         }
 
-        // ==========================================
-        // GESTION DES MESSAGES (TEXTE, PHOTO, RÉACTIONS, CITATIONS, ÉPINGLES, SONDAGES, ÉDITION)
-        // ==========================================
         function parseMessagePayload(rawContent) {
             const defaults = {
                 text: '',
@@ -1263,9 +1227,6 @@
             document.getElementById('chat-image-preview-img').src = '';
         }
 
-        // ==========================================
-        // RÉACTIONS, CITATIONS, ÉPINGLES, COPIE, ÉDITION, SUPPRESSION & SONDAGES
-        // ==========================================
         function toggleMobileReactionBar(msgId) {
             const bar = document.getElementById(`react-bar-${String(msgId)}`);
             if (!bar) return;
@@ -1461,9 +1422,6 @@
             await db.from('messages').update({ content: newContent }).eq('id', msg.id);
         }
 
-        // ==========================================
-        // PICKER EMOJIS, STICKERS & SONDAGES
-        // ==========================================
         function initEmojiAndStickerPicker() {
             const emojiGrid = document.getElementById('picker-content-emojis');
             if (emojiGrid) {
@@ -1497,9 +1455,11 @@
             ['emojis', 'stickers', 'commands'].forEach(t => {
                 document.getElementById(`picker-content-${t}`).classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`picker-tab-${t}`);
-                btn.className = t === tab
-                    ? 'text-xs font-semibold text-cyan-300 bg-cyan-500/20 px-2.5 py-1 rounded-lg'
-                    : 'text-xs font-semibold text-slate-400 hover:text-white px-2.5 py-1 rounded-lg';
+                if (btn) {
+                    btn.className = t === tab
+                        ? 'text-xs font-semibold text-cyan-300 bg-cyan-500/20 px-2.5 py-1 rounded-lg'
+                        : 'text-xs font-semibold text-slate-400 hover:text-white px-2.5 py-1 rounded-lg';
+                }
             });
         }
 
@@ -1560,9 +1520,6 @@
             await sendMessage(new Event('submit'));
         }
 
-        // ==========================================
-        // RECHERCHE INTERNE & EXPORTATION CONVERSATION
-        // ==========================================
         function toggleChatInSearch(forceState) {
             const bar = document.getElementById('chat-in-search-bar');
             const input = document.getElementById('chat-in-search-input');
@@ -1620,9 +1577,6 @@
             showSystemToast("Export terminé", "L'historique de la discussion a été téléchargé.", "info");
         }
 
-        // ==========================================
-        // TRANSFERT DE MESSAGE
-        // ==========================================
         function openForwardModal(msgId) {
             const msg = messagesByIdCache[String(msgId)];
             if (!msg) return;
@@ -1723,9 +1677,6 @@
             showSystemToast("Message transféré", `Transmis à ${targetUser.display_name || '@' + targetUser.username}`, "info");
         }
 
-        // ==========================================
-        // CONSULTATION PDP & IMAGES EN GRAND FORMAT
-        // ==========================================
         function openProfileViewer(user) {
             if (!user) return;
             const u = enrichUserWithProfile(user);
@@ -1758,9 +1709,6 @@
             document.getElementById('pdp-viewer-modal').classList.add('hidden');
         }
 
-        // ==========================================
-        // THÈME PERSONNEL PAR COMPTE
-        // ==========================================
         function applyUserTheme(themeName) {
             const validTheme = THEME_LABELS[themeName] ? themeName : 'cyber';
             if (validTheme === 'cyber') {
@@ -1785,9 +1733,6 @@
             applyUserTheme(themeName);
         }
 
-        // ==========================================
-        // UTILITAIRES PROFIL & AVATAR
-        // ==========================================
         function getLocalProfileExtras(userId) {
             try {
                 return JSON.parse(localStorage.getItem(`nexus_profile_${userId}`) || '{}');
@@ -1827,9 +1772,6 @@
             return `<span>${initials}</span>`;
         }
 
-        // ==========================================
-        // AUTHENTIFICATION CONFORME & ATTENTE D'AUTORISATION
-        // ==========================================
         function togglePasswordVisibility(inputId, btnEl) {
             const input = document.getElementById(inputId);
             if (!input) return;
@@ -2190,6 +2132,10 @@
         function logout() {
             sessionEpoch += 1;
             cancelApprovalWatch();
+            if (presenceHeartbeatTimer) {
+                clearInterval(presenceHeartbeatTimer);
+                presenceHeartbeatTimer = null;
+            }
             if (syncPollingTimer) {
                 clearInterval(syncPollingTimer);
                 syncPollingTimer = null;
@@ -2241,9 +2187,6 @@
             hideAlert();
         }
 
-        // ==========================================
-        // INITIALISATION & APERÇUS DES CONVERSATIONS
-        // ==========================================
         async function initApp() {
             const myEpoch = ++sessionEpoch;
             document.getElementById('auth-screen').classList.add('hidden');
@@ -2539,7 +2482,7 @@
                         <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center font-bold text-white text-sm overflow-hidden border border-slate-700 group-hover:border-cyan-400/60 transition">
                             ${renderAvatarHTML(user, 'w-11 h-11 text-sm')}
                         </div>
-                        ${isOnline ? '<span title="En ligne" class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-slate-900"></span>' : ''}
+                        ${isOnline ? '<span title="En ligne" class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-slate-900 animate-pulse"></span>' : ''}
                         ${unread > 0 ? '<span class="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-2 ring-slate-900 animate-ping"></span><span class="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-2 ring-slate-900"></span>' : ''}
                     </div>
                     <div class="flex-1 min-w-0">
@@ -2637,7 +2580,6 @@
                 `;
             }
 
-            // Bloc Citation cliquable
             const replyHTML = parsed.replyTo ? `
                 <button type="button" onclick="scrollToMessageById('${escapeHTML(parsed.replyTo.id)}')" class="w-full text-left mb-1.5 px-2.5 py-1.5 rounded-lg bg-black/25 hover:bg-black/35 border-l-2 border-cyan-300 text-[11px] opacity-90 transition">
                     <div class="font-bold text-cyan-200">${escapeHTML(parsed.replyTo.senderName)}</div>
@@ -2645,7 +2587,6 @@
                 </button>
             ` : '';
 
-            // Bloc Sticker
             const stickerHTML = parsed.sticker ? `
                 <div class="p-3 rounded-xl bg-gradient-to-br ${escapeHTML(parsed.sticker.bg || 'from-cyan-500/30 to-indigo-600/30 border-cyan-400/50')} border text-center my-1">
                     <div class="text-4xl">${escapeHTML(parsed.sticker.emoji)}</div>
@@ -2653,7 +2594,6 @@
                 </div>
             ` : '';
 
-            // Bloc Sondage Interactif
             let pollHTML = '';
             if (parsed.poll && Array.isArray(parsed.poll.options)) {
                 const totalVotes = parsed.poll.options.reduce((s, o) => s + (o.voters?.length || 0), 0);
@@ -2683,7 +2623,6 @@
                 `;
             }
 
-            // Réactions actives
             const reactionEntries = Object.entries(parsed.reactions || {}).filter(([, arr]) => Array.isArray(arr) && arr.length > 0);
             const reactionsHTML = reactionEntries.length > 0 ? `
                 <div class="flex flex-wrap gap-1 mt-1.5">
@@ -2696,7 +2635,6 @@
                 </div>
             ` : '';
 
-            // Barre d'actions rapides (survol desktop + bouton tactile mobile)
             const quickReactionBtns = QUICK_REACTIONS.map(em =>
                 `<button type="button" onclick="toggleMessageReaction('${msg.id}', '${em}')" class="hover:scale-125 transition text-xs px-0.5">${em}</button>`
             ).join('');
@@ -2884,7 +2822,6 @@
             let text = input.value.trim();
             const image = pendingChatImageData;
 
-            // Mode édition d'un message existant
             if (editingMessageId) {
                 const existing = messagesByIdCache[editingMessageId];
                 if (existing && text) {
@@ -2902,7 +2839,6 @@
 
             if (!text && !image) return;
 
-            // Commandes amusantes intégrées
             let triggerConfetti = false;
             const lower = text.toLowerCase();
             if (lower === '/confetti') {
@@ -2941,9 +2877,6 @@
             await dispatchStructuredMessage(content);
         }
 
-        // ==========================================
-        // GESTION DU PROFIL UTILISATEUR
-        // ==========================================
         function toggleProfileModal(show) {
             const modal = document.getElementById('profile-modal');
             const alertBox = document.getElementById('profile-alert');
@@ -3097,9 +3030,6 @@
             setTimeout(() => toggleProfileModal(false), 900);
         }
 
-        // ==========================================
-        // CONSOLE ADMIN INTÉGRALE
-        // ==========================================
         function switchAdminTab(tab) {
             const tabs = ['users', 'messages', 'analytics', 'broadcast'];
             const activeCls = 'px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-400 border-b-2 border-amber-400 transition whitespace-nowrap flex items-center gap-1.5';
@@ -3206,9 +3136,6 @@
             document.getElementById('global-broadcast-banner')?.classList.add('hidden');
         }
 
-        // ==========================================
-        // GRAPHE UTILISATEURS & SESSION CONNECTÉE (ADMIN)
-        // ==========================================
         function renderAdminAnalytics() {
             if (!currentUser || currentUser.role !== 'admin') return;
 
@@ -3708,9 +3635,6 @@
             if (selectedContact) await loadMessages();
         }
 
-        // ==========================================
-        // TEMPS RÉEL + INDICATEUR DE FRAPPE + SYNCHRONISATION
-        // ==========================================
         function handleTypingBroadcast() {
             if (!liveChannelRef || !isRealtimeConnected || !currentUser || !selectedContact) return;
             liveChannelRef.track({
@@ -3781,45 +3705,55 @@
             }
         }
 
+        function syncPresenceStateFromChannel(liveChannel, myEpoch) {
+            if (!currentUser || myEpoch !== sessionEpoch || !liveChannel) return;
+            const state = liveChannel.presenceState();
+            const ids = new Set([String(currentUser.id)]);
+            const typers = new Set();
+
+            Object.entries(state).forEach(([key, presences]) => {
+                if (Array.isArray(presences) && presences.length > 0) {
+                    presences.forEach(p => {
+                        const uid = p && p.user_id ? String(p.user_id) : String(key);
+                        if (uid) ids.add(uid);
+                        if (p && String(p.typing_to) === String(currentUser.id)) {
+                            typers.add(uid);
+                        }
+                    });
+                }
+            });
+
+            onlineUserIds = ids;
+            typingToMeUserIds = typers;
+            renderContactsList();
+            if (selectedContact) updateChatSubHeaderStatus();
+
+            if (currentUser.role === 'admin' && !document.getElementById('admin-modal').classList.contains('hidden')) {
+                renderAdminAnalytics();
+            }
+        }
+
         function setupRealtime(myEpoch = sessionEpoch) {
             if (!currentUser || !db || myEpoch !== sessionEpoch) return;
             try { db.removeAllChannels(); } catch (_) {}
+            if (presenceHeartbeatTimer) {
+                clearInterval(presenceHeartbeatTimer);
+                presenceHeartbeatTimer = null;
+            }
             isRealtimeConnected = false;
             onlineUserIds = new Set([String(currentUser.id)]);
             typingToMeUserIds = new Set();
 
+            const presenceKey = `${currentUser.id}_${Math.random().toString(36).slice(2, 8)}`;
             const liveChannel = db.channel('nexus-live-channel', {
-                config: { presence: { key: String(currentUser.id) } }
+                config: { presence: { key: presenceKey } }
             });
             liveChannelRef = liveChannel;
 
             liveChannel
-                .on('presence', { event: 'sync' }, () => {
-                    if (!currentUser || myEpoch !== sessionEpoch) return;
-                    const state = liveChannel.presenceState();
-                    const ids = new Set([String(currentUser.id)]);
-                    const typers = new Set();
-
-                    Object.entries(state).forEach(([k, presences]) => {
-                        ids.add(String(k));
-                        if (Array.isArray(presences)) {
-                            presences.forEach(p => {
-                                if (p && String(p.typing_to) === String(currentUser.id)) {
-                                    typers.add(String(k));
-                                }
-                            });
-                        }
-                    });
-
-                    onlineUserIds = ids;
-                    typingToMeUserIds = typers;
-                    renderContactsList();
-                    if (selectedContact) updateChatSubHeaderStatus();
-
-                    if (currentUser.role === 'admin' && !document.getElementById('admin-modal').classList.contains('hidden')) {
-                        renderAdminAnalytics();
-                    }
-                })
+                .on('presence', { event: 'sync' }, () => syncPresenceStateFromChannel(liveChannel, myEpoch))
+                .on('presence', { event: 'join' }, () => syncPresenceStateFromChannel(liveChannel, myEpoch))
+                .on('presence', { event: 'leave' }, () => syncPresenceStateFromChannel(liveChannel, myEpoch))
                 .on('broadcast', { event: 'admin_announcement' }, ({ payload }) => {
                     if (!currentUser || myEpoch !== sessionEpoch || !payload?.text) return;
                     displayBroadcastBanner(`ADMIN (@${payload.sender || 'système'}) : ${payload.text}`);
@@ -3862,12 +3796,19 @@
                     if (!currentUser || myEpoch !== sessionEpoch) return;
                     isRealtimeConnected = status === 'SUBSCRIBED';
                     if (isRealtimeConnected) {
-                        await liveChannel.track({
-                            user_id: String(currentUser.id),
-                            username: currentUser.username,
-                            typing_to: null,
-                            online_at: new Date().toISOString()
-                        });
+                        const trackNow = async () => {
+                            if (!currentUser || myEpoch !== sessionEpoch || !liveChannelRef) return;
+                            try {
+                                await liveChannelRef.track({
+                                    user_id: String(currentUser.id),
+                                    username: currentUser.username,
+                                    typing_to: selectedContact ? String(selectedContact.id) : null,
+                                    online_at: new Date().toISOString()
+                                });
+                            } catch (_) {}
+                        };
+                        await trackNow();
+                        presenceHeartbeatTimer = setInterval(trackNow, 10000);
                     }
                 });
         }
