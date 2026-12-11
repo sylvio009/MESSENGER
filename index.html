@@ -2339,7 +2339,10 @@
 
             userConversationsCache = latestByContact;
             renderContactsList();
-            if (selectedContact) updateChatSubHeaderStatus();
+           if (selectedContact) {
+    selectedContact = allUsersCache.find(u => String(u.id) === String(selectedContact.id)) || selectedContact;
+    updateChatSubHeaderStatus();
+}
             if (currentUser.role === 'admin' && !document.getElementById('admin-modal').classList.contains('hidden')) {
                 renderAdminUsers();
                 renderAdminAnalytics();
