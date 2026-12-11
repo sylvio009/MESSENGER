@@ -2408,7 +2408,7 @@
 
             let approvedContacts = allUsersCache.filter(u => u.is_approved && String(u.id) !== String(currentUser.id));
 
-            const onlineCount = approvedContacts.filter(u => onlineUserIds.has(String(u.id))).length;
+            const onlineCount = approvedContacts.filter(u => isUserCurrentlyOnline(u)).length;
             const onlineCountEl = document.getElementById('online-contacts-count');
             if (onlineCountEl) onlineCountEl.textContent = `${onlineCount} en ligne`;
 
@@ -2451,7 +2451,7 @@
             approvedContacts.forEach(user => {
                 const isSelected = selectedContact && String(selectedContact.id) === String(user.id);
                 const unread = unreadCounts[user.id] || 0;
-                const isOnline = onlineUserIds.has(String(user.id));
+                const isOnline = isUserCurrentlyOnline(user);
                 const isTyping = typingToMeUserIds.has(String(user.id));
                 const lastMsg = userConversationsCache[user.id];
 
@@ -3732,6 +3732,38 @@
                 renderAdminAnalytics();
             }
         }
+        async function pingUserPresence() {
+    if (!currentUser || !db) return;
+    const nowIso = new Date().toISOString();
+    try {
+        await db.from('users').update({ last_seen: nowIso }).eq('id', currentUser.id);
+    } catch (_) {}
+
+    if (liveChannelRef && isRealtimeConnected) {
+        try {
+            await liveChannelRef.track({
+                user_id: String(currentUser.id),
+                username: currentUser.username,
+                typing_to: selectedContact ? String(selectedContact.id) : null,
+                online_at: nowIso
+            });
+        } catch (_) {}
+    }
+}
+
+function isUserCurrentlyOnline(user) {
+    if (!user || !currentUser) return false;
+    if (String(user.id) === String(currentUser.id)) return true;
+    if (onlineUserIds.has(String(user.id))) return true;
+
+    if (user.last_seen) {
+        const diffMs = Date.now() - new Date(user.last_seen).getTime();
+        if (!Number.isNaN(diffMs) && diffMs >= 0 && diffMs < 25000) {
+            return true;
+        }
+    }
+    return false;
+}
 
         function setupRealtime(myEpoch = sessionEpoch) {
             if (!currentUser || !db || myEpoch !== sessionEpoch) return;
@@ -3807,8 +3839,8 @@
                                 });
                             } catch (_) {}
                         };
-                        await trackNow();
-                        presenceHeartbeatTimer = setInterval(trackNow, 10000);
+                        await pingUserPresence();
+                        presenceHeartbeatTimer = setInterval(pingUserPresence, 10000);
                     }
                 });
         }
