@@ -3854,8 +3854,9 @@ function markConversationAsRead(contact) {
                             badge.classList.add('text-cyan-400', 'font-semibold');
                         }
                     });
+                });
                 })
-                })
+                
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, async (payload) => {
                     if (!currentUser || myEpoch !== sessionEpoch) return;
                     if (payload.eventType === 'INSERT' && payload.new) {
