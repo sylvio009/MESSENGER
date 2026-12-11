@@ -3735,9 +3735,14 @@
         async function pingUserPresence() {
     if (!currentUser || !db) return;
     const nowIso = new Date().toISOString();
-    try {
-        await db.from('users').update({ last_seen: nowIso }).eq('id', currentUser.id);
-    } catch (_) {}
+    const { error } = await db
+        .from('users')
+        .update({ last_seen: nowIso })
+        .eq('id', currentUser.id);
+
+    if (error) {
+        console.error('Erreur mise à jour last_seen:', error.message);
+    }
 
     if (liveChannelRef && isRealtimeConnected) {
         try {
@@ -3758,13 +3763,12 @@ function isUserCurrentlyOnline(user) {
 
     if (user.last_seen) {
         const diffMs = Date.now() - new Date(user.last_seen).getTime();
-        if (!Number.isNaN(diffMs) && diffMs >= 0 && diffMs < 25000) {
+        if (!Number.isNaN(diffMs) && diffMs >= -5000 && diffMs < 25000) {
             return true;
         }
     }
     return false;
 }
-
         function setupRealtime(myEpoch = sessionEpoch) {
             if (!currentUser || !db || myEpoch !== sessionEpoch) return;
             try { db.removeAllChannels(); } catch (_) {}
@@ -3845,22 +3849,24 @@ function isUserCurrentlyOnline(user) {
                 });
         }
 
-        function startLiveSyncLoop(myEpoch = sessionEpoch) {
-            if (syncPollingTimer) clearInterval(syncPollingTimer);
-            let tick = 0;
-            syncPollingTimer = setInterval(async () => {
-                if (!currentUser || !db || myEpoch !== sessionEpoch || isSyncing) return;
-                tick += 1;
-                if (isRealtimeConnected && tick % 3 !== 0) return;
-
-                isSyncing = true;
-                try {
-                    await loadUsersAndPreviews(false, myEpoch);
-                } finally {
-                    isSyncing = false;
-                }
-            }, 2000);
+      function startLiveSyncLoop(myEpoch = sessionEpoch) {
+    if (syncPollingTimer) clearInterval(syncPollingTimer);
+    pingUserPresence();
+    let tick = 0;
+    syncPollingTimer = setInterval(async () => {
+        if (!currentUser || !db || myEpoch !== sessionEpoch || isSyncing) return;
+        tick += 1;
+        if (tick % 3 === 0) {
+            pingUserPresence();
         }
+        isSyncing = true;
+        try {
+            await loadUsersAndPreviews(false, myEpoch);
+        } finally {
+            isSyncing = false;
+        }
+    }, 2000);
+}
 
         function escapeHTML(str) {
             if (str === null || str === undefined) return '';
