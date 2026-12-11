@@ -2569,6 +2569,7 @@
             document.getElementById('message-form').classList.remove('hidden');
             renderContactsList();
             await loadMessages();
+            markConversationAsRead(user);
         }
 
         function buildMessageBubbleInnerHTML(msg) {
@@ -2642,6 +2643,11 @@
                 `<button type="button" onclick="toggleMessageReaction('${msg.id}', '${em}')" class="hover:scale-125 transition text-xs px-0.5">${em}</button>`
             ).join('');
 
+            const isRead = readMessageIds.has(String(msg.id));
+const receiptHTML = isMine
+    ? `<span data-read-receipt="${escapeHTML(String(msg.id))}" class="text-[10px] ${isRead ? 'text-cyan-400 font-semibold' : 'text-slate-400'}">${isRead ? '✓✓ Vu' : '✓ Envoyé'}</span>`
+    : '';
+
             return `
                 <div class="group relative max-w-[85%] sm:max-w-md flex flex-col ${isMine ? 'items-end' : 'items-start'}">
                     <div id="react-bar-${msg.id}" class="hidden group-hover:flex items-center gap-1 bg-slate-900/95 border border-slate-700 px-2 py-0.5 rounded-full shadow-xl mb-1 z-10">
@@ -2691,7 +2697,7 @@
                             <span class="text-[10px] opacity-75 ml-auto">
                                 ${parsed.edited ? '<span class="italic mr-1">(modifié)</span>' : ''}
                                 ${new Date(msg.created_at).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
-                                ${isMine ? ' ✓✓' : ''}
+                               ${receiptHTML}
                             </span>
                         </div>
                     </div>
@@ -2718,6 +2724,7 @@
 
         function appendSingleMessage(msg) {
             const container = document.getElementById('messages-container');
+            
             if (!container) return;
 
             const msgKey = String(msg.id);
@@ -3663,7 +3670,6 @@
 
         function handleIncomingRealtimeMessage(msg) {
             if (!msg || !currentUser) return;
-
             const msgId = String(msg.id);
             messagesByIdCache[msgId] = msg;
             const isForMe = String(msg.receiver_id) === String(currentUser.id);
@@ -3684,6 +3690,10 @@
 
             if (selectedContact && String(selectedContact.id) === String(partnerId)) {
                 appendSingleMessage(msg);
+            if (String(msg.sender_id) !== String(currentUser.id)) {
+                sendReadReceipt(msg.sender_id, [msg.id]);
+            }
+                
             } else if (isForMe && isBrandNew) {
                 unreadCounts[partnerId] = (unreadCounts[partnerId] || 0) + 1;
                 const senderUser = allUsersCache.find(u => String(u.id) === String(partnerId));
@@ -3772,6 +3782,40 @@ function isUserCurrentlyOnline(user) {
     }
     return false;
 }
+        const readMessageIds = new Set();
+
+function sendReadReceipt(senderId, messageIds) {
+    if (!liveChannelRef || !isRealtimeConnected || !currentUser || !senderId) return;
+    const ids = (Array.isArray(messageIds) ? messageIds : [messageIds])
+        .map(id => String(id))
+        .filter(id => id && !id.startsWith('temp_'));
+    if (!ids.length) return;
+
+    liveChannelRef.send({
+        type: 'broadcast',
+        event: 'message_read',
+        payload: {
+            reader_id: String(currentUser.id),
+            sender_id: String(senderId),
+            message_ids: ids
+        }
+    }).catch(() => {});
+}
+
+function markConversationAsRead(contact) {
+    if (!contact || !currentUser) return;
+    const idsToAck = [];
+    document.querySelectorAll('[data-message-id]').forEach(el => {
+        const msgId = String(el.getAttribute('data-message-id'));
+        const cached = messagesByIdCache[msgId];
+        if (cached && String(cached.sender_id) === String(contact.id) && String(cached.receiver_id) === String(currentUser.id)) {
+            idsToAck.push(msgId);
+        }
+    });
+    if (idsToAck.length) {
+        sendReadReceipt(contact.id, idsToAck);
+    }
+}
         function setupRealtime(myEpoch = sessionEpoch) {
             if (!currentUser || !db || myEpoch !== sessionEpoch) return;
             try { db.removeAllChannels(); } catch (_) {}
@@ -3797,6 +3841,20 @@ function isUserCurrentlyOnline(user) {
                     if (!currentUser || myEpoch !== sessionEpoch || !payload?.text) return;
                     displayBroadcastBanner(`ADMIN (@${payload.sender || 'système'}) : ${payload.text}`);
                     playCyberTone('msg');
+                    .on('broadcast', { event: 'message_read' }, ({ payload }) => {
+                    if (!currentUser || !payload) return;
+                    if (String(payload.sender_id) !== String(currentUser.id)) return;
+                    const ids = Array.isArray(payload.message_ids) ? payload.message_ids : [];
+                    ids.forEach(id => {
+                        readMessageIds.add(String(id));
+                        const badge = document.querySelector(`[data-read-receipt="${String(id)}"]`);
+                        if (badge) {
+                            badge.textContent = '✓✓ Vu';
+                            badge.classList.remove('text-slate-400');
+                            badge.classList.add('text-cyan-400', 'font-semibold');
+                        }
+                    });
+                })
                 })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, async (payload) => {
                     if (!currentUser || myEpoch !== sessionEpoch) return;
