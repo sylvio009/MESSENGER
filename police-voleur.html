@@ -287,7 +287,6 @@
   </section>
 
 <script>
-  // Espacement généreux : cercle central élargi (R_INNER = 116) et arcs écartés (±46°)
   const CX = 320;
   const CY = 320;
   const R_OUTER = 276;
@@ -312,21 +311,15 @@
     addNode('MID_S', CX, CY + R_MID, 'bottom');
     addNode('MID_W', CX - R_MID, CY, 'left');
 
-    addNode('OUT_N', CX, CY - R_OUTER, 'top');
-    addNode('OUT_E', CX + R_OUTER, CY, 'right');
-    addNode('OUT_S', CX, CY + R_OUTER, 'bottom');
-    addNode('OUT_W', CX - R_OUTER, CY, 'left');
-
-    // Ouverture à ±46° autour de chaque axe pour espacer nettement les points sur les arcs
     const deg = (a) => (a * Math.PI) / 180;
-    addNode('ARC_N_L', CX + R_OUTER * Math.cos(deg(-136)), CY + R_OUTER * Math.sin(deg(-136)), 'top');
-    addNode('ARC_N_R', CX + R_OUTER * Math.cos(deg(-44)),  CY + R_OUTER * Math.sin(deg(-44)),  'top');
-    addNode('ARC_E_T', CX + R_OUTER * Math.cos(deg(-46)),  CY + R_OUTER * Math.sin(deg(-46)),  'right');
-    addNode('ARC_E_B', CX + R_OUTER * Math.cos(deg(46)),   CY + R_OUTER * Math.sin(deg(46)),   'right');
-    addNode('ARC_S_R', CX + R_OUTER * Math.cos(deg(44)),   CY + R_OUTER * Math.sin(deg(44)),   'bottom');
-    addNode('ARC_S_L', CX + R_OUTER * Math.cos(deg(136)),  CY + R_OUTER * Math.sin(deg(136)),  'bottom');
-    addNode('ARC_W_B', CX + R_OUTER * Math.cos(deg(134)),  CY + R_OUTER * Math.sin(deg(134)),  'left');
-    addNode('ARC_W_T', CX + R_OUTER * Math.cos(deg(-134)), CY + R_OUTER * Math.sin(deg(-134)), 'left');
+    addNode('OUT_N',  CX + R_OUTER * Math.cos(deg(-90)),  CY + R_OUTER * Math.sin(deg(-90)),  'top');
+    addNode('OUT_NE', CX + R_OUTER * Math.cos(deg(-45)),  CY + R_OUTER * Math.sin(deg(-45)),  'top-right');
+    addNode('OUT_E',  CX + R_OUTER * Math.cos(deg(0)),    CY + R_OUTER * Math.sin(deg(0)),    'right');
+    addNode('OUT_SE', CX + R_OUTER * Math.cos(deg(45)),   CY + R_OUTER * Math.sin(deg(45)),   'bottom-right');
+    addNode('OUT_S',  CX + R_OUTER * Math.cos(deg(90)),   CY + R_OUTER * Math.sin(deg(90)),   'bottom');
+    addNode('OUT_SW', CX + R_OUTER * Math.cos(deg(135)),  CY + R_OUTER * Math.sin(deg(135)),  'bottom-left');
+    addNode('OUT_W',  CX + R_OUTER * Math.cos(deg(180)),  CY + R_OUTER * Math.sin(deg(180)),  'left');
+    addNode('OUT_NW', CX + R_OUTER * Math.cos(deg(-135)), CY + R_OUTER * Math.sin(deg(-135)), 'top-left');
 
     const edges = [
       ['C', 'IN_N'], ['IN_N', 'MID_N'], ['MID_N', 'OUT_N'],
@@ -334,14 +327,10 @@
       ['C', 'IN_S'], ['IN_S', 'MID_S'], ['MID_S', 'OUT_S'],
       ['C', 'IN_W'], ['IN_W', 'MID_W'], ['MID_W', 'OUT_W'],
       ['IN_N', 'IN_E'], ['IN_E', 'IN_S'], ['IN_S', 'IN_W'], ['IN_W', 'IN_N'],
-      ['ARC_N_L', 'OUT_N'], ['OUT_N', 'ARC_N_R'],
-      ['ARC_E_T', 'OUT_E'], ['OUT_E', 'ARC_E_B'],
-      ['ARC_S_R', 'OUT_S'], ['OUT_S', 'ARC_S_L'],
-      ['ARC_W_B', 'OUT_W'], ['OUT_W', 'ARC_W_T'],
-      ['ARC_N_R', 'ARC_E_T'],
-      ['ARC_E_B', 'ARC_S_R'],
-      ['ARC_S_L', 'ARC_W_B'],
-      ['ARC_W_T', 'ARC_N_L']
+      ['OUT_NW', 'OUT_N'], ['OUT_N', 'OUT_NE'],
+      ['OUT_NE', 'OUT_E'], ['OUT_E', 'OUT_SE'],
+      ['OUT_SE', 'OUT_S'], ['OUT_S', 'OUT_SW'],
+      ['OUT_SW', 'OUT_W'], ['OUT_W', 'OUT_NW']
     ];
 
     for (const [a, b] of edges) {
@@ -356,9 +345,9 @@
 
   function getInitialPositions(policeSide) {
     if (policeSide === 'bottom') {
-      return { police: ['ARC_S_L', 'OUT_S', 'ARC_S_R'], thief: 'OUT_N' };
+      return { police: ['OUT_SW', 'OUT_S', 'OUT_SE'], thief: 'OUT_N' };
     }
-    return { police: ['ARC_N_L', 'OUT_N', 'ARC_N_R'], thief: 'OUT_S' };
+    return { police: ['OUT_NW', 'OUT_N', 'OUT_NE'], thief: 'OUT_S' };
   }
 
   let mode = 'solo';
@@ -757,13 +746,11 @@
     defs.appendChild(coreGrad);
     svg.appendChild(defs);
 
-    // Cercle de repère extérieur discret
     svg.appendChild(svgEl('circle', {
       cx: CX, cy: CY, r: R_OUTER + 10,
       fill: 'none', stroke: '#2a3c5c', 'stroke-width': 1.2, 'stroke-dasharray': '5 6'
     }));
 
-    // Terrain principal
     svg.appendChild(svgEl('circle', {
       cx: CX, cy: CY, r: R_OUTER,
       fill: 'url(#pvFieldGrad)',
@@ -771,7 +758,6 @@
       'stroke-width': 3
     }));
 
-    // Cercle central élargi avec zone intérieure subtile
     svg.appendChild(svgEl('circle', {
       cx: CX, cy: CY, r: R_INNER,
       fill: 'url(#pvCoreGrad)',
@@ -779,7 +765,6 @@
       'stroke-width': 2.8
     }));
 
-    // Axes principaux
     svg.appendChild(svgEl('line', {
       x1: CX - R_OUTER, y1: CY, x2: CX + R_OUTER, y2: CY,
       stroke: '#5875a8', 'stroke-width': 2.6
@@ -789,16 +774,11 @@
       stroke: '#5875a8', 'stroke-width': 2.6
     }));
 
-    // Arcs extérieurs et segments périphériques
     const arcPairs = [
-      ['ARC_N_L', 'OUT_N'], ['OUT_N', 'ARC_N_R'],
-      ['ARC_E_T', 'OUT_E'], ['OUT_E', 'ARC_E_B'],
-      ['ARC_S_R', 'OUT_S'], ['OUT_S', 'ARC_S_L'],
-      ['ARC_W_B', 'OUT_W'], ['OUT_W', 'ARC_W_T'],
-      ['ARC_N_R', 'ARC_E_T'],
-      ['ARC_E_B', 'ARC_S_R'],
-      ['ARC_S_L', 'ARC_W_B'],
-      ['ARC_W_T', 'ARC_N_L']
+      ['OUT_NW', 'OUT_N'], ['OUT_N', 'OUT_NE'],
+      ['OUT_NE', 'OUT_E'], ['OUT_E', 'OUT_SE'],
+      ['OUT_SE', 'OUT_S'], ['OUT_S', 'OUT_SW'],
+      ['OUT_SW', 'OUT_W'], ['OUT_W', 'OUT_NW']
     ];
     for (const [a, b] of arcPairs) {
       svg.appendChild(svgEl('path', {
@@ -907,7 +887,6 @@
       }
     }
 
-    // Intersections
     for (const n of Object.values(GRAPH.nodes)) {
       svg.appendChild(svgEl('circle', {
         cx: n.x, cy: n.y, r: 5.5,
@@ -916,7 +895,6 @@
       }));
     }
 
-    // Indicateurs discrets sur les cases accessibles
     for (const targetId of validTargets) {
       const tNode = GRAPH.nodes[targetId];
       const g = svgEl('g', { style: 'cursor:pointer;' });
@@ -944,7 +922,6 @@
       svg.appendChild(g);
     }
 
-    // Pions Police
     state.police.forEach((nodeId, idx) => {
       const n = GRAPH.nodes[nodeId];
       const pawnId = 'police-' + idx;
@@ -955,7 +932,6 @@
       });
     });
 
-    // Pion Voleur
     const tNode = GRAPH.nodes[state.thief];
     const thiefClickable = canInteract && state.turnRole === 'thief';
     drawThiefPawn(svg, tNode.x, tNode.y, state.thiefColor, selectedPawn === 'thief', thiefClickable, () => {
