@@ -110,7 +110,7 @@
     .dot { width: 13px; height: 13px; border-radius: 50%; display: inline-block; margin-right: 6px; flex-shrink: 0; }
     .walls-count { font-size: 0.85rem; color: var(--wall); font-weight: 700; white-space: nowrap; }
 
-    #board-wrap { width: 100%; max-width: 540px; margin: 0 auto; }
+    #board-wrap { position: relative; width: 100%; max-width: 540px; margin: 0 auto; }
     svg#board {
       width: 100%;
       height: auto;
@@ -121,9 +121,20 @@
       touch-action: manipulation;
       user-select: none;
     }
+    .win-banner {
+      margin: 10px 0;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.25), rgba(6, 182, 212, 0.25));
+      border: 1px solid var(--accent);
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #ecfdf5;
+    }
     .status-bar {
       text-align: center;
-      margin: 10px 0 14px;
+      margin: 10px 0 12px;
       font-weight: 700;
       min-height: 24px;
       color: #f8fafc;
@@ -189,7 +200,7 @@
     <div id="onlineInfo" class="code-box hidden"></div>
 
     <div class="rules">
-      <strong>Comment gagner :</strong> <strong>Cyan</strong> part en bas et gagne en atteignant la <strong>ligne du haut</strong> (bande cyan). <strong>Rose</strong> part en haut et gagne en atteignant la <strong>ligne du bas</strong> (bande rose). Tu peux aussi poser des murs (10 max) pour ralentir l'adversaire.
+      <strong>Comment gagner :</strong> <strong>Cyan</strong> part en bas et gagne en atteignant la <strong>toute première ligne en haut</strong> (bande cyan). <strong>Rose</strong> part en haut et gagne en atteignant la <strong>toute dernière ligne en bas</strong> (bande rose).
     </div>
   </section>
 
@@ -206,6 +217,7 @@
       </div>
     </div>
 
+    <div id="winBanner" class="win-banner hidden"></div>
     <div id="statusBar" class="status-bar"></div>
 
     <div id="board-wrap">
@@ -231,10 +243,10 @@
   let mode = 'solo';
   let mySide = 0;
   let actionMode = 'move';
-  let hoverWall = null;
   let state = null;
   let peer = null;
   let conn = null;
+  let previewEl = null;
 
   function sanitizeName(raw) {
     if (typeof raw !== 'string') {
@@ -295,7 +307,6 @@
   function launchMatch(name1, name2) {
     state = createInitialState(name1, name2);
     actionMode = 'move';
-    hoverWall = null;
     document.getElementById('lobby').classList.add('hidden');
     document.getElementById('game').classList.remove('hidden');
     updateActionButtons();
@@ -519,7 +530,6 @@
     }
 
     actionMode = 'move';
-    hoverWall = null;
     updateActionButtons();
     render();
 
@@ -537,7 +547,6 @@
 
     state.turn = 1 - state.turn;
     actionMode = 'move';
-    hoverWall = null;
     updateActionButtons();
     render();
 
@@ -597,13 +606,12 @@
     if (!isMyTurn()) return;
     if (newAction !== 'move' && state.players[state.turn].walls <= 0) return;
     actionMode = newAction;
-    hoverWall = null;
     updateActionButtons();
     render();
   }
 
   function updateActionButtons() {
-    const hasWalls = state && state.players[state.turn].walls > 0;
+    const hasWalls = state && state.winner === null && state.players[state.turn].walls > 0;
     document.getElementById('btnMove').classList.toggle('active', actionMode === 'move');
     document.getElementById('btnWallH').classList.toggle('active', actionMode === 'wallH');
     document.getElementById('btnWallV').classList.toggle('active', actionMode === 'wallV');
@@ -617,7 +625,84 @@
     return el;
   }
 
+  function wallCoords(r, c, o) {
+    if (o === 'H') {
+      return {
+        x: PAD + c * (CELL + GAP),
+        y: PAD + r * (CELL + GAP) + CELL + 1,
+        width: CELL * 2 + GAP,
+        height: GAP - 2
+      };
+    }
+    return {
+      x: PAD + c * (CELL + GAP) + CELL + 1,
+      y: PAD + r * (CELL + GAP),
+      width: GAP - 2,
+      height: CELL * 2 + GAP
+    };
+  }
+
+  function drawWallRect(r, c, o, color, opacity) {
+    const coords = wallCoords(r, c, o);
+    return svgEl('rect', {
+      ...coords, rx: 4, fill: color, opacity, 'pointer-events': 'none'
+    });
+  }
+
+  function getNearestIntersection(evt) {
+    const svg = document.getElementById('board');
+    const pt = svg.createSVGPoint();
+    pt.x = evt.clientX;
+    pt.y = evt.clientY;
+    const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
+
+    const step = CELL + GAP;
+    const c = Math.round((svgP.x - PAD - CELL - GAP / 2) / step);
+    const r = Math.round((svgP.y - PAD - CELL - GAP / 2) / step);
+
+    if (r < 0 || r > 7 || c < 0 || c > 7) return null;
+    return { r, c };
+  }
+
+  function initBoardWallEvents() {
+    const svg = document.getElementById('board');
+    if (svg.dataset.wallEventsReady) return;
+    svg.dataset.wallEventsReady = '1';
+
+    svg.addEventListener('pointermove', (evt) => {
+      if (!isMyTurn() || (actionMode !== 'wallH' && actionMode !== 'wallV') || !previewEl) return;
+      const pos = getNearestIntersection(evt);
+      const o = actionMode === 'wallH' ? 'H' : 'V';
+      if (pos && canPlaceWall(pos.r, pos.c, o)) {
+        const coords = wallCoords(pos.r, pos.c, o);
+        previewEl.setAttribute('x', coords.x);
+        previewEl.setAttribute('y', coords.y);
+        previewEl.setAttribute('width', coords.width);
+        previewEl.setAttribute('height', coords.height);
+        previewEl.setAttribute('visibility', 'visible');
+      } else {
+        previewEl.setAttribute('visibility', 'hidden');
+      }
+    });
+
+    svg.addEventListener('pointerleave', () => {
+      if (previewEl) previewEl.setAttribute('visibility', 'hidden');
+    });
+
+    svg.addEventListener('pointerdown', (evt) => {
+      if (!isMyTurn() || (actionMode !== 'wallH' && actionMode !== 'wallV')) return;
+      evt.preventDefault();
+      const pos = getNearestIntersection(evt);
+      const o = actionMode === 'wallH' ? 'H' : 'V';
+      if (pos && canPlaceWall(pos.r, pos.c, o)) {
+        applyWall(pos.r, pos.c, o, true);
+      }
+    });
+  }
+
   function render() {
+    initBoardWallEvents();
+
     document.getElementById('nameP1').textContent = state.players[0].name;
     document.getElementById('nameP2').textContent = state.players[1].name;
     document.getElementById('wallsP1').textContent = state.players[0].walls;
@@ -625,26 +710,34 @@
     document.getElementById('boxP1').className = 'player-box' + (state.turn === 0 && state.winner === null ? ' turn-p1' : '');
     document.getElementById('boxP2').className = 'player-box' + (state.turn === 1 && state.winner === null ? ' turn-p2' : '');
 
+    const winBanner = document.getElementById('winBanner');
     const status = document.getElementById('statusBar');
+
     if (state.winner !== null) {
-      status.textContent = `🏆 Victoire de ${state.players[state.winner].name} !`;
-    } else if (isMyTurn()) {
-      const goalTxt = state.turn === 0 ? 'atteins le HAUT' : 'atteins le BAS';
-      const modeTxt = actionMode === 'wallH'
-        ? ' — Clique sur un point vert pour poser un mur HORIZONTAL'
-        : actionMode === 'wallV'
-          ? ' — Clique sur un point vert pour poser un mur VERTICAL'
-          : ` — ${goalTxt}`;
-      status.textContent = `À toi de jouer (${state.players[state.turn].name})${modeTxt}`;
+      winBanner.textContent = `🏆 VICTOIRE DE ${state.players[state.winner].name.toUpperCase()} !`;
+      winBanner.classList.remove('hidden');
+      status.textContent = 'Partie terminée — Clique sur Recommencer pour rejouer.';
     } else {
-      status.textContent = `En attente de ${state.players[state.turn].name}...`;
+      winBanner.classList.add('hidden');
+      if (isMyTurn()) {
+        const goalTxt = state.turn === 0 ? 'atteins le HAUT' : 'atteins le BAS';
+        const modeTxt = actionMode === 'wallH'
+          ? ' — Clique sur le plateau pour poser un mur HORIZONTAL'
+          : actionMode === 'wallV'
+            ? ' — Clique sur le plateau pour poser un mur VERTICAL'
+            : ` — ${goalTxt}`;
+        status.textContent = `À toi de jouer (${state.players[state.turn].name})${modeTxt}`;
+      } else {
+        status.textContent = `En attente de ${state.players[state.turn].name}...`;
+      }
     }
 
     const svg = document.getElementById('board');
     svg.innerHTML = '';
+    previewEl = null;
 
-    svg.appendChild(svgEl('rect', { x: PAD, y: 4, width: 530, height: 6, rx: 3, fill: '#06b6d4', opacity: 0.85 }));
-    svg.appendChild(svgEl('rect', { x: PAD, y: 550, width: 530, height: 6, rx: 3, fill: '#f43f5e', opacity: 0.85 }));
+    svg.appendChild(svgEl('rect', { x: PAD, y: 4, width: 530, height: 6, rx: 3, fill: '#06b6d4', opacity: 0.9 }));
+    svg.appendChild(svgEl('rect', { x: PAD, y: 550, width: 530, height: 6, rx: 3, fill: '#f43f5e', opacity: 0.9 }));
 
     const validMoves = (isMyTurn() && actionMode === 'move') ? getValidMoves(state.turn) : [];
 
@@ -661,7 +754,7 @@
           'stroke-width': isValid ? 2 : 1,
           style: isValid ? 'cursor:pointer;' : ''
         });
-        if (isValid) rect.addEventListener('click', () => applyMove(r, c, true));
+        if (isValid) rect.addEventListener('pointerdown', (e) => { e.stopPropagation(); applyMove(r, c, true); });
         svg.appendChild(rect);
       }
     }
@@ -685,63 +778,26 @@
     if (isMyTurn() && (actionMode === 'wallH' || actionMode === 'wallV')) {
       const o = actionMode === 'wallH' ? 'H' : 'V';
 
-      if (hoverWall && canPlaceWall(hoverWall.r, hoverWall.c, o)) {
-        svg.appendChild(drawWallRect(hoverWall.r, hoverWall.c, o, '#10b981', 0.85));
-      }
-
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
           const ix = PAD + c * (CELL + GAP) + CELL + GAP / 2;
           const iy = PAD + r * (CELL + GAP) + CELL + GAP / 2;
           const ok = canPlaceWall(r, c, o);
-
           svg.appendChild(svgEl('circle', {
             cx: ix, cy: iy,
-            r: ok ? 5.5 : 3,
+            r: ok ? 5 : 2.5,
             fill: ok ? '#10b981' : '#334155',
-            opacity: ok ? 0.95 : 0.35,
+            opacity: ok ? 0.9 : 0.35,
             'pointer-events': 'none'
           }));
-
-          const hit = svgEl('circle', {
-            cx: ix, cy: iy, r: 26,
-            fill: 'transparent',
-            style: ok ? 'cursor:pointer;' : 'cursor:not-allowed;'
-          });
-
-          hit.addEventListener('pointerenter', () => {
-            if (!ok) return;
-            hoverWall = { r, c };
-            render();
-          });
-          hit.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (ok) applyWall(r, c, o, true);
-          });
-
-          svg.appendChild(hit);
         }
       }
-    }
-  }
 
-  function drawWallRect(r, c, o, color, opacity) {
-    if (o === 'H') {
-      return svgEl('rect', {
-        x: PAD + c * (CELL + GAP),
-        y: PAD + r * (CELL + GAP) + CELL + 1,
-        width: CELL * 2 + GAP,
-        height: GAP - 2,
-        rx: 4, fill: color, opacity, 'pointer-events': 'none'
+      previewEl = svgEl('rect', {
+        rx: 4, fill: '#10b981', opacity: 0.85,
+        visibility: 'hidden', 'pointer-events': 'none'
       });
-    } else {
-      return svgEl('rect', {
-        x: PAD + c * (CELL + GAP) + CELL + 1,
-        y: PAD + r * (CELL + GAP),
-        width: GAP - 2,
-        height: CELL * 2 + GAP,
-        rx: 4, fill: color, opacity, 'pointer-events': 'none'
-      });
+      svg.appendChild(previewEl);
     }
   }
 </script>
