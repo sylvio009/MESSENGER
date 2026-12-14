@@ -3971,7 +3971,8 @@ function markConversationAsRead(contact) {
             ? currentUser
             : (localStorage.getItem('duoorb_user') || 'Joueur');
         localStorage.setItem('duoorb_user', pseudo);
-        window.location.href = 'duoorb.html?user=' + encodeURIComponent(pseudo);
+        const url = 'duoorb.html?user=' + encodeURIComponent(pseudo);
+        window.open(url, '_blank', 'noopener,noreferrer');
     }
     </script>
 </body>
