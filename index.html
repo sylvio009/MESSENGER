@@ -358,10 +358,20 @@
                     <span class="hidden sm:inline">Console DB </span><span>Admin</span>
                     <span id="admin-pending-badge" class="hidden ml-1 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
                 </button>
-                <button type="button" onclick="ouvrirDuoOrb()" class="bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl transition shadow-lg shadow-cyan-500/20 flex items-center gap-1.5">
-    <span>🎮</span>
-    <span>joué à DuoOrb</span>
-</button>
+               <div id="games-dropdown-wrapper" class="relative">
+    <button id="btn-games-menu" type="button" onclick="toggleGamesDropdown(event)" class="bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl transition shadow-lg shadow-cyan-500/20 flex items-center gap-1.5">
+        <span>🎮</span>
+        <span>Jeux</span>
+        <span class="text-[10px] opacity-90">▼</span>
+    </button>
+
+    <div id="games-dropdown-menu" class="hidden absolute right-0 mt-2 w-60 rounded-2xl bg-slate-900/95 backdrop-blur-xl border border-slate-700/90 shadow-2xl p-1.5 z-[80] animate-modal">
+        <div class="px-3 py-1.5 text-[10px] font-cyber uppercase tracking-wider text-cyan-400 border-b border-slate-800/80 mb-1">
+            Arcade NEXUS
+        </div>
+        <div id="games-dropdown-list" class="space-y-1 max-h-72 overflow-y-auto"></div>
+    </div>
+</div>
                 
                 <button id="btn-logout" type="button" onclick="logout()" class="bg-slate-800/90 hover:bg-red-500/20 hover:text-red-300 hover:border-red-500/40 border border-slate-700 text-slate-300 text-xs sm:text-sm font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl transition cursor-pointer">
                     Déconnexion
@@ -3966,14 +3976,91 @@ function markConversationAsRead(contact) {
                 }
             }
         };
-        function ouvrirDuoOrb() {
-        const pseudo = (typeof currentUser !== 'undefined' && currentUser)
-            ? currentUser
-            : (localStorage.getItem('duoorb_user') || 'Joueur');
-        localStorage.setItem('duoorb_user', pseudo);
-        const url = 'duoorb.html?user=' + encodeURIComponent(pseudo);
-        window.open(url, '_blank', 'noopener,noreferrer');
+      // Ajoute tes futurs jeux ici (un seul endroit à modifier !)
+    const NEXUS_GAMES = [
+        {
+            id: 'duoorb',
+            title: 'DuoOrb',
+            desc: 'Stratégie & murs • 1v1 / Bot',
+            icon: '🔵',
+            file: 'duoorb.html',
+            newTab: true
+        }
+        // Exemple pour ton prochain jeu :
+        // {
+        //     id: 'morpion',
+        //     title: 'CyberMorpion',
+        //     desc: 'Rapide • 1v1',
+        //     icon: '❌',
+        //     file: 'morpion.html',
+        //     newTab: true
+        // }
+    ];
+
+    function getNexusPseudo() {
+        if (typeof currentUser !== 'undefined' && currentUser) {
+            if (typeof currentUser === 'string') return currentUser;
+            if (typeof currentUser === 'object' && currentUser.username) return String(currentUser.username);
+        }
+        return localStorage.getItem('duoorb_user') || 'Joueur';
     }
+
+    function ouvrirJeuNexus(game) {
+        const pseudo = getNexusPseudo();
+        localStorage.setItem('duoorb_user', pseudo);
+        const sep = game.file.includes('?') ? '&' : '?';
+        const url = `${game.file}${sep}user=${encodeURIComponent(pseudo)}`;
+
+        toggleGamesDropdown(null, false);
+        if (game.newTab !== false) {
+            window.open(url, '_blank', 'noopener,noreferrer');
+        } else {
+            window.location.href = url;
+        }
+    }
+
+    function renderGamesDropdown() {
+        const list = document.getElementById('games-dropdown-list');
+        if (!list) return;
+        list.innerHTML = '';
+
+        NEXUS_GAMES.forEach((game) => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800/90 transition flex items-center gap-2.5 group';
+            item.innerHTML = `
+                <span class="text-lg shrink-0">${game.icon || '🕹️'}</span>
+                <span class="min-w-0 flex-1">
+                    <span class="block text-xs sm:text-sm font-semibold text-slate-100 group-hover:text-cyan-300 truncate">${game.title}</span>
+                    <span class="block text-[10px] text-slate-400 truncate">${game.desc || ''}</span>
+                </span>
+                <span class="text-[11px] text-slate-500 group-hover:text-cyan-400">↗</span>
+            `;
+            item.addEventListener('click', () => ouvrirJeuNexus(game));
+            list.appendChild(item);
+        });
+    }
+
+    function toggleGamesDropdown(event, forceState) {
+        if (event) event.stopPropagation();
+        const menu = document.getElementById('games-dropdown-menu');
+        if (!menu) return;
+        const shouldOpen = typeof forceState === 'boolean' ? forceState : menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', !shouldOpen);
+    }
+
+    document.addEventListener('click', (event) => {
+        const wrapper = document.getElementById('games-dropdown-wrapper');
+        if (wrapper && !wrapper.contains(event.target)) {
+            toggleGamesDropdown(null, false);
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') toggleGamesDropdown(null, false);
+    });
+
+    renderGamesDropdown();
     </script>
 </body>
 </html>
