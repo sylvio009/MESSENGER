@@ -341,7 +341,19 @@
       ['ARC_N_R', 'ARC_E_T'],
       ['ARC_E_B', 'ARC_S_R'],
       ['ARC_S_L', 'ARC_W_B'],
-      ['ARC_W_T', 'ARC_N_L']
+      ['ARC_W_T', 'ARC_N_L'],
+
+      // Liaisons d'arcs aux nœuds intermédiaires/axes pour que chaque point d'intersection soit relié
+      ['ARC_S_L', 'MID_W'], // Mouvement manquant tracé en rouge (ARC_S_L relié à MID_W)
+      ['ARC_W_B', 'MID_W'],
+      ['ARC_W_T', 'MID_W'],
+      ['ARC_N_L', 'MID_W'],
+      ['ARC_N_L', 'MID_N'],
+      ['ARC_N_R', 'MID_N'],
+      ['ARC_E_T', 'MID_E'],
+      ['ARC_E_B', 'MID_E'],
+      ['ARC_S_R', 'MID_S'],
+      ['ARC_S_L', 'MID_S']
     ];
 
     for (const [a, b] of edges) {
@@ -784,6 +796,32 @@
       svg.appendChild(svgEl('path', {
         d: arcBetweenNodes(GRAPH.nodes[a], GRAPH.nodes[b], R_OUTER, 1),
         fill: 'none', stroke: '#64748b', 'stroke-width': 2.5
+      }));
+    }
+
+    // Tracé de la ligne reliant ARC_S_L à MID_W (le mouvement manquant tracé en rouge)
+    svg.appendChild(svgEl('line', {
+      x1: GRAPH.nodes['ARC_S_L'].x, y1: GRAPH.nodes['ARC_S_L'].y,
+      x2: GRAPH.nodes['MID_W'].x, y2: GRAPH.nodes['MID_W'].y,
+      stroke: '#64748b', 'stroke-width': 2.2
+    }));
+
+    // Tracé de liaison entre les autres arcs et le réseau pour symétrie totale
+    const extraLines = [
+      ['ARC_W_B', 'MID_W'],
+      ['ARC_W_T', 'MID_W'],
+      ['ARC_N_L', 'MID_W'],
+      ['ARC_N_L', 'MID_N'],
+      ['ARC_N_R', 'MID_N'],
+      ['ARC_E_T', 'MID_E'],
+      ['ARC_E_B', 'MID_E'],
+      ['ARC_S_R', 'MID_S']
+    ];
+    for (const [a, b] of extraLines) {
+      svg.appendChild(svgEl('line', {
+        x1: GRAPH.nodes[a].x, y1: GRAPH.nodes[a].y,
+        x2: GRAPH.nodes[b].x, y2: GRAPH.nodes[b].y,
+        stroke: '#64748b', 'stroke-width': 2.2
       }));
     }
   }
