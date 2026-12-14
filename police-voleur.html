@@ -1,110 +1,91 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Police Voleur</title>
+  <title>NEXUS // Police Voleur</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0d131f;
-      --surface: #151e30;
-      --surface-2: #1d2940;
-      --border: #2b3b59;
-      --text: #eef2f8;
-      --muted: #98a8c4;
-      --accent: #4f86f7;
-      --warn: #df9e44;
+      --bg: #050814;
+      --panel: rgba(15, 23, 42, 0.88);
+      --card: rgba(30, 41, 59, 0.62);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #06b6d4;
+      --indigo: #6366f1;
+      --accent: #10b981;
+      --warn: #f59e0b;
     }
     * { box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
     body {
       margin: 0;
       min-height: 100dvh;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(79, 134, 247, 0.12), transparent 55%),
-        var(--bg);
+      background: radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.18), transparent 45%),
+                  radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.16), transparent 45%),
+                  var(--bg);
       color: var(--text);
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 18px 14px 30px;
+      padding: 16px;
     }
+    .font-cyber { font-family: 'Orbitron', sans-serif; }
     header {
       width: 100%;
-      max-width: 680px;
+      max-width: 640px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 16px;
     }
-    h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--text);
-    }
+    h1 { margin: 0; font-size: 1.2rem; color: #67e8f9; }
     .btn {
       padding: 10px 14px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface-2);
+      border-radius: 12px;
+      background: var(--card);
       color: var(--text);
       font-weight: 600;
-      font-size: 0.88rem;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: 0.15s;
+      font-size: 0.9rem;
     }
-    .btn:hover:not(:disabled) {
-      background: #253452;
-      border-color: #465d88;
-    }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:hover:not(:disabled) { border-color: var(--cyan); background: rgba(51, 65, 85, 0.78); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn.primary {
-      background: linear-gradient(135deg, #3b6fd8, #2d56ad);
-      border-color: #5b8df0;
-      color: #f8fafc;
+      background: linear-gradient(90deg, #4f46e5, #06b6d4);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.25);
     }
-    .btn.primary:hover:not(:disabled) {
-      background: linear-gradient(135deg, #477de8, #3563c2);
-    }
-    .btn.danger {
-      background: #381e24;
-      border-color: #5e313b;
-      color: #f6d8de;
-    }
-    .btn.danger:hover:not(:disabled) { background: #46252c; }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn.danger { background: rgba(127, 29, 29, 0.55); border-color: rgba(248, 113, 113, 0.4); }
 
     .card {
       width: 100%;
-      max-width: 680px;
-      background: var(--surface);
+      max-width: 640px;
+      background: var(--panel);
+      backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 20px;
-      margin-bottom: 14px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 0 14px rgba(6, 182, 212, 0.08);
     }
-    .row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     input[type="text"], select {
       flex: 1;
-      min-width: 150px;
+      min-width: 140px;
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: rgba(2, 6, 23, 0.78);
       color: var(--text);
-      font-size: 0.92rem;
-    }
-    input[type="text"]:focus, select:focus {
-      outline: none;
-      border-color: var(--accent);
+      font-size: 0.95rem;
     }
     .hidden { display: none !important; }
 
@@ -112,94 +93,90 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .role-box {
-      padding: 11px 14px;
+      padding: 10px 12px;
       border-radius: 12px;
-      background: var(--bg);
-      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.7);
+      border: 2px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
     .role-box.active-turn {
-      border-color: var(--accent);
-      background: #121c2e;
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.35);
     }
     .role-tag {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: #8bb2f8;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #67e8f9;
     }
     .score-pill {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--warn);
       font-weight: 700;
     }
 
-    .round-banner {
-      margin: 10px 0;
-      padding: 11px 14px;
-      border-radius: 10px;
-      background: #172b26;
-      border: 1px solid #2e5c50;
-      text-align: center;
-      font-weight: 600;
-      font-size: 0.9rem;
-      color: #dcf3eb;
-    }
-    .status-bar {
-      text-align: center;
-      margin: 8px 0 12px;
-      font-weight: 600;
-      font-size: 0.92rem;
-      min-height: 24px;
-      color: var(--text);
-    }
-
-    #board-wrap {
-      width: 100%;
-      max-width: 620px;
-      margin: 0 auto;
-    }
+    #board-wrap { position: relative; width: 100%; max-width: 520px; margin: 0 auto; }
     svg#board {
       width: 100%;
       height: auto;
       display: block;
-      background: #101827;
-      border-radius: 14px;
-      border: 1px solid var(--border);
+      background: #020617;
+      border-radius: 16px;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      box-shadow: 0 0 28px rgba(99, 102, 241, 0.16), inset 0 0 24px rgba(6, 182, 212, 0.08);
       touch-action: manipulation;
       user-select: none;
     }
-
+    .round-banner {
+      margin: 10px 0;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.22), rgba(79, 70, 229, 0.25));
+      border: 1px solid var(--accent);
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #ecfdf5;
+    }
+    .status-bar {
+      text-align: center;
+      margin: 8px 0 12px;
+      font-weight: 700;
+      min-height: 24px;
+      color: #f8fafc;
+    }
     .controls {
       display: flex;
       justify-content: center;
       gap: 8px;
       flex-wrap: wrap;
-      margin-top: 14px;
+      margin-top: 12px;
     }
     .code-box {
       margin-top: 12px;
       padding: 12px;
-      background: var(--bg);
-      border: 1px dashed #445b86;
-      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.75);
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
       text-align: center;
     }
     .code-big {
-      font-size: 1.5rem;
-      font-weight: 700;
+      font-size: 1.6rem;
+      font-weight: 800;
       letter-spacing: 4px;
-      color: #7eaaf9;
+      color: var(--accent);
       margin: 6px 0;
     }
     .rules {
       font-size: 0.85rem;
       color: var(--muted);
-      line-height: 1.55;
+      line-height: 1.5;
       margin-top: 14px;
     }
   </style>
@@ -207,34 +184,34 @@
 <body>
 
   <header>
-    <h1>Police Voleur</h1>
-    <button class="btn" onclick="window.location.href='index.html'">← Retour à la messagerie</button>
+    <h1 class="font-cyber">🚔 POLICE VOLEUR</h1>
+    <button class="btn" onclick="window.location.href='index.html'">← Retour NEXUS</button>
   </header>
 
   <!-- LOBBY -->
   <section id="lobby" class="card">
     <div class="row" style="margin-bottom: 12px;">
-      <label for="usernameInput" style="font-weight:600; min-width:110px;">Compte :</label>
+      <label for="usernameInput" style="font-weight:600;">Compte :</label>
       <input id="usernameInput" type="text" placeholder="Ton identifiant..." maxlength="24" />
     </div>
 
     <div class="row" style="margin-bottom: 16px;">
-      <label for="thiefColorSelect" style="font-weight:600; min-width:110px;">Couleur Voleur :</label>
+      <label for="thiefColorSelect" style="font-weight:600;">Couleur Voleur :</label>
       <select id="thiefColorSelect">
-        <option value="black">Noir</option>
-        <option value="blue">Bleu</option>
-        <option value="green">Vert</option>
+        <option value="black">Noir néon</option>
+        <option value="blue">Bleu néon</option>
+        <option value="green">Vert néon</option>
       </select>
     </div>
 
     <div class="row" style="margin-bottom: 16px;">
-      <button class="btn primary" style="flex:1;" onclick="startSolo()">Solo vs Bot</button>
-      <button class="btn" style="flex:1;" onclick="startLocal()">2 Joueurs (Local)</button>
+      <button class="btn primary" style="flex:1;" onclick="startSolo()">🤖 Solo vs Bot</button>
+      <button class="btn" style="flex:1;" onclick="startLocal()">👥 2 Joueurs (Local)</button>
     </div>
 
     <hr style="border:0; border-top:1px solid var(--border); margin: 16px 0;" />
 
-    <h3 style="margin:0 0 10px; font-size:1rem;">Jouer entre 2 comptes</h3>
+    <h3 style="margin:0 0 10px;">🌐 Jouer entre 2 comptes</h3>
     <div class="row">
       <button class="btn primary" onclick="createOnlineRoom()">Créer une salle</button>
       <input id="roomCodeInput" type="text" placeholder="Code salle (ex: A7K9P2)" maxlength="6" style="text-transform:uppercase;" />
@@ -244,7 +221,7 @@
     <div id="onlineInfo" class="code-box hidden"></div>
 
     <div class="rules">
-      <strong>Règles :</strong> La <strong>Police</strong> dispose de <strong>3 pions</strong> (mi-bleu / mi-rouge) alignés d'un côté ; le <strong>Voleur</strong> dispose d'<strong>1 pion</strong> du côté opposé. À tour de rôle, chaque pion avance d'une intersection reliée à une autre (sans sauter). Dès que le Voleur n'a plus aucune case libre où aller, la Police remporte la manche et <strong>les rôles s'inversent</strong> pour la manche suivante.
+      <strong>Règles :</strong> La <strong>Police</strong> a <strong>3 pions</strong> (mi-bleu / mi-rouge) alignés d'un côté ; le <strong>Voleur</strong> a <strong>1 pion</strong> du côté opposé. À tour de rôle, chaque pion avance d'une intersection reliée (sans sauter). Quand le Voleur n'a plus aucune case libre, la Police gagne la manche et <strong>les rôles s'inversent</strong> au tour suivant !
     </div>
   </section>
 
@@ -254,7 +231,7 @@
       <div id="boxP0" class="role-box">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
           <strong id="nameP0" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Joueur 1</strong>
-          <span class="score-pill">Victoires : <span id="scoreP0">0</span></span>
+          <span class="score-pill">🏆 <span id="scoreP0">0</span></span>
         </div>
         <div id="roleP0" class="role-tag">POLICE (3 PIONS)</div>
       </div>
@@ -262,7 +239,7 @@
       <div id="boxP1" class="role-box">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
           <strong id="nameP1" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Joueur 2</strong>
-          <span class="score-pill">Victoires : <span id="scoreP1">0</span></span>
+          <span class="score-pill">🏆 <span id="scoreP1">0</span></span>
         </div>
         <div id="roleP1" class="role-tag">VOLEUR (1 PION)</div>
       </div>
@@ -272,90 +249,69 @@
     <div id="statusBar" class="status-bar"></div>
 
     <div id="board-wrap">
-      <svg id="board" viewBox="0 0 640 640"></svg>
+      <svg id="board" viewBox="0 0 520 520"></svg>
     </div>
 
     <div class="controls">
-      <button id="btnNextRound" class="btn primary hidden" onclick="startSwappedRound()">Manche suivante (Rôles inversés)</button>
-      <button class="btn" onclick="resetMatch()">Réinitialiser</button>
+      <button id="btnNextRound" class="btn primary hidden" onclick="startSwappedRound()">🔁 Manche suivante (Rôles inversés)</button>
+      <button class="btn" onclick="resetMatch()">🔄 Réinitialiser</button>
       <button class="btn danger" onclick="backToLobby()">Quitter</button>
     </div>
   </section>
 
 <script>
-  const CX = 320;
-  const CY = 320;
-  const R = 278;
-
-  // Pas régulier (4 intervalles égaux de 69.5 px entre le centre et le bord R = 278)
-  const STEP = R / 4;
-  const D1 = STEP * 1; // 69.5 : sommets de la forme centrale incurvée
-  const D2 = STEP * 2; // 139.0 : intersections des 4 arcs courbes sur les axes
-  const D3 = STEP * 3; // 208.5 : points intermédiaires sur les axes
+  const CX = 260;
+  const CY = 260;
+  const R_OUTER = 225;
+  const R_MID = 145;
+  const R_INNER = 68;
 
   function buildGraph() {
     const nodes = {};
-    const addNode = (id, x, y) => {
-      nodes[id] = { id, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, adj: [] };
+    const addNode = (id, x, y, side) => {
+      nodes[id] = { id, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, side, adj: [] };
     };
 
-    // Centre et sommets réguliers sur les 4 axes
-    addNode('C', CX, CY);
+    addNode('C', CX, CY, 'center');
+    addNode('IN_N', CX, CY - R_INNER, 'top');
+    addNode('IN_E', CX + R_INNER, CY, 'right');
+    addNode('IN_S', CX, CY + R_INNER, 'bottom');
+    addNode('IN_W', CX - R_INNER, CY, 'left');
 
-    addNode('IN_N', CX, CY - D1);
-    addNode('IN_E', CX + D1, CY);
-    addNode('IN_S', CX, CY + D1);
-    addNode('IN_W', CX - D1, CY);
+    addNode('MID_N', CX, CY - R_MID, 'top');
+    addNode('MID_E', CX + R_MID, CY, 'right');
+    addNode('MID_S', CX, CY + R_MID, 'bottom');
+    addNode('MID_W', CX - R_MID, CY, 'left');
 
-    addNode('AX_N', CX, CY - D2);
-    addNode('AX_E', CX + D2, CY);
-    addNode('AX_S', CX, CY + D2);
-    addNode('AX_W', CX - D2, CY);
+    addNode('OUT_N', CX, CY - R_OUTER, 'top');
+    addNode('OUT_E', CX + R_OUTER, CY, 'right');
+    addNode('OUT_S', CX, CY + R_OUTER, 'bottom');
+    addNode('OUT_W', CX - R_OUTER, CY, 'left');
 
-    addNode('MID_N', CX, CY - D3);
-    addNode('MID_E', CX + D3, CY);
-    addNode('MID_S', CX, CY + D3);
-    addNode('MID_W', CX - D3, CY);
-
-    addNode('ED_N', CX, CY - R);
-    addNode('ED_E', CX + R, CY);
-    addNode('ED_S', CX, CY + R);
-    addNode('ED_W', CX - R, CY);
-
-    // Extrémités des 4 arcs courbes placées sur le grand cercle (rayon R) à distance D2
-    const ySideChord = Math.sqrt(R * R - D2 * D2);
-    addNode('ARC_W_T', CX - D2, CY - ySideChord);
-    addNode('ARC_W_B', CX - D2, CY + ySideChord);
-    addNode('ARC_E_T', CX + D2, CY - ySideChord);
-    addNode('ARC_E_B', CX + D2, CY + ySideChord);
-
-    const xTopBotChord = Math.sqrt(R * R - D2 * D2);
-    addNode('ARC_N_L', CX - xTopBotChord, CY - D2);
-    addNode('ARC_N_R', CX + xTopBotChord, CY - D2);
-    addNode('ARC_S_L', CX - xTopBotChord, CY + D2);
-    addNode('ARC_S_R', CX + xTopBotChord, CY + D2);
+    const deg = (a) => (a * Math.PI) / 180;
+    addNode('ARC_N_L', CX + R_OUTER * Math.cos(deg(-128)), CY + R_OUTER * Math.sin(deg(-128)), 'top');
+    addNode('ARC_N_R', CX + R_OUTER * Math.cos(deg(-52)), CY + R_OUTER * Math.sin(deg(-52)), 'top');
+    addNode('ARC_E_T', CX + R_OUTER * Math.cos(deg(-38)), CY + R_OUTER * Math.sin(deg(-38)), 'right');
+    addNode('ARC_E_B', CX + R_OUTER * Math.cos(deg(38)), CY + R_OUTER * Math.sin(deg(38)), 'right');
+    addNode('ARC_S_R', CX + R_OUTER * Math.cos(deg(52)), CY + R_OUTER * Math.sin(deg(52)), 'bottom');
+    addNode('ARC_S_L', CX + R_OUTER * Math.cos(deg(128)), CY + R_OUTER * Math.sin(deg(128)), 'bottom');
+    addNode('ARC_W_B', CX + R_OUTER * Math.cos(deg(142)), CY + R_OUTER * Math.sin(deg(142)), 'left');
+    addNode('ARC_W_T', CX + R_OUTER * Math.cos(deg(-142)), CY + R_OUTER * Math.sin(deg(-142)), 'left');
 
     const edges = [
-      // Axes horizontal et vertical avec espacements égaux
-      ['ED_W', 'MID_W'], ['MID_W', 'AX_W'], ['AX_W', 'IN_W'], ['IN_W', 'C'],
-      ['C', 'IN_E'], ['IN_E', 'AX_E'], ['AX_E', 'MID_E'], ['MID_E', 'ED_E'],
-      ['ED_N', 'MID_N'], ['MID_N', 'AX_N'], ['AX_N', 'IN_N'], ['IN_N', 'C'],
-      ['C', 'IN_S'], ['IN_S', 'AX_S'], ['AX_S', 'MID_S'], ['MID_S', 'ED_S'],
-
-      // Forme centrale incurvée
-      ['IN_W', 'IN_N'], ['IN_N', 'IN_E'], ['IN_E', 'IN_S'], ['IN_S', 'IN_W'],
-
-      // 4 arcs courbes passant par AX_W, AX_E, AX_N, AX_S
-      ['ARC_W_T', 'AX_W'], ['AX_W', 'ARC_W_B'],
-      ['ARC_E_T', 'AX_E'], ['AX_E', 'ARC_E_B'],
-      ['ARC_N_L', 'AX_N'], ['AX_N', 'ARC_N_R'],
-      ['ARC_S_L', 'AX_S'], ['AX_S', 'ARC_S_R'],
-
-      // Périmètre extérieur entre extrémités
-      ['ED_N', 'ARC_N_R'], ['ARC_N_R', 'ARC_E_T'], ['ARC_E_T', 'ED_E'],
-      ['ED_E', 'ARC_E_B'], ['ARC_E_B', 'ARC_S_R'], ['ARC_S_R', 'ED_S'],
-      ['ED_S', 'ARC_S_L'], ['ARC_S_L', 'ARC_W_B'], ['ARC_W_B', 'ED_W'],
-      ['ED_W', 'ARC_W_T'], ['ARC_W_T', 'ARC_N_L'], ['ARC_N_L', 'ED_N']
+      ['C', 'IN_N'], ['IN_N', 'MID_N'], ['MID_N', 'OUT_N'],
+      ['C', 'IN_E'], ['IN_E', 'MID_E'], ['MID_E', 'OUT_E'],
+      ['C', 'IN_S'], ['IN_S', 'MID_S'], ['MID_S', 'OUT_S'],
+      ['C', 'IN_W'], ['IN_W', 'MID_W'], ['MID_W', 'OUT_W'],
+      ['IN_N', 'IN_E'], ['IN_E', 'IN_S'], ['IN_S', 'IN_W'], ['IN_W', 'IN_N'],
+      ['ARC_N_L', 'OUT_N'], ['OUT_N', 'ARC_N_R'],
+      ['ARC_E_T', 'OUT_E'], ['OUT_E', 'ARC_E_B'],
+      ['ARC_S_R', 'OUT_S'], ['OUT_S', 'ARC_S_L'],
+      ['ARC_W_B', 'OUT_W'], ['OUT_W', 'ARC_W_T'],
+      ['ARC_N_R', 'ARC_E_T'],
+      ['ARC_E_B', 'ARC_S_R'],
+      ['ARC_S_L', 'ARC_W_B'],
+      ['ARC_W_T', 'ARC_N_L']
     ];
 
     for (const [a, b] of edges) {
@@ -363,16 +319,16 @@
       if (!nodes[b].adj.includes(a)) nodes[b].adj.push(a);
     }
 
-    return { nodes };
+    return { nodes, edges };
   }
 
   const GRAPH = buildGraph();
 
   function getInitialPositions(policeSide) {
     if (policeSide === 'bottom') {
-      return { police: ['ARC_S_L', 'ED_S', 'ARC_S_R'], thief: 'ED_N' };
+      return { police: ['ARC_S_L', 'OUT_S', 'ARC_S_R'], thief: 'OUT_N' };
     }
-    return { police: ['ARC_N_L', 'ED_N', 'ARC_N_R'], thief: 'ED_S' };
+    return { police: ['ARC_N_L', 'OUT_N', 'ARC_N_R'], thief: 'OUT_S' };
   }
 
   let mode = 'solo';
@@ -383,9 +339,9 @@
   let conn = null;
 
   const THIEF_PALETTES = {
-    black: { fill: '#141923', stroke: '#b8c7e0' },
-    blue:  { fill: '#2c6be0', stroke: '#dce8ff' },
-    green: { fill: '#2c946e', stroke: '#d6f5e8' }
+    black: { fill: '#090d16', stroke: '#38bdf8', glow: 'rgba(56,189,248,0.55)' },
+    blue:  { fill: '#1d4ed8', stroke: '#67e8f9', glow: 'rgba(6,182,212,0.65)' },
+    green: { fill: '#059669', stroke: '#6ee7b7', glow: 'rgba(16,185,129,0.65)' }
   };
 
   function sanitizeName(raw) {
@@ -541,9 +497,9 @@
 
     peer.on('open', () => {
       showOnlineInfo(`
-        <div>Partage ce code à l'autre compte :</div>
+        <div>Envoie ce code dans NEXUS à l'autre compte :</div>
         <div class="code-big">${code}</div>
-        <div style="color:var(--muted);font-size:0.85rem;">En attente de l'autre joueur...</div>
+        <div style="color:var(--muted);font-size:0.85rem;">En attente de ton adversaire...</div>
       `);
     });
 
@@ -609,7 +565,7 @@
 
     conn.on('close', () => {
       if (!document.getElementById('game').classList.contains('hidden')) {
-        document.getElementById('statusBar').textContent = 'L’autre joueur a quitté la partie.';
+        document.getElementById('statusBar').textContent = '⚠️ Ton adversaire a quitté la partie.';
       }
     });
   }
@@ -740,52 +696,90 @@
     return el;
   }
 
-  function drawCurvedBoard(svg) {
-    const n = GRAPH.nodes;
+  function angleDiff(a, b, dir) {
+    let diff = (b - a) * dir;
+    while (diff < 0) diff += Math.PI * 2;
+    while (diff >= Math.PI * 2) diff -= Math.PI * 2;
+    return diff;
+  }
 
-    // Disque principal du terrain
+  function arcBetweenNodes(n1, n2, radius, clockwise = 1) {
+    const a1 = Math.atan2(n1.y - CY, n1.x - CX);
+    const a2 = Math.atan2(n2.y - CY, n2.x - CX);
+    const pCwX = CX + radius * Math.cos(a1 + (clockwise > 0 ? Math.abs(angleDiff(a1, a2, 1)) : -Math.abs(angleDiff(a1, a2, -1))));
+    const pCwY = CY + radius * Math.sin(a1 + (clockwise > 0 ? Math.abs(angleDiff(a1, a2, 1)) : -Math.abs(angleDiff(a1, a2, -1))));
+    const sweep = Math.hypot(pCwX - n2.x, pCwY - n2.y) < 3 ? (clockwise > 0 ? 1 : 0) : (clockwise > 0 ? 0 : 1);
+    return `M ${n1.x} ${n1.y} A ${radius} ${radius} 0 0 ${sweep} ${n2.x} ${n2.y}`;
+  }
+
+  function drawNeonBoardLines(svg) {
+    // Dégradés et lueurs néon compatibles NEXUS
+    const defs = svgEl('defs');
+    const arenaGrad = svgEl('radialGradient', { id: 'nexusArenaGrad', cx: '50%', cy: '50%', r: '55%' });
+    arenaGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#1e1b4b', 'stop-opacity': '0.92' }));
+    arenaGrad.appendChild(svgEl('stop', { offset: '65%', 'stop-color': '#0f172a', 'stop-opacity': '0.96' }));
+    arenaGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#06162b', 'stop-opacity': '0.98' }));
+
+    const neonGlow = svgEl('filter', { id: 'nexusNeonGlow', x: '-20%', y: '-20%', width: '140%', height: '140%' });
+    neonGlow.appendChild(svgEl('feGaussianBlur', { stdDeviation: '3.2', result: 'blur' }));
+    const merge = svgEl('feMerge');
+    merge.appendChild(svgEl('feMergeNode', { in: 'blur' }));
+    merge.appendChild(svgEl('feMergeNode', { in: 'SourceGraphic' }));
+    neonGlow.appendChild(merge);
+
+    defs.appendChild(arenaGrad);
+    defs.appendChild(neonGlow);
+    svg.appendChild(defs);
+
+    // Halo extérieur néon
     svg.appendChild(svgEl('circle', {
-      cx: CX, cy: CY, r: R,
-      fill: '#232c3d',
-      stroke: '#6c8bc4',
-      'stroke-width': 3
+      cx: CX, cy: CY, r: R_OUTER + 4,
+      fill: 'none', stroke: '#6366f1', 'stroke-width': 1.5, opacity: 0.35
     }));
 
-    // Axes horizontal et vertical
+    // Disque central sombre néon
+    svg.appendChild(svgEl('circle', {
+      cx: CX, cy: CY, r: R_OUTER,
+      fill: 'url(#nexusArenaGrad)',
+      stroke: '#22d3ee',
+      'stroke-width': 2.5,
+      filter: 'url(#nexusNeonGlow)'
+    }));
+
+    // Anneau central
+    svg.appendChild(svgEl('circle', {
+      cx: CX, cy: CY, r: R_INNER,
+      fill: 'rgba(6, 182, 212, 0.04)',
+      stroke: '#22d3ee',
+      'stroke-width': 2.8,
+      filter: 'url(#nexusNeonGlow)'
+    }));
+
+    // Axes horizontal et vertical néon
     svg.appendChild(svgEl('line', {
-      x1: n.ED_W.x, y1: n.ED_W.y, x2: n.ED_E.x, y2: n.ED_E.y,
-      stroke: '#7fa0db', 'stroke-width': 3
+      x1: CX - R_OUTER, y1: CY, x2: CX + R_OUTER, y2: CY,
+      stroke: '#38bdf8', 'stroke-width': 2.6, opacity: 0.9, filter: 'url(#nexusNeonGlow)'
     }));
     svg.appendChild(svgEl('line', {
-      x1: n.ED_N.x, y1: n.ED_N.y, x2: n.ED_S.x, y2: n.ED_S.y,
-      stroke: '#7fa0db', 'stroke-width': 3
+      x1: CX, y1: CY - R_OUTER, x2: CX, y2: CY + R_OUTER,
+      stroke: '#818cf8', 'stroke-width': 2.6, opacity: 0.9, filter: 'url(#nexusNeonGlow)'
     }));
 
-    // Forme centrale incurvée passant par IN_W, IN_N, IN_E, IN_S (à distance D1)
-    const b = D1 * 0.72;
-    const centralCurves = [
-      `M ${n.IN_W.x} ${n.IN_W.y} Q ${CX - b} ${CY - b}, ${n.IN_N.x} ${n.IN_N.y}`,
-      `M ${n.IN_N.x} ${n.IN_N.y} Q ${CX + b} ${CY - b}, ${n.IN_E.x} ${n.IN_E.y}`,
-      `M ${n.IN_E.x} ${n.IN_E.y} Q ${CX + b} ${CY + b}, ${n.IN_S.x} ${n.IN_S.y}`,
-      `M ${n.IN_S.x} ${n.IN_S.y} Q ${CX - b} ${CY + b}, ${n.IN_W.x} ${n.IN_W.y}`
+    // 4 arcs extérieurs + segments périphériques
+    const arcPairs = [
+      ['ARC_N_L', 'OUT_N'], ['OUT_N', 'ARC_N_R'],
+      ['ARC_E_T', 'OUT_E'], ['OUT_E', 'ARC_E_B'],
+      ['ARC_S_R', 'OUT_S'], ['OUT_S', 'ARC_S_L'],
+      ['ARC_W_B', 'OUT_W'], ['OUT_W', 'ARC_W_T'],
+      ['ARC_N_R', 'ARC_E_T'],
+      ['ARC_E_B', 'ARC_S_R'],
+      ['ARC_S_L', 'ARC_W_B'],
+      ['ARC_W_T', 'ARC_N_L']
     ];
-    for (const d of centralCurves) {
+    for (const [a, b] of arcPairs) {
       svg.appendChild(svgEl('path', {
-        d, fill: 'none', stroke: '#8fb0ea', 'stroke-width': 3
-      }));
-    }
-
-    // 4 arcs courbes passant par AX_N, AX_S, AX_W, AX_E (à distance D2)
-    const ctrlOffset = (D2 - D1) * 0.55;
-    const outerSideArcs = [
-      `M ${n.ARC_N_L.x} ${n.ARC_N_L.y} Q ${CX} ${n.AX_N.y + ctrlOffset}, ${n.ARC_N_R.x} ${n.ARC_N_R.y}`,
-      `M ${n.ARC_S_L.x} ${n.ARC_S_L.y} Q ${CX} ${n.AX_S.y - ctrlOffset}, ${n.ARC_S_R.x} ${n.ARC_S_R.y}`,
-      `M ${n.ARC_W_T.x} ${n.ARC_W_T.y} Q ${n.AX_W.x + ctrlOffset} ${CY}, ${n.ARC_W_B.x} ${n.ARC_W_B.y}`,
-      `M ${n.ARC_E_T.x} ${n.ARC_E_T.y} Q ${n.AX_E.x - ctrlOffset} ${CY}, ${n.ARC_E_B.x} ${n.ARC_E_B.y}`
-    ];
-    for (const d of outerSideArcs) {
-      svg.appendChild(svgEl('path', {
-        d, fill: 'none', stroke: '#8fb0ea', 'stroke-width': 3
+        d: arcBetweenNodes(GRAPH.nodes[a], GRAPH.nodes[b], R_OUTER, 1),
+        fill: 'none', stroke: '#22d3ee', 'stroke-width': 2.8, filter: 'url(#nexusNeonGlow)'
       }));
     }
   }
@@ -795,17 +789,18 @@
 
     g.appendChild(svgEl('path', {
       d: `M ${x} ${y - 16} A 16 16 0 0 0 ${x} ${y + 16} Z`,
-      fill: '#3472dc'
+      fill: '#2563eb'
     }));
     g.appendChild(svgEl('path', {
       d: `M ${x} ${y - 16} A 16 16 0 0 1 ${x} ${y + 16} Z`,
-      fill: '#cf4c5c'
+      fill: '#f43f5e'
     }));
     g.appendChild(svgEl('circle', {
       cx: x, cy: y, r: 16,
       fill: 'none',
-      stroke: isSelected ? '#f2c65e' : '#f1f5f9',
-      'stroke-width': isSelected ? 3.6 : 2.3
+      stroke: isSelected ? '#fde047' : '#e2e8f0',
+      'stroke-width': isSelected ? 4 : 2.5,
+      filter: isSelected ? 'url(#nexusNeonGlow)' : 'none'
     }));
 
     if (isClickable && onClick) {
@@ -822,14 +817,15 @@
     const g = svgEl('g', { style: isClickable ? 'cursor:pointer;' : '' });
 
     g.appendChild(svgEl('circle', {
-      cx: x, cy: y, r: 16.5,
+      cx: x, cy: y, r: 17,
       fill: pal.fill,
-      stroke: isSelected ? '#f2c65e' : pal.stroke,
-      'stroke-width': isSelected ? 3.6 : 2.5
+      stroke: isSelected ? '#fde047' : pal.stroke,
+      'stroke-width': isSelected ? 4 : 2.8,
+      filter: 'url(#nexusNeonGlow)'
     }));
 
     if (isClickable && onClick) {
-      const hit = svgEl('circle', { cx: x, cy: y, r: 22, fill: 'transparent' });
+      const hit = svgEl('circle', { cx: x, cy: y, r: 23, fill: 'transparent' });
       hit.addEventListener('click', (e) => { e.stopPropagation(); onClick(); });
       g.appendChild(hit);
     }
@@ -838,6 +834,7 @@
   }
 
   function render() {
+    const thiefSlot = getThiefSlot();
     const activeSlot = getActivePlayerSlot();
 
     document.getElementById('nameP0').textContent = state.players[0].name;
@@ -845,8 +842,8 @@
     document.getElementById('scoreP0').textContent = state.players[0].score;
     document.getElementById('scoreP1').textContent = state.players[1].score;
 
-    document.getElementById('roleP0').textContent = state.policeSlot === 0 ? 'POLICE (3 PIONS)' : 'VOLEUR (1 PION)';
-    document.getElementById('roleP1').textContent = state.policeSlot === 1 ? 'POLICE (3 PIONS)' : 'VOLEUR (1 PION)';
+    document.getElementById('roleP0').textContent = state.policeSlot === 0 ? '🚔 POLICE (3 PIONS)' : '🥷 VOLEUR (1 PION)';
+    document.getElementById('roleP1').textContent = state.policeSlot === 1 ? '🚔 POLICE (3 PIONS)' : '🥷 VOLEUR (1 PION)';
 
     document.getElementById('boxP0').className = 'role-box' + (state.roundWinnerSlot === null && activeSlot === 0 ? ' active-turn' : '');
     document.getElementById('boxP1').className = 'role-box' + (state.roundWinnerSlot === null && activeSlot === 1 ? ' active-turn' : '');
@@ -856,7 +853,7 @@
 
     if (state.roundWinnerSlot !== null) {
       const winnerName = state.players[state.roundWinnerSlot].name;
-      banner.textContent = `Manche ${state.roundNumber} terminée : le Voleur n'a plus de case libre. Victoire de ${winnerName} — les rôles s'inversent à la manche suivante.`;
+      banner.textContent = `🚨 Manche ${state.roundNumber} terminée : le Voleur est bloqué ! Victoire de ${winnerName} — les rôles vont s'inverser.`;
       banner.classList.remove('hidden');
       status.textContent = 'Clique sur « Manche suivante » pour inverser Police et Voleur.';
     } else {
@@ -871,7 +868,7 @@
 
     const svg = document.getElementById('board');
     svg.innerHTML = '';
-    drawCurvedBoard(svg);
+    drawNeonBoardLines(svg);
 
     const canInteract = isMyTurn();
 
@@ -892,36 +889,24 @@
     for (const n of Object.values(GRAPH.nodes)) {
       svg.appendChild(svgEl('circle', {
         cx: n.x, cy: n.y, r: 5.5,
-        fill: '#131c2c', stroke: '#c5d5f0', 'stroke-width': 1.8,
+        fill: '#0f172a', stroke: '#67e8f9', 'stroke-width': 1.8,
         'pointer-events': 'none'
       }));
     }
 
     for (const targetId of validTargets) {
       const tNode = GRAPH.nodes[targetId];
-      const g = svgEl('g', { style: 'cursor:pointer;' });
-
-      g.appendChild(svgEl('circle', {
-        cx: tNode.x, cy: tNode.y, r: 10.5,
-        fill: 'rgba(122, 168, 248, 0.14)',
-        stroke: '#9cbaf0',
-        'stroke-width': 1.5,
-        'stroke-dasharray': '3 2.5',
-        opacity: 0.78
-      }));
-      g.appendChild(svgEl('circle', {
-        cx: tNode.x, cy: tNode.y, r: 3,
-        fill: '#dce7fa',
-        opacity: 0.7
-      }));
-
-      const hit = svgEl('circle', { cx: tNode.x, cy: tNode.y, r: 20, fill: 'transparent' });
-      hit.addEventListener('click', (e) => {
+      const marker = svgEl('circle', {
+        cx: tNode.x, cy: tNode.y, r: 12,
+        fill: '#10b981', stroke: '#ffffff', 'stroke-width': 2.5,
+        filter: 'url(#nexusNeonGlow)',
+        style: 'cursor:pointer;'
+      });
+      marker.addEventListener('click', (e) => {
         e.stopPropagation();
         applyPawnMove(selectedPawn, targetId, true);
       });
-      g.appendChild(hit);
-      svg.appendChild(g);
+      svg.appendChild(marker);
     }
 
     state.police.forEach((nodeId, idx) => {
