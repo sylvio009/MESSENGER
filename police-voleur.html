@@ -15,9 +15,7 @@
       --text: #eef2f8;
       --muted: #98a8c4;
       --accent: #4f86f7;
-      --ok: #3ca37c;
       --warn: #df9e44;
-      --danger: #c85662;
     }
     * { box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
     body {
@@ -46,7 +44,6 @@
       font-size: 1.25rem;
       font-weight: 700;
       color: var(--text);
-      letter-spacing: 0.3px;
     }
     .btn {
       padding: 10px 14px;
@@ -57,13 +54,12 @@
       font-weight: 600;
       font-size: 0.88rem;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
     .btn:hover:not(:disabled) {
       background: #253452;
       border-color: #465d88;
     }
-    .btn:active:not(:disabled) { transform: scale(0.99); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn.primary {
       background: linear-gradient(135deg, #3b6fd8, #2d56ad);
@@ -289,59 +285,71 @@
 <script>
   const CX = 320;
   const CY = 320;
-  const R_OUTER = 276;
-  const R_MID = 196;
-  const R_INNER = 116;
+  const R = 278;
+
+  // Coordonnées géométriques fidèles au schéma d'origine (disque, axes, amande centrale, 4 arcs)
+  const CENTER_BOX_X = 96; // demi-largeur de l'amande centrale sur l'axe horizontal
+  const CENTER_BOX_Y = 96; // demi-hauteur de l'amande centrale sur l'axe vertical
+  const SIDE_ARC_X = 186;   // position X des arcs gauche/droite
+  const TOP_BOT_ARC_Y = 186;// position Y des arcs haut/bas
 
   function buildGraph() {
     const nodes = {};
-    const addNode = (id, x, y, side, ring = 'custom') => {
-      nodes[id] = { id, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, side, ring, adj: [] };
+    const addNode = (id, x, y) => {
+      nodes[id] = { id, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, adj: [] };
     };
 
-    addNode('C', CX, CY, 'center', 'center');
+    // Centre et sommets de la forme centrale incurvée sur les 4 axes
+    addNode('C', CX, CY);
+    addNode('IN_N', CX, CY - CENTER_BOX_Y);
+    addNode('IN_E', CX + CENTER_BOX_X, CY);
+    addNode('IN_S', CX, CY + CENTER_BOX_Y);
+    addNode('IN_W', CX - CENTER_BOX_X, CY);
 
-    // Anneau intérieur
-    addNode('IN_N', CX, CY - R_INNER, 'top', 'inner');
-    addNode('IN_E', CX + R_INNER, CY, 'right', 'inner');
-    addNode('IN_S', CX, CY + R_INNER, 'bottom', 'inner');
-    addNode('IN_W', CX - R_INNER, CY, 'left', 'inner');
+    // Intersections des 4 arcs avec les axes principaux
+    addNode('AX_N', CX, CY - TOP_BOT_ARC_Y);
+    addNode('AX_E', CX + SIDE_ARC_X, CY);
+    addNode('AX_S', CX, CY + TOP_BOT_ARC_Y);
+    addNode('AX_W', CX - SIDE_ARC_X, CY);
 
-    // Anneau intermédiaire
-    addNode('MID_N', CX, CY - R_MID, 'top', 'mid');
-    addNode('MID_E', CX + R_MID, CY, 'right', 'mid');
-    addNode('MID_S', CX, CY + R_MID, 'bottom', 'mid');
-    addNode('MID_W', CX - R_MID, CY, 'left', 'mid');
+    // Bords extérieurs sur les 4 axes
+    addNode('ED_N', CX, CY - R);
+    addNode('ED_E', CX + R, CY);
+    addNode('ED_S', CX, CY + R);
+    addNode('ED_W', CX - R, CY);
 
-    // Périmètre extérieur (8 points espacés de 45°)
-    const deg = (a) => (a * Math.PI) / 180;
-    addNode('OUT_N',  CX + R_OUTER * Math.cos(deg(-90)),  CY + R_OUTER * Math.sin(deg(-90)),  'top', 'outer');
-    addNode('OUT_NE', CX + R_OUTER * Math.cos(deg(-45)),  CY + R_OUTER * Math.sin(deg(-45)),  'top-right', 'outer');
-    addNode('OUT_E',  CX + R_OUTER * Math.cos(deg(0)),    CY + R_OUTER * Math.sin(deg(0)),    'right', 'outer');
-    addNode('OUT_SE', CX + R_OUTER * Math.cos(deg(45)),   CY + R_OUTER * Math.sin(deg(45)),   'bottom-right', 'outer');
-    addNode('OUT_S',  CX + R_OUTER * Math.cos(deg(90)),   CY + R_OUTER * Math.sin(deg(90)),   'bottom', 'outer');
-    addNode('OUT_SW', CX + R_OUTER * Math.cos(deg(135)),  CY + R_OUTER * Math.sin(deg(135)),  'bottom-left', 'outer');
-    addNode('OUT_W',  CX + R_OUTER * Math.cos(deg(180)),  CY + R_OUTER * Math.sin(deg(180)),  'left', 'outer');
-    addNode('OUT_NW', CX + R_OUTER * Math.cos(deg(-135)), CY + R_OUTER * Math.sin(deg(-135)), 'top-left', 'outer');
+    // Extrémités des 4 arcs courbes sur le cercle extérieur
+    const ySideChord = Math.sqrt(R * R - SIDE_ARC_X * SIDE_ARC_X);
+    addNode('ARC_W_T', CX - SIDE_ARC_X, CY - ySideChord);
+    addNode('ARC_W_B', CX - SIDE_ARC_X, CY + ySideChord);
+    addNode('ARC_E_T', CX + SIDE_ARC_X, CY - ySideChord);
+    addNode('ARC_E_B', CX + SIDE_ARC_X, CY + ySideChord);
 
-    // Arêtes : axes, anneau intérieur, anneau intermédiaire (demi-cercles/arcs) et périmètre extérieur
+    const xTopBotChord = Math.sqrt(R * R - TOP_BOT_ARC_Y * TOP_BOT_ARC_Y);
+    addNode('ARC_N_L', CX - xTopBotChord, CY - TOP_BOT_ARC_Y);
+    addNode('ARC_N_R', CX + xTopBotChord, CY - TOP_BOT_ARC_Y);
+    addNode('ARC_S_L', CX - xTopBotChord, CY + TOP_BOT_ARC_Y);
+    addNode('ARC_S_R', CX + xTopBotChord, CY + TOP_BOT_ARC_Y);
+
     const edges = [
-      ['C', 'IN_N'], ['IN_N', 'MID_N'], ['MID_N', 'OUT_N'],
-      ['C', 'IN_E'], ['IN_E', 'MID_E'], ['MID_E', 'OUT_E'],
-      ['C', 'IN_S'], ['IN_S', 'MID_S'], ['MID_S', 'OUT_S'],
-      ['C', 'IN_W'], ['IN_W', 'MID_W'], ['MID_W', 'OUT_W'],
+      // Axes horizontal et vertical
+      ['ED_W', 'AX_W'], ['AX_W', 'IN_W'], ['IN_W', 'C'], ['C', 'IN_E'], ['IN_E', 'AX_E'], ['AX_E', 'ED_E'],
+      ['ED_N', 'AX_N'], ['AX_N', 'IN_N'], ['IN_N', 'C'], ['C', 'IN_S'], ['IN_S', 'AX_S'], ['AX_S', 'ED_S'],
 
-      // Anneau intérieur complet
-      ['IN_N', 'IN_E'], ['IN_E', 'IN_S'], ['IN_S', 'IN_W'], ['IN_W', 'IN_N'],
+      // Forme centrale incurvée (4 branches)
+      ['IN_W', 'IN_N'], ['IN_N', 'IN_E'], ['IN_E', 'IN_S'], ['IN_S', 'IN_W'],
 
-      // Arcs / demi-cercles intermédiaires reliant les intersections latérales et verticales
-      ['MID_N', 'MID_E'], ['MID_E', 'MID_S'], ['MID_S', 'MID_W'], ['MID_W', 'MID_N'],
+      // 4 arcs courbes
+      ['ARC_W_T', 'AX_W'], ['AX_W', 'ARC_W_B'],
+      ['ARC_E_T', 'AX_E'], ['AX_E', 'ARC_E_B'],
+      ['ARC_N_L', 'AX_N'], ['AX_N', 'ARC_N_R'],
+      ['ARC_S_L', 'AX_S'], ['AX_S', 'ARC_S_R'],
 
-      // Périmètre extérieur
-      ['OUT_NW', 'OUT_N'], ['OUT_N', 'OUT_NE'],
-      ['OUT_NE', 'OUT_E'], ['OUT_E', 'OUT_SE'],
-      ['OUT_SE', 'OUT_S'], ['OUT_S', 'OUT_SW'],
-      ['OUT_SW', 'OUT_W'], ['OUT_W', 'OUT_NW']
+      // Périmètre extérieur entre extrémités
+      ['ED_N', 'ARC_N_R'], ['ARC_N_R', 'ARC_E_T'], ['ARC_E_T', 'ED_E'],
+      ['ED_E', 'ARC_E_B'], ['ARC_E_B', 'ARC_S_R'], ['ARC_S_R', 'ED_S'],
+      ['ED_S', 'ARC_S_L'], ['ARC_S_L', 'ARC_W_B'], ['ARC_W_B', 'ED_W'],
+      ['ED_W', 'ARC_W_T'], ['ARC_W_T', 'ARC_N_L'], ['ARC_N_L', 'ED_N']
     ];
 
     for (const [a, b] of edges) {
@@ -349,16 +357,16 @@
       if (!nodes[b].adj.includes(a)) nodes[b].adj.push(a);
     }
 
-    return { nodes, edges };
+    return { nodes };
   }
 
   const GRAPH = buildGraph();
 
   function getInitialPositions(policeSide) {
     if (policeSide === 'bottom') {
-      return { police: ['OUT_SW', 'OUT_S', 'OUT_SE'], thief: 'OUT_N' };
+      return { police: ['ARC_S_L', 'ED_S', 'ARC_S_R'], thief: 'ED_N' };
     }
-    return { police: ['OUT_NW', 'OUT_N', 'OUT_NE'], thief: 'OUT_S' };
+    return { police: ['ARC_N_L', 'ED_N', 'ARC_N_R'], thief: 'ED_S' };
   }
 
   let mode = 'solo';
@@ -726,94 +734,54 @@
     return el;
   }
 
-  function angleDiff(a, b, dir) {
-    let diff = (b - a) * dir;
-    while (diff < 0) diff += Math.PI * 2;
-    while (diff >= Math.PI * 2) diff -= Math.PI * 2;
-    return diff;
-  }
+  function drawOriginalShapeBoard(svg) {
+    const n = GRAPH.nodes;
 
-  function arcBetweenNodes(n1, n2, radius, clockwise = 1) {
-    const a1 = Math.atan2(n1.y - CY, n1.x - CX);
-    const a2 = Math.atan2(n2.y - CY, n2.x - CX);
-    const pCwX = CX + radius * Math.cos(a1 + (clockwise > 0 ? Math.abs(angleDiff(a1, a2, 1)) : -Math.abs(angleDiff(a1, a2, -1))));
-    const pCwY = CY + radius * Math.sin(a1 + (clockwise > 0 ? Math.abs(angleDiff(a1, a2, 1)) : -Math.abs(angleDiff(a1, a2, -1))));
-    const sweep = Math.hypot(pCwX - n2.x, pCwY - n2.y) < 3 ? (clockwise > 0 ? 1 : 0) : (clockwise > 0 ? 0 : 1);
-    return `M ${n1.x} ${n1.y} A ${radius} ${radius} 0 0 ${sweep} ${n2.x} ${n2.y}`;
-  }
-
-  function drawTacticalBoard(svg) {
-    const defs = svgEl('defs');
-    const fieldGrad = svgEl('radialGradient', { id: 'pvFieldGrad', cx: '50%', cy: '50%', r: '55%' });
-    fieldGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#23324d' }));
-    fieldGrad.appendChild(svgEl('stop', { offset: '70%', 'stop-color': '#182438' }));
-    fieldGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#121b2b' }));
-
-    const coreGrad = svgEl('radialGradient', { id: 'pvCoreGrad', cx: '50%', cy: '50%', r: '50%' });
-    coreGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#2b3e61', 'stop-opacity': '0.55' }));
-    coreGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#182438', 'stop-opacity': '0.15' }));
-
-    defs.appendChild(fieldGrad);
-    defs.appendChild(coreGrad);
-    svg.appendChild(defs);
-
-    // Repère extérieur discret
+    // Disque principal du terrain
     svg.appendChild(svgEl('circle', {
-      cx: CX, cy: CY, r: R_OUTER + 10,
-      fill: 'none', stroke: '#2a3c5c', 'stroke-width': 1.2, 'stroke-dasharray': '5 6'
-    }));
-
-    // Terrain principal
-    svg.appendChild(svgEl('circle', {
-      cx: CX, cy: CY, r: R_OUTER,
-      fill: 'url(#pvFieldGrad)',
-      stroke: '#6382b8',
+      cx: CX, cy: CY, r: R,
+      fill: '#232c3d',
+      stroke: '#6c8bc4',
       'stroke-width': 3
     }));
 
-    // Cercle intérieur
-    svg.appendChild(svgEl('circle', {
-      cx: CX, cy: CY, r: R_INNER,
-      fill: 'url(#pvCoreGrad)',
-      stroke: '#6f91cc',
-      'stroke-width': 2.8
+    // Axes horizontal et vertical
+    svg.appendChild(svgEl('line', {
+      x1: n.ED_W.x, y1: n.ED_W.y, x2: n.ED_E.x, y2: n.ED_E.y,
+      stroke: '#7fa0db', 'stroke-width': 3
+    }));
+    svg.appendChild(svgEl('line', {
+      x1: n.ED_N.x, y1: n.ED_N.y, x2: n.ED_S.x, y2: n.ED_S.y,
+      stroke: '#7fa0db', 'stroke-width': 3
     }));
 
-    // Traces visibles des arcs / demi-cercles intermédiaires (R_MID)
-    const midArcs = [
-      ['MID_N', 'MID_E'],
-      ['MID_E', 'MID_S'],
-      ['MID_S', 'MID_W'],
-      ['MID_W', 'MID_N']
+    // Forme centrale incurvée (4 arcs quadratiques reliant IN_W -> IN_N -> IN_E -> IN_S -> IN_W)
+    const centralCurves = [
+      `M ${n.IN_W.x} ${n.IN_W.y} Q ${CX - 48} ${CY - 48}, ${n.IN_N.x} ${n.IN_N.y}`,
+      `M ${n.IN_N.x} ${n.IN_N.y} Q ${CX + 48} ${CY - 48}, ${n.IN_E.x} ${n.IN_E.y}`,
+      `M ${n.IN_E.x} ${n.IN_E.y} Q ${CX + 48} ${CY + 48}, ${n.IN_S.x} ${n.IN_S.y}`,
+      `M ${n.IN_S.x} ${n.IN_S.y} Q ${CX - 48} ${CY + 48}, ${n.IN_W.x} ${n.IN_W.y}`
     ];
-    for (const [a, b] of midArcs) {
+    for (const d of centralCurves) {
       svg.appendChild(svgEl('path', {
-        d: arcBetweenNodes(GRAPH.nodes[a], GRAPH.nodes[b], R_MID, 1),
-        fill: 'none', stroke: '#7ca2e6', 'stroke-width': 2.8
+        d, fill: 'none', stroke: '#8fb0ea', 'stroke-width': 3
       }));
     }
 
-    // Axes principaux
-    svg.appendChild(svgEl('line', {
-      x1: CX - R_OUTER, y1: CY, x2: CX + R_OUTER, y2: CY,
-      stroke: '#5875a8', 'stroke-width': 2.6
-    }));
-    svg.appendChild(svgEl('line', {
-      x1: CX, y1: CY - R_OUTER, x2: CX, y2: CY + R_OUTER,
-      stroke: '#5875a8', 'stroke-width': 2.6
-    }));
-
-    // Périmètre extérieur
-    const outerArcs = [
-      ['OUT_NW', 'OUT_N'], ['OUT_N', 'OUT_NE'],
-      ['OUT_NE', 'OUT_E'], ['OUT_E', 'OUT_SE'],
-      ['OUT_SE', 'OUT_S'], ['OUT_S', 'OUT_SW'],
-      ['OUT_SW', 'OUT_W'], ['OUT_W', 'OUT_NW']
+    // 4 arcs courbes autour des intersections sur les axes (Haut, Bas, Gauche, Droite)
+    const outerSideArcs = [
+      // Arc supérieur
+      `M ${n.ARC_N_L.x} ${n.ARC_N_L.y} Q ${CX} ${n.AX_N.y + 26}, ${n.ARC_N_R.x} ${n.ARC_N_R.y}`,
+      // Arc inférieur
+      `M ${n.ARC_S_L.x} ${n.ARC_S_L.y} Q ${CX} ${n.AX_S.y - 26}, ${n.ARC_S_R.x} ${n.ARC_S_R.y}`,
+      // Arc gauche
+      `M ${n.ARC_W_T.x} ${n.ARC_W_T.y} Q ${n.AX_W.x + 26} ${CY}, ${n.ARC_W_B.x} ${n.ARC_W_B.y}`,
+      // Arc droit
+      `M ${n.ARC_E_T.x} ${n.ARC_E_T.y} Q ${n.AX_E.x - 26} ${CY}, ${n.ARC_E_B.x} ${n.ARC_E_B.y}`
     ];
-    for (const [a, b] of outerArcs) {
+    for (const d of outerSideArcs) {
       svg.appendChild(svgEl('path', {
-        d: arcBetweenNodes(GRAPH.nodes[a], GRAPH.nodes[b], R_OUTER, 1),
-        fill: 'none', stroke: '#6382b8', 'stroke-width': 2.8
+        d, fill: 'none', stroke: '#8fb0ea', 'stroke-width': 3
       }));
     }
   }
@@ -899,7 +867,7 @@
 
     const svg = document.getElementById('board');
     svg.innerHTML = '';
-    drawTacticalBoard(svg);
+    drawOriginalShapeBoard(svg);
 
     const canInteract = isMyTurn();
 
@@ -920,7 +888,7 @@
     for (const n of Object.values(GRAPH.nodes)) {
       svg.appendChild(svgEl('circle', {
         cx: n.x, cy: n.y, r: 5.5,
-        fill: '#131c2c', stroke: '#b8cae8', 'stroke-width': 1.8,
+        fill: '#131c2c', stroke: '#c5d5f0', 'stroke-width': 1.8,
         'pointer-events': 'none'
       }));
     }
@@ -931,16 +899,16 @@
 
       g.appendChild(svgEl('circle', {
         cx: tNode.x, cy: tNode.y, r: 10.5,
-        fill: 'rgba(122, 168, 248, 0.12)',
-        stroke: '#96b6ec',
+        fill: 'rgba(122, 168, 248, 0.14)',
+        stroke: '#9cbaf0',
         'stroke-width': 1.5,
         'stroke-dasharray': '3 2.5',
-        opacity: 0.72
+        opacity: 0.78
       }));
       g.appendChild(svgEl('circle', {
         cx: tNode.x, cy: tNode.y, r: 3,
         fill: '#dce7fa',
-        opacity: 0.65
+        opacity: 0.7
       }));
 
       const hit = svgEl('circle', { cx: tNode.x, cy: tNode.y, r: 20, fill: 'transparent' });
