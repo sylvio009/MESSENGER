@@ -287,11 +287,10 @@
   const CY = 320;
   const R = 278;
 
-  // Coordonnées géométriques fidèles au schéma d'origine (disque, axes, amande centrale, 4 arcs)
-  const CENTER_BOX_X = 96; // demi-largeur de l'amande centrale sur l'axe horizontal
-  const CENTER_BOX_Y = 96; // demi-hauteur de l'amande centrale sur l'axe vertical
-  const SIDE_ARC_X = 186;   // position X des arcs gauche/droite
-  const TOP_BOT_ARC_Y = 186;// position Y des arcs haut/bas
+  const CENTER_BOX_X = 96;
+  const CENTER_BOX_Y = 96;
+  const SIDE_ARC_X = 186;
+  const TOP_BOT_ARC_Y = 186;
 
   function buildGraph() {
     const nodes = {};
@@ -318,7 +317,7 @@
     addNode('ED_S', CX, CY + R);
     addNode('ED_W', CX - R, CY);
 
-    // Extrémités des 4 arcs courbes sur le cercle extérieur
+    // Extrémités des 4 arcs courbes placées exactement sur le grand cercle (rayon R)
     const ySideChord = Math.sqrt(R * R - SIDE_ARC_X * SIDE_ARC_X);
     addNode('ARC_W_T', CX - SIDE_ARC_X, CY - ySideChord);
     addNode('ARC_W_B', CX - SIDE_ARC_X, CY + ySideChord);
@@ -336,10 +335,10 @@
       ['ED_W', 'AX_W'], ['AX_W', 'IN_W'], ['IN_W', 'C'], ['C', 'IN_E'], ['IN_E', 'AX_E'], ['AX_E', 'ED_E'],
       ['ED_N', 'AX_N'], ['AX_N', 'IN_N'], ['IN_N', 'C'], ['C', 'IN_S'], ['IN_S', 'AX_S'], ['AX_S', 'ED_S'],
 
-      // Forme centrale incurvée (4 branches)
+      // Forme centrale incurvée
       ['IN_W', 'IN_N'], ['IN_N', 'IN_E'], ['IN_E', 'IN_S'], ['IN_S', 'IN_W'],
 
-      // 4 arcs courbes
+      // 4 arcs courbes passant par AX_W, AX_E, AX_N, AX_S
       ['ARC_W_T', 'AX_W'], ['AX_W', 'ARC_W_B'],
       ['ARC_E_T', 'AX_E'], ['AX_E', 'ARC_E_B'],
       ['ARC_N_L', 'AX_N'], ['AX_N', 'ARC_N_R'],
@@ -734,7 +733,16 @@
     return el;
   }
 
-  function drawOriginalShapeBoard(svg) {
+  // Arc sur le cercle principal de rayon R passant par deux angles (en radians)
+  function outerArcPath(angleStart, angleEnd) {
+    const x1 = CX + R * Math.cos(angleStart);
+    const y1 = CY + R * Math.sin(angleStart);
+    const x2 = CX + R * Math.cos(angleEnd);
+    const y2 = CY + R * Math.sin(angleEnd);
+    return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${R} ${R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  }
+
+  function drawCurvedBoard(svg) {
     const n = GRAPH.nodes;
 
     // Disque principal du terrain
@@ -755,12 +763,13 @@
       stroke: '#7fa0db', 'stroke-width': 3
     }));
 
-    // Forme centrale incurvée (4 arcs quadratiques reliant IN_W -> IN_N -> IN_E -> IN_S -> IN_W)
+    // Forme centrale arrondie en amande/cercle (4 arcs quadratiques bombés vers l'extérieur)
+    const b = 66;
     const centralCurves = [
-      `M ${n.IN_W.x} ${n.IN_W.y} Q ${CX - 48} ${CY - 48}, ${n.IN_N.x} ${n.IN_N.y}`,
-      `M ${n.IN_N.x} ${n.IN_N.y} Q ${CX + 48} ${CY - 48}, ${n.IN_E.x} ${n.IN_E.y}`,
-      `M ${n.IN_E.x} ${n.IN_E.y} Q ${CX + 48} ${CY + 48}, ${n.IN_S.x} ${n.IN_S.y}`,
-      `M ${n.IN_S.x} ${n.IN_S.y} Q ${CX - 48} ${CY + 48}, ${n.IN_W.x} ${n.IN_W.y}`
+      `M ${n.IN_W.x} ${n.IN_W.y} Q ${CX - b} ${CY - b}, ${n.IN_N.x} ${n.IN_N.y}`,
+      `M ${n.IN_N.x} ${n.IN_N.y} Q ${CX + b} ${CY - b}, ${n.IN_E.x} ${n.IN_E.y}`,
+      `M ${n.IN_E.x} ${n.IN_E.y} Q ${CX + b} ${CY + b}, ${n.IN_S.x} ${n.IN_S.y}`,
+      `M ${n.IN_S.x} ${n.IN_S.y} Q ${CX - b} ${CY + b}, ${n.IN_W.x} ${n.IN_W.y}`
     ];
     for (const d of centralCurves) {
       svg.appendChild(svgEl('path', {
@@ -768,16 +777,12 @@
       }));
     }
 
-    // 4 arcs courbes autour des intersections sur les axes (Haut, Bas, Gauche, Droite)
+    // 4 arcs courbes autour des axes (Haut, Bas, Gauche, Droite)
     const outerSideArcs = [
-      // Arc supérieur
-      `M ${n.ARC_N_L.x} ${n.ARC_N_L.y} Q ${CX} ${n.AX_N.y + 26}, ${n.ARC_N_R.x} ${n.ARC_N_R.y}`,
-      // Arc inférieur
-      `M ${n.ARC_S_L.x} ${n.ARC_S_L.y} Q ${CX} ${n.AX_S.y - 26}, ${n.ARC_S_R.x} ${n.ARC_S_R.y}`,
-      // Arc gauche
-      `M ${n.ARC_W_T.x} ${n.ARC_W_T.y} Q ${n.AX_W.x + 26} ${CY}, ${n.ARC_W_B.x} ${n.ARC_W_B.y}`,
-      // Arc droit
-      `M ${n.ARC_E_T.x} ${n.ARC_E_T.y} Q ${n.AX_E.x - 26} ${CY}, ${n.ARC_E_B.x} ${n.ARC_E_B.y}`
+      `M ${n.ARC_N_L.x} ${n.ARC_N_L.y} Q ${CX} ${n.AX_N.y + 34}, ${n.ARC_N_R.x} ${n.ARC_N_R.y}`,
+      `M ${n.ARC_S_L.x} ${n.ARC_S_L.y} Q ${CX} ${n.AX_S.y - 34}, ${n.ARC_S_R.x} ${n.ARC_S_R.y}`,
+      `M ${n.ARC_W_T.x} ${n.ARC_W_T.y} Q ${n.AX_W.x + 34} ${CY}, ${n.ARC_W_B.x} ${n.ARC_W_B.y}`,
+      `M ${n.ARC_E_T.x} ${n.ARC_E_T.y} Q ${n.AX_E.x - 34} ${CY}, ${n.ARC_E_B.x} ${n.ARC_E_B.y}`
     ];
     for (const d of outerSideArcs) {
       svg.appendChild(svgEl('path', {
@@ -867,7 +872,7 @@
 
     const svg = document.getElementById('board');
     svg.innerHTML = '';
-    drawOriginalShapeBoard(svg);
+    drawCurvedBoard(svg);
 
     const canInteract = isMyTurn();
 
