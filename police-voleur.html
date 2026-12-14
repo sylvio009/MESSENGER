@@ -329,11 +329,16 @@
     addNode('ARC_W_T', CX + R_OUTER * Math.cos(deg(-142)), CY + R_OUTER * Math.sin(deg(-142)), 'left');
 
     const edges = [
+      // Axes horizontal et vertical
       ['C', 'IN_N'], ['IN_N', 'MID_N'], ['MID_N', 'OUT_N'],
       ['C', 'IN_E'], ['IN_E', 'MID_E'], ['MID_E', 'OUT_E'],
       ['C', 'IN_S'], ['IN_S', 'MID_S'], ['MID_S', 'OUT_S'],
       ['C', 'IN_W'], ['IN_W', 'MID_W'], ['MID_W', 'OUT_W'],
+
+      // Figure centrale en forme d'œil (reliant IN_W, IN_N, IN_E, IN_S)
       ['IN_N', 'IN_E'], ['IN_E', 'IN_S'], ['IN_S', 'IN_W'], ['IN_W', 'IN_N'],
+
+      // Périmètre extérieur
       ['ARC_N_L', 'OUT_N'], ['OUT_N', 'ARC_N_R'],
       ['ARC_E_T', 'OUT_E'], ['OUT_E', 'ARC_E_B'],
       ['ARC_S_R', 'OUT_S'], ['OUT_S', 'ARC_S_L'],
@@ -343,17 +348,11 @@
       ['ARC_S_L', 'ARC_W_B'],
       ['ARC_W_T', 'ARC_N_L'],
 
-      // Liaisons d'arcs aux nœuds intermédiaires/axes pour que chaque point d'intersection soit relié
-      ['ARC_S_L', 'MID_W'], // Mouvement manquant tracé en rouge (ARC_S_L relié à MID_W)
-      ['ARC_W_B', 'MID_W'],
-      ['ARC_W_T', 'MID_W'],
-      ['ARC_N_L', 'MID_W'],
-      ['ARC_N_L', 'MID_N'],
-      ['ARC_N_R', 'MID_N'],
-      ['ARC_E_T', 'MID_E'],
-      ['ARC_E_B', 'MID_E'],
-      ['ARC_S_R', 'MID_S'],
-      ['ARC_S_L', 'MID_S']
+      // 4 arcs incurvés vers l'intérieur passant par MID_N, MID_E, MID_S, MID_W
+      ['ARC_N_L', 'MID_N'], ['MID_N', 'ARC_N_R'],
+      ['ARC_E_T', 'MID_E'], ['MID_E', 'ARC_E_B'],
+      ['ARC_S_R', 'MID_S'], ['MID_S', 'ARC_S_L'],
+      ['ARC_W_B', 'MID_W'], ['MID_W', 'ARC_W_T']
     ];
 
     for (const [a, b] of edges) {
@@ -754,6 +753,12 @@
     return `M ${n1.x} ${n1.y} A ${radius} ${radius} 0 0 ${sweep} ${n2.x} ${n2.y}`;
   }
 
+  function quadCurveThrough(n1, nMid, n2) {
+    const cx = 2 * nMid.x - 0.5 * n1.x - 0.5 * n2.x;
+    const cy = 2 * nMid.y - 0.5 * n1.y - 0.5 * n2.y;
+    return `M ${n1.x} ${n1.y} Q ${cx} ${cy} ${n2.x} ${n2.y}`;
+  }
+
   function drawCalmBoardLines(svg) {
     // Disque mat doux sans lueur néon
     svg.appendChild(svgEl('circle', {
@@ -763,9 +768,19 @@
       'stroke-width': 2.5
     }));
 
-    // Anneau central
-    svg.appendChild(svgEl('circle', {
-      cx: CX, cy: CY, r: R_INNER,
+    // Figure centrale en forme d'œil courbé (reliant IN_W, IN_N, IN_E, IN_S)
+    const nW = GRAPH.nodes['IN_W'];
+    const nN = GRAPH.nodes['IN_N'];
+    const nE = GRAPH.nodes['IN_E'];
+    const nS = GRAPH.nodes['IN_S'];
+    svg.appendChild(svgEl('path', {
+      d: quadCurveThrough(nW, nN, nE),
+      fill: 'none',
+      stroke: '#64748b',
+      'stroke-width': 2.5
+    }));
+    svg.appendChild(svgEl('path', {
+      d: quadCurveThrough(nW, nS, nE),
       fill: 'none',
       stroke: '#64748b',
       'stroke-width': 2.5
@@ -781,7 +796,7 @@
       stroke: '#64748b', 'stroke-width': 2.4
     }));
 
-    // Arcs et périmètre extérieur
+    // Périmètre extérieur
     const arcPairs = [
       ['ARC_N_L', 'OUT_N'], ['OUT_N', 'ARC_N_R'],
       ['ARC_E_T', 'OUT_E'], ['OUT_E', 'ARC_E_B'],
@@ -799,29 +814,17 @@
       }));
     }
 
-    // Tracé de la ligne reliant ARC_S_L à MID_W (le mouvement manquant tracé en rouge)
-    svg.appendChild(svgEl('line', {
-      x1: GRAPH.nodes['ARC_S_L'].x, y1: GRAPH.nodes['ARC_S_L'].y,
-      x2: GRAPH.nodes['MID_W'].x, y2: GRAPH.nodes['MID_W'].y,
-      stroke: '#64748b', 'stroke-width': 2.2
-    }));
-
-    // Tracé de liaison entre les autres arcs et le réseau pour symétrie totale
-    const extraLines = [
-      ['ARC_W_B', 'MID_W'],
-      ['ARC_W_T', 'MID_W'],
-      ['ARC_N_L', 'MID_W'],
-      ['ARC_N_L', 'MID_N'],
-      ['ARC_N_R', 'MID_N'],
-      ['ARC_E_T', 'MID_E'],
-      ['ARC_E_B', 'MID_E'],
-      ['ARC_S_R', 'MID_S']
+    // 4 arcs incurvés vers l'intérieur passant par MID_N, MID_E, MID_S, MID_W
+    const inwardArcs = [
+      ['ARC_N_L', 'MID_N', 'ARC_N_R'],
+      ['ARC_E_T', 'MID_E', 'ARC_E_B'],
+      ['ARC_S_R', 'MID_S', 'ARC_S_L'],
+      ['ARC_W_B', 'MID_W', 'ARC_W_T']
     ];
-    for (const [a, b] of extraLines) {
-      svg.appendChild(svgEl('line', {
-        x1: GRAPH.nodes[a].x, y1: GRAPH.nodes[a].y,
-        x2: GRAPH.nodes[b].x, y2: GRAPH.nodes[b].y,
-        stroke: '#64748b', 'stroke-width': 2.2
+    for (const [a, mid, b] of inwardArcs) {
+      svg.appendChild(svgEl('path', {
+        d: quadCurveThrough(GRAPH.nodes[a], GRAPH.nodes[mid], GRAPH.nodes[b]),
+        fill: 'none', stroke: '#64748b', 'stroke-width': 2.5
       }));
     }
   }
