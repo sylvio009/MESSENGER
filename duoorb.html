@@ -189,7 +189,7 @@
     <div id="onlineInfo" class="code-box hidden"></div>
 
     <div class="rules">
-      <strong>Règles :</strong> Cyan (en bas) vise la ligne du haut ; Rose (en haut) vise la ligne du bas. À chaque tour, déplace ton orbe d'une case (ou saute par-dessus l'adversaire) ou pose un mur (10 murs max). Choisis <em>Mur Horizontal</em> ou <em>Mur Vertical</em> puis clique sur un point du plateau pour le poser.
+      <strong>Comment gagner :</strong> <strong>Cyan</strong> part en bas et gagne en atteignant la <strong>ligne du haut</strong> (bande cyan). <strong>Rose</strong> part en haut et gagne en atteignant la <strong>ligne du bas</strong> (bande rose). Tu peux aussi poser des murs (10 max) pour ralentir l'adversaire.
     </div>
   </section>
 
@@ -216,7 +216,7 @@
       <button id="btnMove" class="btn active" onclick="setAction('move')">🔵 Déplacer</button>
       <button id="btnWallH" class="btn" onclick="setAction('wallH')">🧱 Mur Horizontal ↔</button>
       <button id="btnWallV" class="btn" onclick="setAction('wallV')">🧱 Mur Vertical ↕</button>
-      <button id="btnRematch" class="btn primary hidden" onclick="requestRematch()">🔄 Rejouer</button>
+      <button id="btnRematch" class="btn primary" onclick="requestRematch()">🔄 Recommencer</button>
       <button class="btn danger" onclick="backToLobby()">Quitter</button>
     </div>
   </section>
@@ -230,33 +230,51 @@
 
   let mode = 'solo';
   let mySide = 0;
-  let actionMode = 'move'; // 'move' | 'wallH' | 'wallV'
+  let actionMode = 'move';
   let hoverWall = null;
   let state = null;
   let peer = null;
   let conn = null;
 
-  const currentUser = new URLSearchParams(location.search).get('user')
-    || localStorage.getItem('duoorb_user')
-    || 'Joueur';
+  function sanitizeName(raw) {
+    if (typeof raw !== 'string') {
+      try {
+        if (raw && typeof raw === 'object' && raw.username) raw = String(raw.username);
+        else raw = 'Joueur';
+      } catch (_) {
+        raw = 'Joueur';
+      }
+    }
+    const clean = raw.replace(/\[object Object\]/g, '').trim();
+    return (clean || 'Joueur').slice(0, 24);
+  }
+
+  const rawParamUser = new URLSearchParams(location.search).get('user');
+  const currentUser = sanitizeName(
+    (rawParamUser && rawParamUser !== '[object Object]')
+      ? rawParamUser
+      : localStorage.getItem('duoorb_user')
+  );
 
   const usernameInput = document.getElementById('usernameInput');
   usernameInput.value = currentUser;
   usernameInput.addEventListener('change', () => {
-    localStorage.setItem('duoorb_user', getMyName());
+    const val = getMyName();
+    usernameInput.value = val;
+    localStorage.setItem('duoorb_user', val);
   });
 
   function getMyName() {
-    return (usernameInput.value || currentUser || 'Joueur').trim().slice(0, 24);
+    return sanitizeName(usernameInput.value || currentUser);
   }
 
   function createInitialState(name1, name2) {
     return {
       players: [
-        { r: 8, c: 4, goal: 0, walls: 10, name: name1 },
-        { r: 0, c: 4, goal: 8, walls: 10, name: name2 }
+        { r: 8, c: 4, goal: 0, walls: 10, name: sanitizeName(name1) },
+        { r: 0, c: 4, goal: 8, walls: 10, name: sanitizeName(name2) }
       ],
-      walls: [], // { r, c, o: 'H' | 'V' } où (r, c) est l'intersection en haut-gauche du mur de 2 cases
+      walls: [],
       turn: 0,
       winner: null
     };
@@ -280,7 +298,6 @@
     hoverWall = null;
     document.getElementById('lobby').classList.add('hidden');
     document.getElementById('game').classList.remove('hidden');
-    document.getElementById('btnRematch').classList.add('hidden');
     updateActionButtons();
     render();
   }
@@ -368,7 +385,7 @@
     conn.on('data', (msg) => {
       if (msg.type === 'join' && mySide === 0) {
         const hostName = getMyName();
-        const guestName = msg.name || 'Adversaire';
+        const guestName = sanitizeName(msg.name) || 'Adversaire';
         conn.send({ type: 'start', hostName, guestName });
         launchMatch(hostName, guestName);
       } else if (msg.type === 'start') {
@@ -394,8 +411,6 @@
     launchMatch(state.players[0].name, state.players[1].name);
   }
 
-  // Vérifie si un mur horizontal (r, c) bloque le passage vertical entre (r, col) et (r+1, col)
-  // ou si un mur vertical (r, c) bloque le passage horizontal entre (row, c) et (row, c+1)
   function isBlocked(r1, c1, r2, c2) {
     if (c1 === c2) {
       const topR = Math.min(r1, r2);
@@ -443,6 +458,7 @@
   }
 
   function shortestPath(startR, startC, goalRow) {
+    if (startR === goalRow) return 0;
     const visited = Array.from({ length: SIZE }, () => Array(SIZE).fill(false));
     const queue = [{ r: startR, c: startC, dist: 0 }];
     visited[startR][startC] = true;
@@ -462,28 +478,20 @@
     return null;
   }
 
-  // Vérification complète sans aucune faille :
-  // - Bornes 0..7
-  // - Murs restants > 0
-  // - Aucun chevauchement (même position, mur adjacent aligné, ou croisement en + au même (r, c))
-  // - Chaque joueur conserve au moins un chemin vers sa ligne d'arrivée
   function canPlaceWall(r, c, o) {
     if (r < 0 || r > 7 || c < 0 || c > 7) return false;
     if (o !== 'H' && o !== 'V') return false;
     if (state.players[state.turn].walls <= 0) return false;
 
     for (const w of state.walls) {
-      // Empêche tout croisement ou superposition au même point d'ancrage (H et V inclus)
       if (w.r === r && w.c === c) return false;
-      // Empêche deux murs horizontaux de se chevaucher (colonnes c et c+1)
       if (o === 'H' && w.o === 'H' && w.r === r && Math.abs(w.c - c) === 1) return false;
-      // Empêche deux murs verticaux de se chevaucher (lignes r et r+1)
       if (o === 'V' && w.o === 'V' && w.c === c && Math.abs(w.r - r) === 1) return false;
     }
 
     state.walls.push({ r, c, o });
-    const p1Ok = shortestPath(state.players[0].r, state.players[0].c, 0) !== null;
-    const p2Ok = shortestPath(state.players[1].r, state.players[1].c, 8) !== null;
+    const p1Ok = shortestPath(state.players[0].r, state.players[0].c, state.players[0].goal) !== null;
+    const p2Ok = shortestPath(state.players[1].r, state.players[1].c, state.players[1].goal) !== null;
     state.walls.pop();
 
     return p1Ok && p2Ok;
@@ -506,7 +514,6 @@
 
     if (p.r === p.goal) {
       state.winner = state.turn;
-      document.getElementById('btnRematch').classList.remove('hidden');
     } else {
       state.turn = 1 - state.turn;
     }
@@ -517,7 +524,7 @@
     render();
 
     if (mode === 'solo' && state.turn === 1 && state.winner === null) {
-      setTimeout(runBotTurn, 420);
+      setTimeout(runBotTurn, 380);
     }
   }
 
@@ -535,7 +542,7 @@
     render();
 
     if (mode === 'solo' && state.turn === 1 && state.winner === null) {
-      setTimeout(runBotTurn, 420);
+      setTimeout(runBotTurn, 380);
     }
     return true;
   }
@@ -544,10 +551,19 @@
     if (state.winner !== null || state.turn !== 1) return;
     const bot = state.players[1];
     const human = state.players[0];
-    const botDist = shortestPath(bot.r, bot.c, 8);
-    const humanDist = shortestPath(human.r, human.c, 0);
 
-    if (bot.walls > 0 && humanDist <= botDist + 1) {
+    const moves = getValidMoves(1);
+    for (const m of moves) {
+      if (m.r === bot.goal) {
+        applyMove(m.r, m.c, false);
+        return;
+      }
+    }
+
+    const botDist = shortestPath(bot.r, bot.c, bot.goal);
+    const humanDist = shortestPath(human.r, human.c, human.goal);
+
+    if (bot.walls > 0 && humanDist !== null && botDist !== null && humanDist <= botDist + 1) {
       let bestWall = null;
       let bestGain = 1;
       for (let r = Math.max(0, human.r - 2); r <= Math.min(7, human.r + 1); r++) {
@@ -555,22 +571,23 @@
           for (const o of ['H', 'V']) {
             if (!canPlaceWall(r, c, o)) continue;
             state.walls.push({ r, c, o });
-            const newHuman = shortestPath(human.r, human.c, 0);
-            const newBot = shortestPath(bot.r, bot.c, 8);
+            const newHuman = shortestPath(human.r, human.c, human.goal);
+            const newBot = shortestPath(bot.r, bot.c, bot.goal);
             state.walls.pop();
-            const gain = (newHuman - humanDist) - (newBot - botDist);
-            if (gain > bestGain) { bestGain = gain; bestWall = { r, c, o }; }
+            if (newHuman !== null && newBot !== null) {
+              const gain = (newHuman - humanDist) - (newBot - botDist);
+              if (gain > bestGain) { bestGain = gain; bestWall = { r, c, o }; }
+            }
           }
         }
       }
       if (bestWall) { applyWall(bestWall.r, bestWall.c, bestWall.o, false); return; }
     }
 
-    const moves = getValidMoves(1);
     let bestMove = moves[0];
     let minDist = Infinity;
     for (const m of moves) {
-      const d = shortestPath(m.r, m.c, 8);
+      const d = shortestPath(m.r, m.c, bot.goal);
       if (d !== null && d < minDist) { minDist = d; bestMove = m; }
     }
     if (bestMove) applyMove(bestMove.r, bestMove.c, false);
@@ -612,11 +629,12 @@
     if (state.winner !== null) {
       status.textContent = `🏆 Victoire de ${state.players[state.winner].name} !`;
     } else if (isMyTurn()) {
+      const goalTxt = state.turn === 0 ? 'atteins le HAUT' : 'atteins le BAS';
       const modeTxt = actionMode === 'wallH'
-        ? ' — Clique sur un point pour poser un mur HORIZONTAL'
+        ? ' — Clique sur un point vert pour poser un mur HORIZONTAL'
         : actionMode === 'wallV'
-          ? ' — Clique sur un point pour poser un mur VERTICAL'
-          : '';
+          ? ' — Clique sur un point vert pour poser un mur VERTICAL'
+          : ` — ${goalTxt}`;
       status.textContent = `À toi de jouer (${state.players[state.turn].name})${modeTxt}`;
     } else {
       status.textContent = `En attente de ${state.players[state.turn].name}...`;
@@ -625,13 +643,11 @@
     const svg = document.getElementById('board');
     svg.innerHTML = '';
 
-    // Bandes d'arrivée
-    svg.appendChild(svgEl('rect', { x: PAD, y: 4, width: 530, height: 6, rx: 3, fill: '#06b6d4', opacity: 0.75 }));
-    svg.appendChild(svgEl('rect', { x: PAD, y: 550, width: 530, height: 6, rx: 3, fill: '#f43f5e', opacity: 0.75 }));
+    svg.appendChild(svgEl('rect', { x: PAD, y: 4, width: 530, height: 6, rx: 3, fill: '#06b6d4', opacity: 0.85 }));
+    svg.appendChild(svgEl('rect', { x: PAD, y: 550, width: 530, height: 6, rx: 3, fill: '#f43f5e', opacity: 0.85 }));
 
     const validMoves = (isMyTurn() && actionMode === 'move') ? getValidMoves(state.turn) : [];
 
-    // Grille 9x9
     for (let r = 0; r < SIZE; r++) {
       for (let c = 0; c < SIZE; c++) {
         const x = PAD + c * (CELL + GAP);
@@ -650,12 +666,10 @@
       }
     }
 
-    // Murs déjà posés
     for (const w of state.walls) {
       svg.appendChild(drawWallRect(w.r, w.c, w.o, '#f59e0b', 1));
     }
 
-    // Orbes des joueurs
     state.players.forEach((p, idx) => {
       const cx = PAD + p.c * (CELL + GAP) + CELL / 2;
       const cy = PAD + p.r * (CELL + GAP) + CELL / 2;
@@ -668,32 +682,27 @@
       }));
     });
 
-    // Mode pose de mur (Horizontal ou Vertical) : couche dédiée au-dessus du plateau
     if (isMyTurn() && (actionMode === 'wallH' || actionMode === 'wallV')) {
       const o = actionMode === 'wallH' ? 'H' : 'V';
 
-      // Aperçu du mur survolé
       if (hoverWall && canPlaceWall(hoverWall.r, hoverWall.c, o)) {
-        svg.appendChild(drawWallRect(hoverWall.r, hoverWall.c, o, '#10b981', 0.8));
+        svg.appendChild(drawWallRect(hoverWall.r, hoverWall.c, o, '#10b981', 0.85));
       }
 
-      // Points d'ancrage (8x8 intersections)
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
           const ix = PAD + c * (CELL + GAP) + CELL + GAP / 2;
           const iy = PAD + r * (CELL + GAP) + CELL + GAP / 2;
           const ok = canPlaceWall(r, c, o);
 
-          // Repère visuel clair pour les positions valides
           svg.appendChild(svgEl('circle', {
             cx: ix, cy: iy,
             r: ok ? 5.5 : 3,
             fill: ok ? '#10b981' : '#334155',
-            opacity: ok ? 0.9 : 0.35,
+            opacity: ok ? 0.95 : 0.35,
             'pointer-events': 'none'
           }));
 
-          // Grande zone tactile/souris de 26px pour cliquer facilement
           const hit = svgEl('circle', {
             cx: ix, cy: iy, r: 26,
             fill: 'transparent',
