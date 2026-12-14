@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS // DuoOrb</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050814;
+      --panel: rgba(15, 23, 42, 0.85);
+      --card: rgba(30, 41, 59, 0.55);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --p1: #06b6d4;
+      --p2: #f43f5e;
+      --wall: #f59e0b;
+      --accent: #10b981;
+    }
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.18), transparent 45%),
+                  radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.16), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+    .font-cyber { font-family: 'Orbitron', sans-serif; }
+    header {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 1.25rem; color: #67e8f9; }
+    .btn {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      font-size: 0.9rem;
+    }
+    .btn:hover { border-color: var(--p1); background: rgba(51, 65, 85, 0.7); }
+    .btn.primary {
+      background: linear-gradient(90deg, #4f46e5, #06b6d4);
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn.primary:hover { filter: brightness(1.08); }
+    .btn.active { background: var(--wall); border-color: var(--wall); color: #0f172a; }
+    .btn.danger { background: rgba(127, 29, 29, 0.55); border-color: rgba(248, 113, 113, 0.4); }
+
+    .card {
+      width: 100%;
+      max-width: 620px;
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input[type="text"] {
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.75);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .hidden { display: none !important; }
+
+    .hud {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .player-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.65);
+      border: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .player-box.turn-p1 { border-color: var(--p1); box-shadow: 0 0 12px rgba(6, 182, 212, 0.35); }
+    .player-box.turn-p2 { border-color: var(--p2); box-shadow: 0 0 12px rgba(244, 63, 94, 0.35); }
+    .dot { width: 13px; height: 13px; border-radius: 50%; display: inline-block; margin-right: 6px; flex-shrink: 0; }
+    .walls-count { font-size: 0.85rem; color: var(--wall); font-weight: 700; white-space: nowrap; }
+
+    #board-wrap { width: 100%; max-width: 540px; margin: 0 auto; }
+    svg#board {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #020617;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      touch-action: manipulation;
+      user-select: none;
+    }
+    .status-bar {
+      text-align: center;
+      margin: 10px 0 14px;
+      font-weight: 700;
+      min-height: 24px;
+      color: #f8fafc;
+    }
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .code-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(2, 6, 23, 0.75);
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
+      text-align: center;
+    }
+    .code-big {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: 4px;
+      color: var(--accent);
+      margin: 6px 0;
+    }
+    .rules {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1 class="font-cyber">🎮 DUOORB</h1>
+    <button class="btn" onclick="window.location.href='index.html'">← Retour NEXUS</button>
+  </header>
+
+  <!-- LOBBY -->
+  <section id="lobby" class="card">
+    <div class="row" style="margin-bottom: 14px;">
+      <label for="usernameInput" style="font-weight:600;">Compte (currentUser) :</label>
+      <input id="usernameInput" type="text" placeholder="Ton identifiant..." maxlength="24" />
+    </div>
+
+    <div class="row" style="margin-bottom: 16px;">
+      <button class="btn primary" style="flex:1;" onclick="startSolo()">🤖 Solo vs Bot</button>
+      <button class="btn" style="flex:1;" onclick="startLocal()">👥 2 Joueurs (Local)</button>
+    </div>
+
+    <hr style="border:0; border-top:1px solid var(--border); margin: 16px 0;" />
+
+    <h3 style="margin:0 0 10px;">🌐 Jouer entre 2 comptes</h3>
+    <div class="row">
+      <button class="btn primary" onclick="createOnlineRoom()">Créer une salle</button>
+      <input id="roomCodeInput" type="text" placeholder="Code salle (ex: A7K9P2)" maxlength="6" style="text-transform:uppercase;" />
+      <button class="btn" onclick="joinOnlineRoom()">Rejoindre</button>
+    </div>
+
+    <div id="onlineInfo" class="code-box hidden"></div>
+
+    <div class="rules">
+      <strong>Règles rapides :</strong> Cyan commence en bas et vise la ligne du haut. Rose commence en haut et vise la ligne du bas. À chaque tour, avance d'une case (ou saute par-dessus l'adversaire) ou pose un mur (10 murs max). Il est interdit de bloquer totalement un joueur.
+    </div>
+  </section>
+
+  <!-- JEU -->
+  <section id="game" class="card hidden">
+    <div class="hud">
+      <div id="boxP1" class="player-box">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span class="dot" style="background:var(--p1)"></span><strong id="nameP1">Cyan</strong></span>
+        <span class="walls-count">🧱 <span id="wallsP1">10</span></span>
+      </div>
+      <div id="boxP2" class="player-box">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span class="dot" style="background:var(--p2)"></span><strong id="nameP2">Rose</strong></span>
+        <span class="walls-count">🧱 <span id="wallsP2">10</span></span>
+      </div>
+    </div>
+
+    <div id="statusBar" class="status-bar"></div>
+
+    <div id="board-wrap">
+      <svg id="board" viewBox="0 0 560 560"></svg>
+    </div>
+
+    <div class="controls">
+      <button id="btnMove" class="btn active" onclick="setAction('move')">🔵 Déplacer</button>
+      <button id="btnWallH" class="btn" onclick="setAction('wallH')">🧱 Mur Horizontal ↔</button>
+      <button id="btnWallV" class="btn" onclick="setAction('wallV')">🧱 Mur Vertical ↕</button>
+      <button id="btnRematch" class="btn primary hidden" onclick="requestRematch()">🔄 Rejouer</button>
+      <button class="btn danger" onclick="backToLobby()">Quitter</button>
+    </div>
+  </section>
+
+<script>
+  const SIZE = 9;
+  const CELL = 50;
+  const GAP = 10;
+  const PAD = 15;
+  const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+  let mode = 'solo';
+  let mySide = 0;
+  let actionMode = 'move';
+  let hoverWall = null;
+  let state = null;
+  let peer = null;
+  let conn = null;
+
+  // Récupération automatique de currentUser transmis depuis index.html
+  const currentUser = new URLSearchParams(location.search).get('user')
+    || localStorage.getItem('duoorb_user')
+    || 'Joueur';
+
+  const usernameInput = document.getElementById('usernameInput');
+  usernameInput.value = currentUser;
+  usernameInput.addEventListener('change', () => {
+    localStorage.setItem('duoorb_user', getMyName());
+  });
+
+  function getMyName() {
+    return (usernameInput.value || currentUser || 'Joueur').trim().slice(0, 24);
+  }
+
+  function createInitialState(name1, name2) {
+    return {
+      players: [
+        { r: 8, c: 4, goal: 0, walls: 10, name: name1 },
+        { r: 0, c: 4, goal: 8, walls: 10, name: name2 }
+      ],
+      walls: [],
+      turn: 0,
+      winner: null
+    };
+  }
+
+  function startSolo() {
+    mode = 'solo';
+    mySide = 0;
+    launchMatch(getMyName(), 'Bot DuoOrb');
+  }
+
+  function startLocal() {
+    mode = 'local';
+    mySide = 0;
+    launchMatch(getMyName() + ' (J1)', 'Joueur 2 (J2)');
+  }
+
+  function launchMatch(name1, name2) {
+    state = createInitialState(name1, name2);
+    actionMode = 'move';
+    hoverWall = null;
+    document.getElementById('lobby').classList.add('hidden');
+    document.getElementById('game').classList.remove('hidden');
+    document.getElementById('btnRematch').classList.add('hidden');
+    updateActionButtons();
+    render();
+  }
+
+  function backToLobby() {
+    if (conn) { conn.close(); conn = null; }
+    if (peer) { peer.destroy(); peer = null; }
+    document.getElementById('onlineInfo').classList.add('hidden');
+    document.getElementById('game').classList.add('hidden');
+    document.getElementById('lobby').classList.remove('hidden');
+  }
+
+  function generateCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    return code;
+  }
+
+  function showOnlineInfo(html) {
+    const box = document.getElementById('onlineInfo');
+    box.innerHTML = html;
+    box.classList.remove('hidden');
+  }
+
+  function createOnlineRoom() {
+    if (typeof Peer === 'undefined') {
+      showOnlineInfo('PeerJS indisponible sans connexion Internet.');
+      return;
+    }
+    if (peer) peer.destroy();
+    const code = generateCode();
+    mode = 'online';
+    mySide = 0;
+
+    showOnlineInfo('Création de la salle...');
+    peer = new Peer('nexus-duoorb-' + code);
+
+    peer.on('open', () => {
+      showOnlineInfo(`
+        <div>Envoie ce code dans NEXUS à l'autre compte :</div>
+        <div class="code-big">${code}</div>
+        <div style="color:var(--muted);font-size:0.85rem;">En attente de ton adversaire...</div>
+      `);
+    });
+
+    peer.on('connection', (connection) => {
+      conn = connection;
+      setupConnection();
+    });
+
+    peer.on('error', (err) => showOnlineInfo('Erreur réseau : ' + err.type));
+  }
+
+  function joinOnlineRoom() {
+    if (typeof Peer === 'undefined') {
+      showOnlineInfo('PeerJS indisponible sans connexion Internet.');
+      return;
+    }
+    const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+    if (code.length < 4) {
+      showOnlineInfo('Entre un code de salle valide.');
+      return;
+    }
+    if (peer) peer.destroy();
+    mode = 'online';
+    mySide = 1;
+
+    showOnlineInfo('Connexion à la salle ' + code + '...');
+    peer = new Peer();
+
+    peer.on('open', () => {
+      conn = peer.connect('nexus-duoorb-' + code);
+      setupConnection();
+    });
+
+    peer.on('error', (err) => showOnlineInfo('Impossible de rejoindre (' + err.type + ').'));
+  }
+
+  function setupConnection() {
+    conn.on('open', () => {
+      if (mySide === 1) conn.send({ type: 'join', name: getMyName() });
+    });
+
+    conn.on('data', (msg) => {
+      if (msg.type === 'join' && mySide === 0) {
+        const hostName = getMyName();
+        const guestName = msg.name || 'Adversaire';
+        conn.send({ type: 'start', hostName, guestName });
+        launchMatch(hostName, guestName);
+      } else if (msg.type === 'start') {
+        launchMatch(msg.hostName, msg.guestName);
+      } else if (msg.type === 'move') {
+        applyMove(msg.r, msg.c, false);
+      } else if (msg.type === 'wall') {
+        applyWall(msg.r, msg.c, msg.o, false);
+      } else if (msg.type === 'rematch') {
+        launchMatch(state.players[0].name, state.players[1].name);
+      }
+    });
+
+    conn.on('close', () => {
+      if (!document.getElementById('game').classList.contains('hidden')) {
+        document.getElementById('statusBar').textContent = '⚠️ Ton adversaire a quitté la partie.';
+      }
+    });
+  }
+
+  function requestRematch() {
+    if (mode === 'online' && conn && conn.open) conn.send({ type: 'rematch' });
+    launchMatch(state.players[0].name, state.players[1].name);
+  }
+
+  function isBlocked(r1, c1, r2, c2) {
+    if (c1 === c2) {
+      const topR = Math.min(r1, r2);
+      return state.walls.some(w => w.o === 'H' && w.r === topR && (w.c === c1 || w.c === c1 - 1));
+    } else {
+      const leftC = Math.min(c1, c2);
+      return state.walls.some(w => w.o === 'V' && w.c === leftC && (w.r === r1 || w.r === r1 - 1));
+    }
+  }
+
+  function inBounds(r, c) {
+    return r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+  }
+
+  function getValidMoves(playerIndex) {
+    const p = state.players[playerIndex];
+    const opp = state.players[1 - playerIndex];
+    const moves = [];
+
+    for (const [dr, dc] of DIRS) {
+      const nr = p.r + dr;
+      const nc = p.c + dc;
+      if (!inBounds(nr, nc) || isBlocked(p.r, p.c, nr, nc)) continue;
+
+      if (nr === opp.r && nc === opp.c) {
+        const jr = nr + dr;
+        const jc = nc + dc;
+        if (inBounds(jr, jc) && !isBlocked(nr, nc, jr, jc)) {
+          moves.push({ r: jr, c: jc });
+        } else {
+          for (const [pdr, pdc] of [[dc, dr], [-dc, -dr]]) {
+            const diagR = nr + pdr;
+            const diagC = nc + pdc;
+            if (inBounds(diagR, diagC) && !isBlocked(nr, nc, diagR, diagC)) {
+              moves.push({ r: diagR, c: diagC });
+            }
+          }
+        }
+      } else {
+        moves.push({ r: nr, c: nc });
+      }
+    }
+    return moves;
+  }
+
+  function shortestPath(startR, startC, goalRow) {
+    const visited = Array.from({ length: SIZE }, () => Array(SIZE).fill(false));
+    const queue = [{ r: startR, c: startC, dist: 0 }];
+    visited[startR][startC] = true;
+
+    while (queue.length > 0) {
+      const cur = queue.shift();
+      if (cur.r === goalRow) return cur.dist;
+      for (const [dr, dc] of DIRS) {
+        const nr = cur.r + dr;
+        const nc = cur.c + dc;
+        if (inBounds(nr, nc) && !visited[nr][nc] && !isBlocked(cur.r, cur.c, nr, nc)) {
+          visited[nr][nc] = true;
+          queue.push({ r: nr, c: nc, dist: cur.dist + 1 });
+        }
+      }
+    }
+    return null;
+  }
+
+  function canPlaceWall(r, c, o) {
+    if (r < 0 || r > 7 || c < 0 || c > 7) return false;
+    if (state.players[state.turn].walls <= 0) return false;
+
+    for (const w of state.walls) {
+      if (w.r === r && w.c === c) return false;
+      if (o === 'H' && w.o === 'H' && w.r === r && Math.abs(w.c - c) === 1) return false;
+      if (o === 'V' && w.o === 'V' && w.c === c && Math.abs(w.r - r) === 1) return false;
+    }
+
+    state.walls.push({ r, c, o });
+    const p1Ok = shortestPath(state.players[0].r, state.players[0].c, 0) !== null;
+    const p2Ok = shortestPath(state.players[1].r, state.players[1].c, 8) !== null;
+    state.walls.pop();
+    return p1Ok && p2Ok;
+  }
+
+  function isMyTurn() {
+    if (state.winner !== null) return false;
+    if (mode === 'local') return true;
+    if (mode === 'solo') return state.turn === 0;
+    return state.turn === mySide;
+  }
+
+  function applyMove(r, c, sendNet = true) {
+    if (state.winner !== null) return;
+    const p = state.players[state.turn];
+    p.r = r;
+    p.c = c;
+
+    if (sendNet && mode === 'online' && conn && conn.open) conn.send({ type: 'move', r, c });
+
+    if (p.r === p.goal) {
+      state.winner = state.turn;
+      document.getElementById('btnRematch').classList.remove('hidden');
+    } else {
+      state.turn = 1 - state.turn;
+    }
+
+    actionMode = 'move';
+    hoverWall = null;
+    updateActionButtons();
+    render();
+
+    if (mode === 'solo' && state.turn === 1 && state.winner === null) {
+      setTimeout(runBotTurn, 420);
+    }
+  }
+
+  function applyWall(r, c, o, sendNet = true) {
+    if (state.winner !== null || !canPlaceWall(r, c, o)) return;
+    state.walls.push({ r, c, o });
+    state.players[state.turn].walls--;
+
+    if (sendNet && mode === 'online' && conn && conn.open) conn.send({ type: 'wall', r, c, o });
+
+    state.turn = 1 - state.turn;
+    actionMode = 'move';
+    hoverWall = null;
+    updateActionButtons();
+    render();
+
+    if (mode === 'solo' && state.turn === 1 && state.winner === null) {
+      setTimeout(runBotTurn, 420);
+    }
+  }
+
+  function runBotTurn() {
+    if (state.winner !== null || state.turn !== 1) return;
+    const bot = state.players[1];
+    const human = state.players[0];
+    const botDist = shortestPath(bot.r, bot.c, 8);
+    const humanDist = shortestPath(human.r, human.c, 0);
+
+    if (bot.walls > 0 && humanDist <= botDist + 1) {
+      let bestWall = null;
+      let bestGain = 1;
+      for (let r = Math.max(0, human.r - 2); r <= Math.min(7, human.r + 1); r++) {
+        for (let c = Math.max(0, human.c - 2); c <= Math.min(7, human.c + 2); c++) {
+          for (const o of ['H', 'V']) {
+            if (!canPlaceWall(r, c, o)) continue;
+            state.walls.push({ r, c, o });
+            const newHuman = shortestPath(human.r, human.c, 0);
+            const newBot = shortestPath(bot.r, bot.c, 8);
+            state.walls.pop();
+            const gain = (newHuman - humanDist) - (newBot - botDist);
+            if (gain > bestGain) { bestGain = gain; bestWall = { r, c, o }; }
+          }
+        }
+      }
+      if (bestWall) { applyWall(bestWall.r, bestWall.c, bestWall.o, false); return; }
+    }
+
+    const moves = getValidMoves(1);
+    let bestMove = moves[0];
+    let minDist = Infinity;
+    for (const m of moves) {
+      const d = shortestPath(m.r, m.c, 8);
+      if (d !== null && d < minDist) { minDist = d; bestMove = m; }
+    }
+    if (bestMove) applyMove(bestMove.r, bestMove.c, false);
+  }
+
+  function setAction(newAction) {
+    if (!isMyTurn()) return;
+    if (newAction !== 'move' && state.players[state.turn].walls <= 0) return;
+    actionMode = newAction;
+    hoverWall = null;
+    updateActionButtons();
+    render();
+  }
+
+  function updateActionButtons() {
+    document.getElementById('btnMove').classList.toggle('active', actionMode === 'move');
+    document.getElementById('btnWallH').classList.toggle('active', actionMode === 'wallH');
+    document.getElementById('btnWallV').classList.toggle('active', actionMode === 'wallV');
+  }
+
+  function svgEl(tag, attrs = {}) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  }
+
+  function render() {
+    document.getElementById('nameP1').textContent = state.players[0].name;
+    document.getElementById('nameP2').textContent = state.players[1].name;
+    document.getElementById('wallsP1').textContent = state.players[0].walls;
+    document.getElementById('wallsP2').textContent = state.players[1].walls;
+    document.getElementById('boxP1').className = 'player-box' + (state.turn === 0 && state.winner === null ? ' turn-p1' : '');
+    document.getElementById('boxP2').className = 'player-box' + (state.turn === 1 && state.winner === null ? ' turn-p2' : '');
+
+    const status = document.getElementById('statusBar');
+    if (state.winner !== null) {
+      status.textContent = `🏆 Victoire de ${state.players[state.winner].name} !`;
+    } else if (isMyTurn()) {
+      status.textContent = `À toi de jouer (${state.players[state.turn].name})`;
+    } else {
+      status.textContent = `En attente de ${state.players[state.turn].name}...`;
+    }
+
+    const svg = document.getElementById('board');
+    svg.innerHTML = '';
+
+    svg.appendChild(svgEl('rect', { x: PAD, y: 4, width: 530, height: 6, rx: 3, fill: '#06b6d4', opacity: 0.75 }));
+    svg.appendChild(svgEl('rect', { x: PAD, y: 550, width: 530, height: 6, rx: 3, fill: '#f43f5e', opacity: 0.75 }));
+
+    const validMoves = (isMyTurn() && actionMode === 'move') ? getValidMoves(state.turn) : [];
+
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const x = PAD + c * (CELL + GAP);
+        const y = PAD + r * (CELL + GAP);
+        const isValid = validMoves.some(m => m.r === r && m.c === c);
+
+        const rect = svgEl('rect', {
+          x, y, width: CELL, height: CELL, rx: 8,
+          fill: isValid ? (state.turn === 0 ? '#0e7490' : '#be123c') : '#0f172a',
+          stroke: isValid ? '#ffffff' : '#1e293b',
+          'stroke-width': isValid ? 2 : 1,
+          style: isValid ? 'cursor:pointer;' : ''
+        });
+        if (isValid) rect.addEventListener('click', () => applyMove(r, c, true));
+        svg.appendChild(rect);
+      }
+    }
+
+    for (const w of state.walls) {
+      svg.appendChild(drawWallRect(w.r, w.c, w.o, '#f59e0b', 1));
+    }
+
+    state.players.forEach((p, idx) => {
+      const cx = PAD + p.c * (CELL + GAP) + CELL / 2;
+      const cy = PAD + p.r * (CELL + GAP) + CELL / 2;
+      svg.appendChild(svgEl('circle', {
+        cx, cy, r: 17,
+        fill: idx === 0 ? '#06b6d4' : '#f43f5e',
+        stroke: '#ffffff',
+        'stroke-width': 3
+      }));
+    });
+
+    if (isMyTurn() && (actionMode === 'wallH' || actionMode === 'wallV')) {
+      const o = actionMode === 'wallH' ? 'H' : 'V';
+      if (hoverWall) {
+        const ok = canPlaceWall(hoverWall.r, hoverWall.c, o);
+        svg.appendChild(drawWallRect(hoverWall.r, hoverWall.c, o, ok ? '#10b981' : '#f43f5e', 0.75));
+      }
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const ix = PAD + c * (CELL + GAP) + CELL + GAP / 2;
+          const iy = PAD + r * (CELL + GAP) + CELL + GAP / 2;
+          const ok = canPlaceWall(r, c, o);
+          if (ok) {
+            svg.appendChild(svgEl('circle', { cx: ix, cy: iy, r: 4, fill: '#94a3b8', opacity: 0.65, 'pointer-events': 'none' }));
+          }
+          const hit = svgEl('circle', {
+            cx: ix, cy: iy, r: 16, fill: 'transparent',
+            style: ok ? 'cursor:pointer;' : 'cursor:not-allowed;'
+          });
+          hit.addEventListener('mouseenter', () => { hoverWall = { r, c }; render(); });
+          hit.addEventListener('click', () => { if (ok) applyWall(r, c, o, true); });
+          svg.appendChild(hit);
+        }
+      }
+    }
+  }
+
+  function drawWallRect(r, c, o, color, opacity) {
+    if (o === 'H') {
+      return svgEl('rect', {
+        x: PAD + c * (CELL + GAP),
+        y: PAD + r * (CELL + GAP) + CELL + 1,
+        width: CELL * 2 + GAP,
+        height: GAP - 2,
+        rx: 4, fill: color, opacity, 'pointer-events': 'none'
+      });
+    } else {
+      return svgEl('rect', {
+        x: PAD + c * (CELL + GAP) + CELL + 1,
+        y: PAD + r * (CELL + GAP),
+        width: GAP - 2,
+        height: CELL * 2 + GAP,
+        rx: 4, fill: color, opacity, 'pointer-events': 'none'
+      });
+    }
+  }
+</script>
+</body>
+</html>
