@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS // Police Voleur</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050814;
+      --panel: rgba(15, 23, 42, 0.88);
+      --card: rgba(30, 41, 59, 0.62);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #06b6d4;
+      --indigo: #6366f1;
+      --accent: #10b981;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.18), transparent 45%),
+                  radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.16), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+    .font-cyber { font-family: 'Orbitron', sans-serif; }
+    header {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 1.2rem; color: #67e8f9; }
+    .btn {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      font-size: 0.9rem;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--cyan); background: rgba(51, 65, 85, 0.78); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn.primary {
+      background: linear-gradient(90deg, #4f46e5, #06b6d4);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.25);
+    }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn.danger { background: rgba(127, 29, 29, 0.55); border-color: rgba(248, 113, 113, 0.4); }
+
+    .card {
+      width: 100%;
+      max-width: 640px;
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 0 14px rgba(6, 182, 212, 0.08);
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input[type="text"], select {
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.78);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .hidden { display: none !important; }
+
+    .hud {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .role-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.7);
+      border: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .role-box.active-turn {
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.35);
+    }
+    .role-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #67e8f9;
+    }
+    .score-pill {
+      font-size: 0.8rem;
+      color: var(--warn);
+      font-weight: 700;
+    }
+
+    #board-wrap { position: relative; width: 100%; max-width: 520px; margin: 0 auto; }
+    svg#board {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #020617;
+      border-radius: 16px;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      box-shadow: 0 0 28px rgba(99, 102, 241, 0.16), inset 0 0 24px rgba(6, 182, 212, 0.08);
+      touch-action: manipulation;
+      user-select: none;
+    }
+    .round-banner {
+      margin: 10px 0;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.22), rgba(79, 70, 229, 0.25));
+      border: 1px solid var(--accent);
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #ecfdf5;
+    }
+    .status-bar {
+      text-align: center;
+      margin: 8px 0 12px;
+      font-weight: 700;
+      min-height: 24px;
+      color: #f8fafc;
+    }
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .code-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(2, 6, 23, 0.75);
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
+      text-align: center;
+    }
+    .code-big {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: 4px;
+      color: var(--accent);
+      margin: 6px 0;
+    }
+    .rules {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1 class="font-cyber">🚔 POLICE VOLEUR</h1>
+    <button class="btn" onclick="window.location.href='index.html'">← Retour NEXUS</button>
+  </header>
+
+  <!-- LOBBY -->
+  <section id="lobby" class="card">
+    <div class="row" style="margin-bottom: 12px;">
+      <label for="usernameInput" style="font-weight:600;">Compte :</label>
+      <input id="usernameInput" type="text" placeholder="Ton identifiant..." maxlength="24" />
+    </div>
+
+    <div class="row" style="margin-bottom: 16px;">
+      <label for="thiefColorSelect" style="font-weight:600;">Couleur Voleur :</label>
+      <select id="thiefColorSelect">
+        <option value="black">Noir néon</option>
+        <option value="blue">Bleu néon</option>
+        <option value="green">Vert néon</option>
+      </select>
+    </div>
+
+    <div class="row" style="margin-bottom: 16px;">
+      <button class="btn primary" style="flex:1;" onclick="startSolo()">🤖 Solo vs Bot</button>
+      <button class="btn" style="flex:1;" onclick="startLocal()">👥 2 Joueurs (Local)</button>
+    </div>
+
+    <hr style="border:0; border-top:1px solid var(--border); margin: 16px 0;" />
+
+    <h3 style="margin:0 0 10px;">🌐 Jouer entre 2 comptes</h3>
+    <div class="row">
+      <button class="btn primary" onclick="createOnlineRoom()">Créer une salle</button>
+      <input id="roomCodeInput" type="text" placeholder="Code salle (ex: A7K9P2)" maxlength="6" style="text-transform:uppercase;" />
+      <button class="btn" onclick="joinOnlineRoom()">Rejoindre</button>
+    </div>
+
+    <div id="onlineInfo" class="code-box hidden"></div>
+
+    <div class="rules">
+      <strong>Règles :</strong> La <strong>Police</strong> a <strong>3 pions</strong> (mi-bleu / mi-rouge) alignés d'un côté ; le <strong>Voleur</strong> a <strong>1 pion</strong> du côté opposé. À tour de rôle, chaque pion avance d'une intersection reliée (sans sauter). Quand le Voleur n'a plus aucune case libre, la Police gagne la manche et <strong>les rôles s'inversent</strong> au tour suivant !
+    </div>
+  </section>
+
+  <!-- JEU -->
+  <section id="game" class="card hidden">
+    <div class="hud">
+      <div id="boxP0" class="role-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <strong id="nameP0" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Joueur 1</strong>
+          <span class="score-pill">🏆 <span id="scoreP0">0</span></span>
+        </div>
+        <div id="roleP0" class="role-tag">POLICE (3 PIONS)</div>
+      </div>
+
+      <div id="boxP1" class="role-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <strong id="nameP1" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Joueur 2</strong>
+          <span class="score-pill">🏆 <span id="scoreP1">0</span></span>
+        </div>
+        <div id="roleP1" class="role-tag">VOLEUR (1 PION)</div>
+      </div>
+    </div>
+
+    <div id="roundBanner" class="round-banner hidden"></div>
+    <div id="statusBar" class="status-bar"></div>
+
+    <div id="board-wrap">
+      <svg id="board" viewBox="0 0 520 520"></svg>
+    </div>
+
+    <div class="controls">
+      <button id="btnNextRound" class="btn primary hidden" onclick="startSwappedRound()">🔁 Manche suivante (Rôles inversés)</button>
+      <button class="btn" onclick="resetMatch()">🔄 Réinitialiser</button>
+      <button class="btn danger" onclick="backToLobby()">Quitter</button>
+    </div>
+  </section>
+
+<script>
+  const CX = 260;
+  const CY = 260;
+  const R_OUTER = 225;
+  const R_MID = 145;
+  const R_INNER = 68;
+
+  function buildGraph() {
+    const nodes = {};
+    const addNode = (id, x, y, side) => {
+      nodes[id] = { id, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, side, adj: [] };
+    };
+
+    addNode('C', CX, CY, 'center');
+    addNode('IN_N', CX, CY - R_INNER, 'top');
+    addNode('IN_E', CX + R_INNER, CY, 'right');
+    addNode('IN_S', CX, CY + R_INNER, 'bottom');
+    addNode('IN_W', CX - R_INNER, CY, 'left');
+
+    addNode('MID_N', CX, CY - R_MID, 'top');
+    addNode('MID_E', CX + R_MID, CY, 'right');
+    addNode('MID_S', CX, CY + R_MID, 'bottom');
+    addNode('MID_W', CX - R_MID, CY, 'left');
+
+    addNode('OUT_N', CX, CY - R_OUTER, 'top');
+    addNode('OUT_E', CX + R_OUTER, CY, 'right');
+    addNode('OUT_S', CX, CY + R_OUTER, 'bottom');
+    addNode('OUT_W', CX - R_OUTER, CY, 'left');
+
+    const deg = (a) => (a * Math.PI) / 180;
+    addNode('ARC_N_L', CX + R_OUTER * Math.cos(deg(-128)), CY + R_OUTER * Math.sin(deg(-128)), 'top');
+    addNode('ARC_N_R', CX + R_OUTER * Math.cos(deg(-52)), CY + R_OUTER * Math.sin(deg(-52)), 'top');
+    addNode('ARC_E_T', CX + R_OUTER * Math.cos(deg(-38)), CY + R_OUTER * Math.sin(deg(-38)), 'right');
+    addNode('ARC_E_B', CX + R_OUTER * Math.cos(deg(38)), CY + R_OUTER * Math.sin(deg(38)), 'right');
+    addNode('ARC_S_R', CX + R_OUTER * Math.cos(deg(52)), CY + R_OUTER * Math.sin(deg(52)), 'bottom');
+    addNode('ARC_S_L', CX + R_OUTER * Math.cos(deg(128)), CY + R_OUTER * Math.sin(deg(128)), 'bottom');
+    addNode('ARC_W_B', CX + R_OUTER * Math.cos(deg(142)), CY + R_OUTER * Math.sin(deg(142)), 'left');
+    addNode('ARC_W_T', CX + R_OUTER * Math.cos(deg(-142)), CY + R_OUTER * Math.sin(deg(-142)), 'left');
+
+    const edges = [
+      ['C', 'IN_N'], ['IN_N', 'MID_N'], ['MID_N', 'OUT_N'],
+      ['C', 'IN_E'], ['IN_E', 'MID_E'], ['MID_E', 'OUT_E'],
+      ['C', 'IN_S'], ['IN_S', 'MID_S'], ['MID_S', 'OUT_S'],
+      ['C', 'IN_W'], ['IN_W', 'MID_W'], ['MID_W', 'OUT_W'],
+      ['IN_N', 'IN_E'], ['IN_E', 'IN_S'], ['IN_S', 'IN_W'], ['IN_W', 'IN_N'],
+      ['ARC_N_L', 'OUT_N'], ['OUT_N', 'ARC_N_R'],
+      ['ARC_E_T', 'OUT_E'], ['OUT_E', 'ARC_E_B'],
+      ['ARC_S_R', 'OUT_S'], ['OUT_S', 'ARC_S_L'],
+      ['ARC_W_B', 'OUT_W'], ['OUT_W', 'ARC_W_T'],
+      ['ARC_N_R', 'ARC_E_T'],
+      ['ARC_E_B', 'ARC_S_R'],
+      ['ARC_S_L', 'ARC_W_B'],
+      ['ARC_W_T', 'ARC_N_L']
+    ];
+
+    for (const [a, b] of edges) {
+      if (!nodes[a].adj.includes(b)) nodes[a].adj.push(b);
+      if (!nodes[b].adj.includes(a)) nodes[b].adj.push(a);
+    }
+
+    return { nodes, edges };
+  }
+
+  const GRAPH = buildGraph();
+
+  function getInitialPositions(policeSide) {
+    if (policeSide === 'bottom') {
+      return { police: ['ARC_S_L', 'OUT_S', 'ARC_S_R'], thief: 'OUT_N' };
+    }
+    return { police: ['ARC_N_L', 'OUT_N', 'ARC_N_R'], thief: 'OUT_S' };
+  }
+
+  let mode = 'solo';
+  let mySlot = 0;
+  let selectedPawn = null;
+  let state = null;
+  let peer = null;
+  let conn = null;
+
+  const THIEF_PALETTES = {
+    black: { fill: '#090d16', stroke: '#38bdf8', glow: 'rgba(56,189,248,0.55)' },
+    blue:  { fill: '#1d4ed8', stroke: '#67e8f9', glow: 'rgba(6,182,212,0.65)' },
+    green: { fill: '#059669', stroke: '#6ee7b7', glow: 'rgba(16,185,129,0.65)' }
+  };
+
+  function sanitizeName(raw) {
+    if (typeof raw !== 'string') {
+      try {
+        if (raw && typeof raw === 'object' && raw.username) raw = String(raw.username);
+        else raw = 'Joueur';
+      } catch (_) {
+        raw = 'Joueur';
+      }
+    }
+    const clean = raw.replace(/\[object Object\]/g, '').trim();
+    return (clean || 'Joueur').slice(0, 24);
+  }
+
+  const rawParamUser = new URLSearchParams(location.search).get('user');
+  const currentUser = sanitizeName(
+    (rawParamUser && rawParamUser !== '[object Object]')
+      ? rawParamUser
+      : localStorage.getItem('duoorb_user')
+  );
+
+  const usernameInput = document.getElementById('usernameInput');
+  usernameInput.value = currentUser;
+  usernameInput.addEventListener('change', () => {
+    const val = getMyName();
+    usernameInput.value = val;
+    localStorage.setItem('duoorb_user', val);
+  });
+
+  function getMyName() {
+    return sanitizeName(usernameInput.value || currentUser);
+  }
+
+  function getThiefColorKey() {
+    const v = document.getElementById('thiefColorSelect').value;
+    return THIEF_PALETTES[v] ? v : 'black';
+  }
+
+  function createMatchState(name0, name1, thiefColorKey = 'black') {
+    const policeSide = 'bottom';
+    const pos = getInitialPositions(policeSide);
+    return {
+      players: [
+        { name: sanitizeName(name0), score: 0 },
+        { name: sanitizeName(name1), score: 0 }
+      ],
+      policeSlot: 0,
+      policeSide,
+      thiefColor: thiefColorKey,
+      police: pos.police,
+      thief: pos.thief,
+      turnRole: 'police',
+      roundWinnerSlot: null,
+      roundNumber: 1
+    };
+  }
+
+  function startRoundWithRoles(policeSlot, nextPoliceSide, roundNumber) {
+    const pos = getInitialPositions(nextPoliceSide);
+    state.policeSlot = policeSlot;
+    state.policeSide = nextPoliceSide;
+    state.police = pos.police;
+    state.thief = pos.thief;
+    state.turnRole = 'police';
+    state.roundWinnerSlot = null;
+    state.roundNumber = roundNumber;
+    selectedPawn = null;
+  }
+
+  function startSolo() {
+    mode = 'solo';
+    mySlot = 0;
+    launchMatch(getMyName(), 'Bot Voleur/Police', getThiefColorKey());
+  }
+
+  function startLocal() {
+    mode = 'local';
+    mySlot = 0;
+    launchMatch(getMyName() + ' (J1)', 'Joueur 2 (J2)', getThiefColorKey());
+  }
+
+  function launchMatch(name0, name1, thiefColorKey) {
+    state = createMatchState(name0, name1, thiefColorKey);
+    selectedPawn = null;
+    document.getElementById('lobby').classList.add('hidden');
+    document.getElementById('game').classList.remove('hidden');
+    document.getElementById('btnNextRound').classList.add('hidden');
+    render();
+  }
+
+  function resetMatch() {
+    if (!state) return;
+    const tColor = state.thiefColor;
+    launchMatch(state.players[0].name, state.players[1].name, tColor);
+    if (mode === 'online' && conn && conn.open) {
+      conn.send({ type: 'reset', thiefColor: tColor });
+    }
+  }
+
+  function startSwappedRound() {
+    if (!state || state.roundWinnerSlot === null) return;
+    const newPoliceSlot = 1 - state.policeSlot;
+    const newPoliceSide = state.policeSide === 'bottom' ? 'top' : 'bottom';
+    const nextRound = state.roundNumber + 1;
+
+    startRoundWithRoles(newPoliceSlot, newPoliceSide, nextRound);
+    document.getElementById('btnNextRound').classList.add('hidden');
+    render();
+
+    if (mode === 'online' && conn && conn.open) {
+      conn.send({ type: 'nextRound', policeSlot: newPoliceSlot, policeSide: newPoliceSide, roundNumber: nextRound });
+    }
+
+    if (mode === 'solo' && getActivePlayerSlot() === 1) {
+      setTimeout(runBotTurn, 420);
+    }
+  }
+
+  function backToLobby() {
+    if (conn) { conn.close(); conn = null; }
+    if (peer) { peer.destroy(); peer = null; }
+    document.getElementById('onlineInfo').classList.add('hidden');
+    document.getElementById('game').classList.add('hidden');
+    document.getElementById('lobby').classList.remove('hidden');
+  }
+
+  function generateCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    return code;
+  }
+
+  function showOnlineInfo(html) {
+    const box = document.getElementById('onlineInfo');
+    box.innerHTML = html;
+    box.classList.remove('hidden');
+  }
+
+  function createOnlineRoom() {
+    if (typeof Peer === 'undefined') {
+      showOnlineInfo('PeerJS indisponible sans connexion Internet.');
+      return;
+    }
+    if (peer) peer.destroy();
+    const code = generateCode();
+    mode = 'online';
+    mySlot = 0;
+
+    showOnlineInfo('Création de la salle...');
+    peer = new Peer('nexus-pv-' + code);
+
+    peer.on('open', () => {
+      showOnlineInfo(`
+        <div>Envoie ce code dans NEXUS à l'autre compte :</div>
+        <div class="code-big">${code}</div>
+        <div style="color:var(--muted);font-size:0.85rem;">En attente de ton adversaire...</div>
+      `);
+    });
+
+    peer.on('connection', (connection) => {
+      conn = connection;
+      setupConnection();
+    });
+
+    peer.on('error', (err) => showOnlineInfo('Erreur réseau : ' + err.type));
+  }
+
+  function joinOnlineRoom() {
+    if (typeof Peer === 'undefined') {
+      showOnlineInfo('PeerJS indisponible sans connexion Internet.');
+      return;
+    }
+    const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+    if (code.length < 4) {
+      showOnlineInfo('Entre un code de salle valide.');
+      return;
+    }
+    if (peer) peer.destroy();
+    mode = 'online';
+    mySlot = 1;
+
+    showOnlineInfo('Connexion à la salle ' + code + '...');
+    peer = new Peer();
+
+    peer.on('open', () => {
+      conn = peer.connect('nexus-pv-' + code);
+      setupConnection();
+    });
+
+    peer.on('error', (err) => showOnlineInfo('Impossible de rejoindre (' + err.type + ').'));
+  }
+
+  function setupConnection() {
+    conn.on('open', () => {
+      if (mySlot === 1) {
+        conn.send({ type: 'join', name: getMyName(), thiefColor: getThiefColorKey() });
+      }
+    });
+
+    conn.on('data', (msg) => {
+      if (msg.type === 'join' && mySlot === 0) {
+        const n0 = getMyName();
+        const n1 = sanitizeName(msg.name) || 'Adversaire';
+        const tColor = getThiefColorKey();
+        conn.send({ type: 'start', name0: n0, name1: n1, thiefColor: tColor });
+        launchMatch(n0, n1, tColor);
+      } else if (msg.type === 'start') {
+        launchMatch(msg.name0, msg.name1, msg.thiefColor || 'black');
+      } else if (msg.type === 'move') {
+        applyPawnMove(msg.pawnId, msg.targetNode, false);
+      } else if (msg.type === 'nextRound') {
+        startRoundWithRoles(msg.policeSlot, msg.policeSide, msg.roundNumber);
+        document.getElementById('btnNextRound').classList.add('hidden');
+        render();
+      } else if (msg.type === 'reset') {
+        launchMatch(state.players[0].name, state.players[1].name, msg.thiefColor || state.thiefColor);
+      }
+    });
+
+    conn.on('close', () => {
+      if (!document.getElementById('game').classList.contains('hidden')) {
+        document.getElementById('statusBar').textContent = '⚠️ Ton adversaire a quitté la partie.';
+      }
+    });
+  }
+
+  function getThiefSlot() {
+    return 1 - state.policeSlot;
+  }
+
+  function getActivePlayerSlot() {
+    return state.turnRole === 'police' ? state.policeSlot : getThiefSlot();
+  }
+
+  function isMyTurn() {
+    if (!state || state.roundWinnerSlot !== null) return false;
+    if (mode === 'local') return true;
+    if (mode === 'solo') return getActivePlayerSlot() === 0;
+    return getActivePlayerSlot() === mySlot;
+  }
+
+  function getOccupiedNodes() {
+    return new Set([...state.police, state.thief]);
+  }
+
+  function getValidDestinations(nodeId) {
+    const occupied = getOccupiedNodes();
+    const node = GRAPH.nodes[nodeId];
+    if (!node) return [];
+    return node.adj.filter((nextId) => !occupied.has(nextId));
+  }
+
+  function hasAnyThiefMove() {
+    return getValidDestinations(state.thief).length > 0;
+  }
+
+  function applyPawnMove(pawnId, targetNode, sendNet = true) {
+    if (!state || state.roundWinnerSlot !== null) return;
+
+    if (pawnId === 'thief') {
+      if (state.turnRole !== 'thief') return;
+      if (!getValidDestinations(state.thief).includes(targetNode)) return;
+      state.thief = targetNode;
+    } else if (pawnId && pawnId.startsWith('police-')) {
+      if (state.turnRole !== 'police') return;
+      const idx = Number(pawnId.split('-')[1]);
+      if (!Number.isInteger(idx) || idx < 0 || idx > 2) return;
+      if (!getValidDestinations(state.police[idx]).includes(targetNode)) return;
+      state.police[idx] = targetNode;
+    } else {
+      return;
+    }
+
+    if (sendNet && mode === 'online' && conn && conn.open) {
+      conn.send({ type: 'move', pawnId, targetNode });
+    }
+
+    selectedPawn = null;
+
+    if (!hasAnyThiefMove()) {
+      state.roundWinnerSlot = state.policeSlot;
+      state.players[state.policeSlot].score += 1;
+      document.getElementById('btnNextRound').classList.remove('hidden');
+      render();
+      return;
+    }
+
+    state.turnRole = state.turnRole === 'police' ? 'thief' : 'police';
+    render();
+
+    if (mode === 'solo' && getActivePlayerSlot() === 1 && state.roundWinnerSlot === null) {
+      setTimeout(runBotTurn, 400);
+    }
+  }
+
+  function runBotTurn() {
+    if (!state || state.roundWinnerSlot !== null || getActivePlayerSlot() !== 1) return;
+
+    if (state.turnRole === 'thief') {
+      const moves = getValidDestinations(state.thief);
+      if (moves.length === 0) {
+        state.roundWinnerSlot = state.policeSlot;
+        state.players[state.policeSlot].score += 1;
+        document.getElementById('btnNextRound').classList.remove('hidden');
+        render();
+        return;
+      }
+      let bestMove = moves[0];
+      let bestScore = -Infinity;
+      for (const m of moves) {
+        const mobility = GRAPH.nodes[m].adj.filter((n) => !state.police.includes(n)).length;
+        const minDistPolice = Math.min(...state.police.map((pId) => {
+          const dx = GRAPH.nodes[m].x - GRAPH.nodes[pId].x;
+          const dy = GRAPH.nodes[m].y - GRAPH.nodes[pId].y;
+          return Math.hypot(dx, dy);
+        }));
+        const score = mobility * 45 + minDistPolice;
+        if (score > bestScore) {
+          bestScore = score;
+          bestMove = m;
+        }
+      }
+      applyPawnMove('thief', bestMove, false);
+    } else {
+      let bestAction = null;
+      let bestDist = Infinity;
+
+      for (let i = 0; i < state.police.length; i++) {
+        const moves = getValidDestinations(state.police[i]);
+        for (const m of moves) {
+          const dx = GRAPH.nodes[m].x - GRAPH.nodes[state.thief].x;
+          const dy = GRAPH.nodes[m].y - GRAPH.nodes[state.thief].y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestAction = { pawnId: 'police-' + i, targetNode: m };
+          }
+        }
+      }
+
+      if (bestAction) {
+        applyPawnMove(bestAction.pawnId, bestAction.targetNode, false);
+      }
+    }
+  }
+
+  function svgEl(tag, attrs = {}) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  }
+
+  function angleDiff(a, b, dir) {
+    let diff = (b - a) * dir;
+    while (diff < 0) diff += Math.PI * 2;
+    while (diff >= Math.PI * 2) diff -= Math.PI * 2;
+    return diff;
+  }
+
+  function arcBetweenNodes(n1, n2, radius, clockwise = 1) {
+    const a1 = Math.atan2(n1.y - CY, n1.x - CX);
+    const a2 = Math.atan2(n2.y - CY, n2.x - CX);
+    const pCwX = CX + radius * Math.cos(a1 + (clockwise > 0 ? Math.abs(angleDiff(a1, a2, 1)) : -Math.abs(angleDiff(a1, a2, -1))));
+    const pCwY = CY + radius * Math.sin(a1 + (clockwise > 0 ? Math.abs(angleDiff(a1, a2, 1)) : -Math.abs(angleDiff(a1, a2, -1))));
+    const sweep = Math.hypot(pCwX - n2.x, pCwY - n2.y) < 3 ? (clockwise > 0 ? 1 : 0) : (clockwise > 0 ? 0 : 1);
+    return `M ${n1.x} ${n1.y} A ${radius} ${radius} 0 0 ${sweep} ${n2.x} ${n2.y}`;
+  }
+
+  function drawNeonBoardLines(svg) {
+    // Dégradés et lueurs néon compatibles NEXUS
+    const defs = svgEl('defs');
+    const arenaGrad = svgEl('radialGradient', { id: 'nexusArenaGrad', cx: '50%', cy: '50%', r: '55%' });
+    arenaGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#1e1b4b', 'stop-opacity': '0.92' }));
+    arenaGrad.appendChild(svgEl('stop', { offset: '65%', 'stop-color': '#0f172a', 'stop-opacity': '0.96' }));
+    arenaGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#06162b', 'stop-opacity': '0.98' }));
+
+    const neonGlow = svgEl('filter', { id: 'nexusNeonGlow', x: '-20%', y: '-20%', width: '140%', height: '140%' });
+    neonGlow.appendChild(svgEl('feGaussianBlur', { stdDeviation: '3.2', result: 'blur' }));
+    const merge = svgEl('feMerge');
+    merge.appendChild(svgEl('feMergeNode', { in: 'blur' }));
+    merge.appendChild(svgEl('feMergeNode', { in: 'SourceGraphic' }));
+    neonGlow.appendChild(merge);
+
+    defs.appendChild(arenaGrad);
+    defs.appendChild(neonGlow);
+    svg.appendChild(defs);
+
+    // Halo extérieur néon
+    svg.appendChild(svgEl('circle', {
+      cx: CX, cy: CY, r: R_OUTER + 4,
+      fill: 'none', stroke: '#6366f1', 'stroke-width': 1.5, opacity: 0.35
+    }));
+
+    // Disque central sombre néon
+    svg.appendChild(svgEl('circle', {
+      cx: CX, cy: CY, r: R_OUTER,
+      fill: 'url(#nexusArenaGrad)',
+      stroke: '#22d3ee',
+      'stroke-width': 2.5,
+      filter: 'url(#nexusNeonGlow)'
+    }));
+
+    // Anneau central
+    svg.appendChild(svgEl('circle', {
+      cx: CX, cy: CY, r: R_INNER,
+      fill: 'rgba(6, 182, 212, 0.04)',
+      stroke: '#22d3ee',
+      'stroke-width': 2.8,
+      filter: 'url(#nexusNeonGlow)'
+    }));
+
+    // Axes horizontal et vertical néon
+    svg.appendChild(svgEl('line', {
+      x1: CX - R_OUTER, y1: CY, x2: CX + R_OUTER, y2: CY,
+      stroke: '#38bdf8', 'stroke-width': 2.6, opacity: 0.9, filter: 'url(#nexusNeonGlow)'
+    }));
+    svg.appendChild(svgEl('line', {
+      x1: CX, y1: CY - R_OUTER, x2: CX, y2: CY + R_OUTER,
+      stroke: '#818cf8', 'stroke-width': 2.6, opacity: 0.9, filter: 'url(#nexusNeonGlow)'
+    }));
+
+    // 4 arcs extérieurs + segments périphériques
+    const arcPairs = [
+      ['ARC_N_L', 'OUT_N'], ['OUT_N', 'ARC_N_R'],
+      ['ARC_E_T', 'OUT_E'], ['OUT_E', 'ARC_E_B'],
+      ['ARC_S_R', 'OUT_S'], ['OUT_S', 'ARC_S_L'],
+      ['ARC_W_B', 'OUT_W'], ['OUT_W', 'ARC_W_T'],
+      ['ARC_N_R', 'ARC_E_T'],
+      ['ARC_E_B', 'ARC_S_R'],
+      ['ARC_S_L', 'ARC_W_B'],
+      ['ARC_W_T', 'ARC_N_L']
+    ];
+    for (const [a, b] of arcPairs) {
+      svg.appendChild(svgEl('path', {
+        d: arcBetweenNodes(GRAPH.nodes[a], GRAPH.nodes[b], R_OUTER, 1),
+        fill: 'none', stroke: '#22d3ee', 'stroke-width': 2.8, filter: 'url(#nexusNeonGlow)'
+      }));
+    }
+  }
+
+  function drawPolicePawn(svg, x, y, isSelected, isClickable, onClick) {
+    const g = svgEl('g', { style: isClickable ? 'cursor:pointer;' : '' });
+
+    g.appendChild(svgEl('path', {
+      d: `M ${x} ${y - 16} A 16 16 0 0 0 ${x} ${y + 16} Z`,
+      fill: '#2563eb'
+    }));
+    g.appendChild(svgEl('path', {
+      d: `M ${x} ${y - 16} A 16 16 0 0 1 ${x} ${y + 16} Z`,
+      fill: '#f43f5e'
+    }));
+    g.appendChild(svgEl('circle', {
+      cx: x, cy: y, r: 16,
+      fill: 'none',
+      stroke: isSelected ? '#fde047' : '#e2e8f0',
+      'stroke-width': isSelected ? 4 : 2.5,
+      filter: isSelected ? 'url(#nexusNeonGlow)' : 'none'
+    }));
+
+    if (isClickable && onClick) {
+      const hit = svgEl('circle', { cx: x, cy: y, r: 22, fill: 'transparent' });
+      hit.addEventListener('click', (e) => { e.stopPropagation(); onClick(); });
+      g.appendChild(hit);
+    }
+
+    svg.appendChild(g);
+  }
+
+  function drawThiefPawn(svg, x, y, colorKey, isSelected, isClickable, onClick) {
+    const pal = THIEF_PALETTES[colorKey] || THIEF_PALETTES.black;
+    const g = svgEl('g', { style: isClickable ? 'cursor:pointer;' : '' });
+
+    g.appendChild(svgEl('circle', {
+      cx: x, cy: y, r: 17,
+      fill: pal.fill,
+      stroke: isSelected ? '#fde047' : pal.stroke,
+      'stroke-width': isSelected ? 4 : 2.8,
+      filter: 'url(#nexusNeonGlow)'
+    }));
+
+    if (isClickable && onClick) {
+      const hit = svgEl('circle', { cx: x, cy: y, r: 23, fill: 'transparent' });
+      hit.addEventListener('click', (e) => { e.stopPropagation(); onClick(); });
+      g.appendChild(hit);
+    }
+
+    svg.appendChild(g);
+  }
+
+  function render() {
+    const thiefSlot = getThiefSlot();
+    const activeSlot = getActivePlayerSlot();
+
+    document.getElementById('nameP0').textContent = state.players[0].name;
+    document.getElementById('nameP1').textContent = state.players[1].name;
+    document.getElementById('scoreP0').textContent = state.players[0].score;
+    document.getElementById('scoreP1').textContent = state.players[1].score;
+
+    document.getElementById('roleP0').textContent = state.policeSlot === 0 ? '🚔 POLICE (3 PIONS)' : '🥷 VOLEUR (1 PION)';
+    document.getElementById('roleP1').textContent = state.policeSlot === 1 ? '🚔 POLICE (3 PIONS)' : '🥷 VOLEUR (1 PION)';
+
+    document.getElementById('boxP0').className = 'role-box' + (state.roundWinnerSlot === null && activeSlot === 0 ? ' active-turn' : '');
+    document.getElementById('boxP1').className = 'role-box' + (state.roundWinnerSlot === null && activeSlot === 1 ? ' active-turn' : '');
+
+    const banner = document.getElementById('roundBanner');
+    const status = document.getElementById('statusBar');
+
+    if (state.roundWinnerSlot !== null) {
+      const winnerName = state.players[state.roundWinnerSlot].name;
+      banner.textContent = `🚨 Manche ${state.roundNumber} terminée : le Voleur est bloqué ! Victoire de ${winnerName} — les rôles vont s'inverser.`;
+      banner.classList.remove('hidden');
+      status.textContent = 'Clique sur « Manche suivante » pour inverser Police et Voleur.';
+    } else {
+      banner.classList.add('hidden');
+      const roleLabel = state.turnRole === 'police' ? 'POLICE (3 pions)' : 'VOLEUR (1 pion)';
+      if (isMyTurn()) {
+        status.textContent = `Manche ${state.roundNumber} — À toi de jouer (${state.players[activeSlot].name} • ${roleLabel})`;
+      } else {
+        status.textContent = `Manche ${state.roundNumber} — Tour de ${state.players[activeSlot].name} (${roleLabel})...`;
+      }
+    }
+
+    const svg = document.getElementById('board');
+    svg.innerHTML = '';
+    drawNeonBoardLines(svg);
+
+    const canInteract = isMyTurn();
+
+    if (canInteract && state.turnRole === 'thief' && selectedPawn !== 'thief') {
+      selectedPawn = 'thief';
+    }
+
+    let validTargets = [];
+    if (canInteract && selectedPawn) {
+      if (selectedPawn === 'thief' && state.turnRole === 'thief') {
+        validTargets = getValidDestinations(state.thief);
+      } else if (selectedPawn.startsWith('police-') && state.turnRole === 'police') {
+        const idx = Number(selectedPawn.split('-')[1]);
+        if (state.police[idx]) validTargets = getValidDestinations(state.police[idx]);
+      }
+    }
+
+    for (const n of Object.values(GRAPH.nodes)) {
+      svg.appendChild(svgEl('circle', {
+        cx: n.x, cy: n.y, r: 5.5,
+        fill: '#0f172a', stroke: '#67e8f9', 'stroke-width': 1.8,
+        'pointer-events': 'none'
+      }));
+    }
+
+    for (const targetId of validTargets) {
+      const tNode = GRAPH.nodes[targetId];
+      const marker = svgEl('circle', {
+        cx: tNode.x, cy: tNode.y, r: 12,
+        fill: '#10b981', stroke: '#ffffff', 'stroke-width': 2.5,
+        filter: 'url(#nexusNeonGlow)',
+        style: 'cursor:pointer;'
+      });
+      marker.addEventListener('click', (e) => {
+        e.stopPropagation();
+        applyPawnMove(selectedPawn, targetId, true);
+      });
+      svg.appendChild(marker);
+    }
+
+    state.police.forEach((nodeId, idx) => {
+      const n = GRAPH.nodes[nodeId];
+      const pawnId = 'police-' + idx;
+      const clickable = canInteract && state.turnRole === 'police';
+      drawPolicePawn(svg, n.x, n.y, selectedPawn === pawnId, clickable, () => {
+        selectedPawn = selectedPawn === pawnId ? null : pawnId;
+        render();
+      });
+    });
+
+    const tNode = GRAPH.nodes[state.thief];
+    const thiefClickable = canInteract && state.turnRole === 'thief';
+    drawThiefPawn(svg, tNode.x, tNode.y, state.thiefColor, selectedPawn === 'thief', thiefClickable, () => {
+      selectedPawn = 'thief';
+      render();
+    });
+  }
+</script>
+</body>
+</html>
