@@ -295,38 +295,49 @@
 
   function buildGraph() {
     const nodes = {};
-    const addNode = (id, x, y, side) => {
-      nodes[id] = { id, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, side, adj: [] };
+    const addNode = (id, x, y, side, ring = 'custom') => {
+      nodes[id] = { id, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, side, ring, adj: [] };
     };
 
-    addNode('C', CX, CY, 'center');
+    addNode('C', CX, CY, 'center', 'center');
 
-    addNode('IN_N', CX, CY - R_INNER, 'top');
-    addNode('IN_E', CX + R_INNER, CY, 'right');
-    addNode('IN_S', CX, CY + R_INNER, 'bottom');
-    addNode('IN_W', CX - R_INNER, CY, 'left');
+    // Anneau intérieur
+    addNode('IN_N', CX, CY - R_INNER, 'top', 'inner');
+    addNode('IN_E', CX + R_INNER, CY, 'right', 'inner');
+    addNode('IN_S', CX, CY + R_INNER, 'bottom', 'inner');
+    addNode('IN_W', CX - R_INNER, CY, 'left', 'inner');
 
-    addNode('MID_N', CX, CY - R_MID, 'top');
-    addNode('MID_E', CX + R_MID, CY, 'right');
-    addNode('MID_S', CX, CY + R_MID, 'bottom');
-    addNode('MID_W', CX - R_MID, CY, 'left');
+    // Anneau intermédiaire
+    addNode('MID_N', CX, CY - R_MID, 'top', 'mid');
+    addNode('MID_E', CX + R_MID, CY, 'right', 'mid');
+    addNode('MID_S', CX, CY + R_MID, 'bottom', 'mid');
+    addNode('MID_W', CX - R_MID, CY, 'left', 'mid');
 
+    // Périmètre extérieur (8 points espacés de 45°)
     const deg = (a) => (a * Math.PI) / 180;
-    addNode('OUT_N',  CX + R_OUTER * Math.cos(deg(-90)),  CY + R_OUTER * Math.sin(deg(-90)),  'top');
-    addNode('OUT_NE', CX + R_OUTER * Math.cos(deg(-45)),  CY + R_OUTER * Math.sin(deg(-45)),  'top-right');
-    addNode('OUT_E',  CX + R_OUTER * Math.cos(deg(0)),    CY + R_OUTER * Math.sin(deg(0)),    'right');
-    addNode('OUT_SE', CX + R_OUTER * Math.cos(deg(45)),   CY + R_OUTER * Math.sin(deg(45)),   'bottom-right');
-    addNode('OUT_S',  CX + R_OUTER * Math.cos(deg(90)),   CY + R_OUTER * Math.sin(deg(90)),   'bottom');
-    addNode('OUT_SW', CX + R_OUTER * Math.cos(deg(135)),  CY + R_OUTER * Math.sin(deg(135)),  'bottom-left');
-    addNode('OUT_W',  CX + R_OUTER * Math.cos(deg(180)),  CY + R_OUTER * Math.sin(deg(180)),  'left');
-    addNode('OUT_NW', CX + R_OUTER * Math.cos(deg(-135)), CY + R_OUTER * Math.sin(deg(-135)), 'top-left');
+    addNode('OUT_N',  CX + R_OUTER * Math.cos(deg(-90)),  CY + R_OUTER * Math.sin(deg(-90)),  'top', 'outer');
+    addNode('OUT_NE', CX + R_OUTER * Math.cos(deg(-45)),  CY + R_OUTER * Math.sin(deg(-45)),  'top-right', 'outer');
+    addNode('OUT_E',  CX + R_OUTER * Math.cos(deg(0)),    CY + R_OUTER * Math.sin(deg(0)),    'right', 'outer');
+    addNode('OUT_SE', CX + R_OUTER * Math.cos(deg(45)),   CY + R_OUTER * Math.sin(deg(45)),   'bottom-right', 'outer');
+    addNode('OUT_S',  CX + R_OUTER * Math.cos(deg(90)),   CY + R_OUTER * Math.sin(deg(90)),   'bottom', 'outer');
+    addNode('OUT_SW', CX + R_OUTER * Math.cos(deg(135)),  CY + R_OUTER * Math.sin(deg(135)),  'bottom-left', 'outer');
+    addNode('OUT_W',  CX + R_OUTER * Math.cos(deg(180)),  CY + R_OUTER * Math.sin(deg(180)),  'left', 'outer');
+    addNode('OUT_NW', CX + R_OUTER * Math.cos(deg(-135)), CY + R_OUTER * Math.sin(deg(-135)), 'top-left', 'outer');
 
+    // Arêtes : axes, anneau intérieur, anneau intermédiaire (demi-cercles/arcs) et périmètre extérieur
     const edges = [
       ['C', 'IN_N'], ['IN_N', 'MID_N'], ['MID_N', 'OUT_N'],
       ['C', 'IN_E'], ['IN_E', 'MID_E'], ['MID_E', 'OUT_E'],
       ['C', 'IN_S'], ['IN_S', 'MID_S'], ['MID_S', 'OUT_S'],
       ['C', 'IN_W'], ['IN_W', 'MID_W'], ['MID_W', 'OUT_W'],
+
+      // Anneau intérieur complet
       ['IN_N', 'IN_E'], ['IN_E', 'IN_S'], ['IN_S', 'IN_W'], ['IN_W', 'IN_N'],
+
+      // Arcs / demi-cercles intermédiaires reliant les intersections latérales et verticales
+      ['MID_N', 'MID_E'], ['MID_E', 'MID_S'], ['MID_S', 'MID_W'], ['MID_W', 'MID_N'],
+
+      // Périmètre extérieur
       ['OUT_NW', 'OUT_N'], ['OUT_N', 'OUT_NE'],
       ['OUT_NE', 'OUT_E'], ['OUT_E', 'OUT_SE'],
       ['OUT_SE', 'OUT_S'], ['OUT_S', 'OUT_SW'],
@@ -746,11 +757,13 @@
     defs.appendChild(coreGrad);
     svg.appendChild(defs);
 
+    // Repère extérieur discret
     svg.appendChild(svgEl('circle', {
       cx: CX, cy: CY, r: R_OUTER + 10,
       fill: 'none', stroke: '#2a3c5c', 'stroke-width': 1.2, 'stroke-dasharray': '5 6'
     }));
 
+    // Terrain principal
     svg.appendChild(svgEl('circle', {
       cx: CX, cy: CY, r: R_OUTER,
       fill: 'url(#pvFieldGrad)',
@@ -758,6 +771,7 @@
       'stroke-width': 3
     }));
 
+    // Cercle intérieur
     svg.appendChild(svgEl('circle', {
       cx: CX, cy: CY, r: R_INNER,
       fill: 'url(#pvCoreGrad)',
@@ -765,6 +779,21 @@
       'stroke-width': 2.8
     }));
 
+    // Traces visibles des arcs / demi-cercles intermédiaires (R_MID)
+    const midArcs = [
+      ['MID_N', 'MID_E'],
+      ['MID_E', 'MID_S'],
+      ['MID_S', 'MID_W'],
+      ['MID_W', 'MID_N']
+    ];
+    for (const [a, b] of midArcs) {
+      svg.appendChild(svgEl('path', {
+        d: arcBetweenNodes(GRAPH.nodes[a], GRAPH.nodes[b], R_MID, 1),
+        fill: 'none', stroke: '#7ca2e6', 'stroke-width': 2.8
+      }));
+    }
+
+    // Axes principaux
     svg.appendChild(svgEl('line', {
       x1: CX - R_OUTER, y1: CY, x2: CX + R_OUTER, y2: CY,
       stroke: '#5875a8', 'stroke-width': 2.6
@@ -774,13 +803,14 @@
       stroke: '#5875a8', 'stroke-width': 2.6
     }));
 
-    const arcPairs = [
+    // Périmètre extérieur
+    const outerArcs = [
       ['OUT_NW', 'OUT_N'], ['OUT_N', 'OUT_NE'],
       ['OUT_NE', 'OUT_E'], ['OUT_E', 'OUT_SE'],
       ['OUT_SE', 'OUT_S'], ['OUT_S', 'OUT_SW'],
       ['OUT_SW', 'OUT_W'], ['OUT_W', 'OUT_NW']
     ];
-    for (const [a, b] of arcPairs) {
+    for (const [a, b] of outerArcs) {
       svg.appendChild(svgEl('path', {
         d: arcBetweenNodes(GRAPH.nodes[a], GRAPH.nodes[b], R_OUTER, 1),
         fill: 'none', stroke: '#6382b8', 'stroke-width': 2.8
