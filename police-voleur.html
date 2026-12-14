@@ -287,10 +287,11 @@
   const CY = 320;
   const R = 278;
 
-  const CENTER_BOX_X = 96;
-  const CENTER_BOX_Y = 96;
-  const SIDE_ARC_X = 186;
-  const TOP_BOT_ARC_Y = 186;
+  // Pas régulier (4 intervalles égaux de 69.5 px entre le centre et le bord R = 278)
+  const STEP = R / 4;
+  const D1 = STEP * 1; // 69.5 : sommets de la forme centrale incurvée
+  const D2 = STEP * 2; // 139.0 : intersections des 4 arcs courbes sur les axes
+  const D3 = STEP * 3; // 208.5 : points intermédiaires sur les axes
 
   function buildGraph() {
     const nodes = {};
@@ -298,42 +299,48 @@
       nodes[id] = { id, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, adj: [] };
     };
 
-    // Centre et sommets de la forme centrale incurvée sur les 4 axes
+    // Centre et sommets réguliers sur les 4 axes
     addNode('C', CX, CY);
-    addNode('IN_N', CX, CY - CENTER_BOX_Y);
-    addNode('IN_E', CX + CENTER_BOX_X, CY);
-    addNode('IN_S', CX, CY + CENTER_BOX_Y);
-    addNode('IN_W', CX - CENTER_BOX_X, CY);
 
-    // Intersections des 4 arcs avec les axes principaux
-    addNode('AX_N', CX, CY - TOP_BOT_ARC_Y);
-    addNode('AX_E', CX + SIDE_ARC_X, CY);
-    addNode('AX_S', CX, CY + TOP_BOT_ARC_Y);
-    addNode('AX_W', CX - SIDE_ARC_X, CY);
+    addNode('IN_N', CX, CY - D1);
+    addNode('IN_E', CX + D1, CY);
+    addNode('IN_S', CX, CY + D1);
+    addNode('IN_W', CX - D1, CY);
 
-    // Bords extérieurs sur les 4 axes
+    addNode('AX_N', CX, CY - D2);
+    addNode('AX_E', CX + D2, CY);
+    addNode('AX_S', CX, CY + D2);
+    addNode('AX_W', CX - D2, CY);
+
+    addNode('MID_N', CX, CY - D3);
+    addNode('MID_E', CX + D3, CY);
+    addNode('MID_S', CX, CY + D3);
+    addNode('MID_W', CX - D3, CY);
+
     addNode('ED_N', CX, CY - R);
     addNode('ED_E', CX + R, CY);
     addNode('ED_S', CX, CY + R);
     addNode('ED_W', CX - R, CY);
 
-    // Extrémités des 4 arcs courbes placées exactement sur le grand cercle (rayon R)
-    const ySideChord = Math.sqrt(R * R - SIDE_ARC_X * SIDE_ARC_X);
-    addNode('ARC_W_T', CX - SIDE_ARC_X, CY - ySideChord);
-    addNode('ARC_W_B', CX - SIDE_ARC_X, CY + ySideChord);
-    addNode('ARC_E_T', CX + SIDE_ARC_X, CY - ySideChord);
-    addNode('ARC_E_B', CX + SIDE_ARC_X, CY + ySideChord);
+    // Extrémités des 4 arcs courbes placées sur le grand cercle (rayon R) à distance D2
+    const ySideChord = Math.sqrt(R * R - D2 * D2);
+    addNode('ARC_W_T', CX - D2, CY - ySideChord);
+    addNode('ARC_W_B', CX - D2, CY + ySideChord);
+    addNode('ARC_E_T', CX + D2, CY - ySideChord);
+    addNode('ARC_E_B', CX + D2, CY + ySideChord);
 
-    const xTopBotChord = Math.sqrt(R * R - TOP_BOT_ARC_Y * TOP_BOT_ARC_Y);
-    addNode('ARC_N_L', CX - xTopBotChord, CY - TOP_BOT_ARC_Y);
-    addNode('ARC_N_R', CX + xTopBotChord, CY - TOP_BOT_ARC_Y);
-    addNode('ARC_S_L', CX - xTopBotChord, CY + TOP_BOT_ARC_Y);
-    addNode('ARC_S_R', CX + xTopBotChord, CY + TOP_BOT_ARC_Y);
+    const xTopBotChord = Math.sqrt(R * R - D2 * D2);
+    addNode('ARC_N_L', CX - xTopBotChord, CY - D2);
+    addNode('ARC_N_R', CX + xTopBotChord, CY - D2);
+    addNode('ARC_S_L', CX - xTopBotChord, CY + D2);
+    addNode('ARC_S_R', CX + xTopBotChord, CY + D2);
 
     const edges = [
-      // Axes horizontal et vertical
-      ['ED_W', 'AX_W'], ['AX_W', 'IN_W'], ['IN_W', 'C'], ['C', 'IN_E'], ['IN_E', 'AX_E'], ['AX_E', 'ED_E'],
-      ['ED_N', 'AX_N'], ['AX_N', 'IN_N'], ['IN_N', 'C'], ['C', 'IN_S'], ['IN_S', 'AX_S'], ['AX_S', 'ED_S'],
+      // Axes horizontal et vertical avec espacements égaux
+      ['ED_W', 'MID_W'], ['MID_W', 'AX_W'], ['AX_W', 'IN_W'], ['IN_W', 'C'],
+      ['C', 'IN_E'], ['IN_E', 'AX_E'], ['AX_E', 'MID_E'], ['MID_E', 'ED_E'],
+      ['ED_N', 'MID_N'], ['MID_N', 'AX_N'], ['AX_N', 'IN_N'], ['IN_N', 'C'],
+      ['C', 'IN_S'], ['IN_S', 'AX_S'], ['AX_S', 'MID_S'], ['MID_S', 'ED_S'],
 
       // Forme centrale incurvée
       ['IN_W', 'IN_N'], ['IN_N', 'IN_E'], ['IN_E', 'IN_S'], ['IN_S', 'IN_W'],
@@ -733,15 +740,6 @@
     return el;
   }
 
-  // Arc sur le cercle principal de rayon R passant par deux angles (en radians)
-  function outerArcPath(angleStart, angleEnd) {
-    const x1 = CX + R * Math.cos(angleStart);
-    const y1 = CY + R * Math.sin(angleStart);
-    const x2 = CX + R * Math.cos(angleEnd);
-    const y2 = CY + R * Math.sin(angleEnd);
-    return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${R} ${R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
-  }
-
   function drawCurvedBoard(svg) {
     const n = GRAPH.nodes;
 
@@ -763,8 +761,8 @@
       stroke: '#7fa0db', 'stroke-width': 3
     }));
 
-    // Forme centrale arrondie en amande/cercle (4 arcs quadratiques bombés vers l'extérieur)
-    const b = 66;
+    // Forme centrale incurvée passant par IN_W, IN_N, IN_E, IN_S (à distance D1)
+    const b = D1 * 0.72;
     const centralCurves = [
       `M ${n.IN_W.x} ${n.IN_W.y} Q ${CX - b} ${CY - b}, ${n.IN_N.x} ${n.IN_N.y}`,
       `M ${n.IN_N.x} ${n.IN_N.y} Q ${CX + b} ${CY - b}, ${n.IN_E.x} ${n.IN_E.y}`,
@@ -777,12 +775,13 @@
       }));
     }
 
-    // 4 arcs courbes autour des axes (Haut, Bas, Gauche, Droite)
+    // 4 arcs courbes passant par AX_N, AX_S, AX_W, AX_E (à distance D2)
+    const ctrlOffset = (D2 - D1) * 0.55;
     const outerSideArcs = [
-      `M ${n.ARC_N_L.x} ${n.ARC_N_L.y} Q ${CX} ${n.AX_N.y + 34}, ${n.ARC_N_R.x} ${n.ARC_N_R.y}`,
-      `M ${n.ARC_S_L.x} ${n.ARC_S_L.y} Q ${CX} ${n.AX_S.y - 34}, ${n.ARC_S_R.x} ${n.ARC_S_R.y}`,
-      `M ${n.ARC_W_T.x} ${n.ARC_W_T.y} Q ${n.AX_W.x + 34} ${CY}, ${n.ARC_W_B.x} ${n.ARC_W_B.y}`,
-      `M ${n.ARC_E_T.x} ${n.ARC_E_T.y} Q ${n.AX_E.x - 34} ${CY}, ${n.ARC_E_B.x} ${n.ARC_E_B.y}`
+      `M ${n.ARC_N_L.x} ${n.ARC_N_L.y} Q ${CX} ${n.AX_N.y + ctrlOffset}, ${n.ARC_N_R.x} ${n.ARC_N_R.y}`,
+      `M ${n.ARC_S_L.x} ${n.ARC_S_L.y} Q ${CX} ${n.AX_S.y - ctrlOffset}, ${n.ARC_S_R.x} ${n.ARC_S_R.y}`,
+      `M ${n.ARC_W_T.x} ${n.ARC_W_T.y} Q ${n.AX_W.x + ctrlOffset} ${CY}, ${n.ARC_W_B.x} ${n.ARC_W_B.y}`,
+      `M ${n.ARC_E_T.x} ${n.ARC_E_T.y} Q ${n.AX_E.x - ctrlOffset} ${CY}, ${n.ARC_E_B.x} ${n.ARC_E_B.y}`
     ];
     for (const d of outerSideArcs) {
       svg.appendChild(svgEl('path', {
