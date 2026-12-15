@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NoteFlow Pro — Gestionnaire de Notes &amp; Priorités</title>
-  <link rel="icon" type="image/png" href="ecriture.png">
+  <title>NoteFlow Pro — Gestionnaire de Notes & Priorités</title>
+    <link rel="icon" type="image/png" href="ecriture.png">
   <style>
-    /* ================= VARIABLES &amp; THEME CORPORATIF ================= */
+    /* ================= VARIABLES & THEME CORPORATIF ================= */
     :root {
       --bg-app: #f8fafc;
       --bg-sidebar: #0f172a;
@@ -814,7 +814,7 @@
       gap: 8px;
     }
 
-    /* ================= MODALES (EDITEUR &amp; DIALOGUES) ================= */
+    /* ================= MODALES (EDITEUR & DIALOGUES) ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1007,7 +1007,7 @@
       background: #fee2e2;
     }
 
-    /* ================= TOASTS &amp; RAPPELS ================= */
+    /* ================= TOASTS & RAPPELS ================= */
     .toast-container {
       position: fixed;
       bottom: 20px;
@@ -1116,7 +1116,7 @@
         <div class="brand-logo" aria-hidden="true">N</div>
         <div>
           <div class="brand-title">NoteFlow Pro</div>
-          <span class="brand-sub" id="accountSubLabel">Session active</span>
+          <span class="brand-sub">Espace de travail</span>
         </div>
       </div>
       <button type="button" class="btn-close-sidebar" onclick="closeMobileSidebar()" aria-label="Fermer le menu">
@@ -1187,7 +1187,7 @@
       <button type="button" class="btn-sidebar-sec" onclick="askResetAll()" title="Effacer toutes les données et remettre à zéro">
         Tout remettre à zéro
       </button>
-      <div class="storage-status" id="storageStatus">Session mémoire active</div>
+      <div class="storage-status" id="storageStatus">Espace vide · Prêt</div>
       <input type="file" id="fileImportInput" accept=".json,.txt,.md,text/plain,text/markdown,application/json" multiple hidden onchange="handleFileImport(this.files)" />
     </div>
   </aside>
@@ -1249,14 +1249,14 @@
           <div class="meta-field">
             <label for="notePriorityInput">Urgence / Importance</label>
             <select class="meta-input" id="notePriorityInput">
-              <option value="4">Critique — Urgent &amp; Important</option>
+              <option value="4">Critique — Urgent & Important</option>
               <option value="3">Haute — Urgent</option>
               <option value="2" selected>Moyenne — Important</option>
               <option value="1">Basse — Standard</option>
             </select>
           </div>
           <div class="meta-field">
-            <label for="noteReminderInput">Rappel (date &amp; heure)</label>
+            <label for="noteReminderInput">Rappel (date & heure)</label>
             <input type="datetime-local" class="meta-input" id="noteReminderInput" />
           </div>
         </div>
@@ -1322,47 +1322,41 @@
   <script>
     'use strict';
 
-    /* ================= IDENTIFICATION DU COMPTE ACTIF (MEMOIRE UNIQUEMENT) ================= */
-    function resolveAccountKey() {
+    /* ================= STOCKAGE SECURISE (MEMOIRE + LOCALSTORAGE) ================= */
+    var memoryStore = {};
+    var localStorageAvailable = true;
+
+    function readStorage(key) {
       try {
-        var params = new URLSearchParams(window.location.search || '');
-        var qUser = params.get('user') || params.get('account');
-        if (qUser && String(qUser).trim()) {
-          return String(qUser).trim().toLowerCase();
+        if (window.localStorage) {
+          return window.localStorage.getItem(key);
         }
-      } catch (e) {}
-
-      if (window.name && String(window.name).trim()) {
-        try {
-          var parsedWinName = JSON.parse(window.name);
-          if (parsedWinName && typeof parsedWinName === 'object') {
-            if (parsedWinName.user) return String(parsedWinName.user).trim().toLowerCase();
-            if (parsedWinName.username) return String(parsedWinName.username).trim().toLowerCase();
-          }
-        } catch (e) {}
+      } catch (e) {
+        localStorageAvailable = false;
       }
-
-      return 'session';
+      return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
     }
 
-    var currentAccountKey = resolveAccountKey();
-
-    /* ================= STOCKAGE EN MEMOIRE UNIQUEMENT (PAS DE LOCALSTORAGE / SESSIONSTORAGE) ================= */
-    var accountMemoryStore = {};
-
-    function getCurrentAccountBucket() {
-      if (!Object.prototype.hasOwnProperty.call(accountMemoryStore, currentAccountKey)) {
-        accountMemoryStore[currentAccountKey] = {
-          notes: [],
-          categories: []
-        };
+    function writeStorage(key, value) {
+      memoryStore[key] = value;
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(key, value);
+          localStorageAvailable = true;
+          return true;
+        }
+      } catch (e) {
+        localStorageAvailable = false;
       }
-      return accountMemoryStore[currentAccountKey];
+      return false;
     }
 
-    /* ================= CONSTANTES &amp; ETAT INITIAL VIDE ================= */
+    /* ================= CONSTANTES & ETAT INITIAL VIDE ================= */
+    var STORAGE_KEY_NOTES = 'noteflow_pro_clean_notes_v1';
+    var STORAGE_KEY_CATS = 'noteflow_pro_clean_cats_v1';
+
     var PRIORITY_META = {
-      4: { label: 'Critique', sub: 'Urgent &amp; Important', badgeClass: 'badge-p4', color: '#dc2626' },
+      4: { label: 'Critique', sub: 'Urgent & Important', badgeClass: 'badge-p4', color: '#dc2626' },
       3: { label: 'Haute', sub: 'Urgent', badgeClass: 'badge-p3', color: '#ea580c' },
       2: { label: 'Moyenne', sub: 'Important', badgeClass: 'badge-p2', color: '#2563eb' },
       1: { label: 'Basse', sub: 'Standard', badgeClass: 'badge-p1', color: '#64748b' }
@@ -1393,10 +1387,6 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
-    }
-
-    function escapeJsSingleQuoted(str) {
-      return escapeHtml(str).replace(/\/g, '\\').replace(/'/g, '&#39;');
     }
 
     function formatDateShort(iso) {
@@ -1459,27 +1449,42 @@
       } catch (e) {}
     }
 
-    /* ================= GESTION EN MEMOIRE (SANS STOCKAGE LOCAL) ================= */
+    /* ================= PERSISTANCE ================= */
     function saveData() {
-      var bucket = getCurrentAccountBucket();
-      bucket.notes = appState.notes.slice();
-      bucket.categories = appState.categories.slice();
-
+      writeStorage(STORAGE_KEY_NOTES, JSON.stringify(appState.notes));
+      writeStorage(STORAGE_KEY_CATS, JSON.stringify(appState.categories));
       var statusEl = document.getElementById('storageStatus');
-      var acctLabel = currentAccountKey && currentAccountKey !== 'session' ? ' (@' + currentAccountKey + ')' : '';
       if (statusEl) {
-        statusEl.textContent = 'Mémoire uniquement · Sans stockage local' + acctLabel;
+        if (appState.notes.length === 0 && appState.categories.length === 0) {
+          statusEl.textContent = 'Espace vide · Prêt';
+        } else {
+          statusEl.textContent = localStorageAvailable
+            ? 'Sauvegarde locale active'
+            : 'Mode mémoire (exportez en .json)';
+        }
       }
     }
 
     function loadData() {
-      var bucket = getCurrentAccountBucket();
-      appState.categories = Array.isArray(bucket.categories) ? bucket.categories.slice() : [];
-      appState.notes = Array.isArray(bucket.notes) ? bucket.notes.slice() : [];
+      try {
+        var rawCats = readStorage(STORAGE_KEY_CATS);
+        var parsedCats = rawCats ? JSON.parse(rawCats) : [];
+        appState.categories = Array.isArray(parsedCats) ? parsedCats : [];
+      } catch (e) {
+        appState.categories = [];
+      }
+
+      try {
+        var rawNotes = readStorage(STORAGE_KEY_NOTES);
+        var parsedNotes = rawNotes ? JSON.parse(rawNotes) : [];
+        appState.notes = Array.isArray(parsedNotes) ? parsedNotes : [];
+      } catch (e) {
+        appState.notes = [];
+      }
       saveData();
     }
 
-    /* ================= TRI &amp; FILTRAGE ================= */
+    /* ================= TRI & FILTRAGE ================= */
     function sortNotesByUrgency(list, mode) {
       var sortMode = mode || 'priority';
       return list.slice().sort(function (a, b) {
@@ -1523,7 +1528,7 @@
       return sortNotesByUrgency(filtered, appState.currentView === 'reminders' ? 'reminder' : 'priority');
     }
 
-    /* ================= NAVIGATION &amp; SIDEBAR MOBILE ================= */
+    /* ================= NAVIGATION & SIDEBAR MOBILE ================= */
     window.openMobileSidebar = function () {
       var sb = document.getElementById('sidebar');
       var ov = document.getElementById('sidebarOverlay');
@@ -1576,13 +1581,6 @@
     }
 
     function renderSidebar() {
-      var subEl = document.getElementById('accountSubLabel');
-      if (subEl) {
-        subEl.textContent = currentAccountKey && currentAccountKey !== 'session'
-          ? 'Session · @' + currentAccountKey
-          : 'Session active';
-      }
-
       var total = appState.notes.length;
       var favs = appState.notes.filter(function (n) { return n.favorite; }).length;
       var rems = appState.notes.filter(function (n) { return Boolean(n.reminder); }).length;
@@ -1604,18 +1602,17 @@
         catContainer.innerHTML = appState.categories.map(function (cat) {
           var count = appState.notes.filter(function (n) { return n.category === cat; }).length;
           var isActive = appState.currentView === 'category:' + cat;
-          var safeCatCall = escapeJsSingleQuoted('category:' + cat);
-          var safeCatDel = escapeJsSingleQuoted(cat);
+          var safeCatAttr = escapeHtml(cat).replace(/'/g, '&#39;');
           return (
             '<div class="nav-item-row">' +
-              '<button type="button" class="nav-item ' + (isActive ? 'active' : '') + '" onclick="switchView('' + safeCatCall + '')">' +
+              '<button type="button" class="nav-item ' + (isActive ? 'active' : '') + '" onclick="switchView(\'category:' + safeCatAttr + '\')">' +
                 '<span class="nav-item-left">' +
                   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>' +
                   '<span class="nav-item-label">' + escapeHtml(cat) + '</span>' +
                 '</span>' +
                 '<span class="nav-badge">' + count + '</span>' +
               '</button>' +
-              '<button type="button" class="btn-del-cat" onclick="askDeleteCategory('' + safeCatDel + '')" title="Supprimer cette catégorie">✕</button>' +
+              '<button type="button" class="btn-del-cat" onclick="askDeleteCategory(\'' + safeCatAttr + '\')" title="Supprimer cette catégorie">✕</button>' +
             '</div>'
           );
         }).join('');
@@ -1681,9 +1678,9 @@
         tableRows = ranked.map(function (n) {
           var meta = PRIORITY_META[Number(n.priority)] || PRIORITY_META[1];
           var rem = getReminderStatus(n);
-          var safeId = escapeJsSingleQuoted(n.id);
+          var safeId = escapeHtml(n.id);
           return (
-            '<tr onclick="openNoteModal('' + safeId + '')">' +
+            '<tr onclick="openNoteModal(\'' + safeId + '\')">' +
               '<td><span class="badge ' + meta.badgeClass + '"><span class="badge-dot"></span>' + meta.label + '</span></td>' +
               '<td>' +
                 '<span class="td-note-title">' + escapeHtml(n.title || 'Sans titre') + '</span>' +
@@ -1692,10 +1689,10 @@
               '<td>' + (n.category ? '<span class="cat-pill">' + escapeHtml(n.category) + '</span>' : '<span style="color:#cbd5e1; font-size:12px;">Non classée</span>') + '</td>' +
               '<td>' + (rem ? '<span class="reminder-pill ' + rem.state + '">' + escapeHtml(rem.label) + '</span>' : '<span style="color:#cbd5e1; font-size:12px;">—</span>') + '</td>' +
               '<td style="text-align:right; white-space:nowrap;">' +
-                '<button type="button" class="icon-btn ' + (n.favorite ? 'fav-active' : '') + '" onclick="event.stopPropagation(); toggleFavorite('' + safeId + '')" title="Favori">' +
+                '<button type="button" class="icon-btn ' + (n.favorite ? 'fav-active' : '') + '" onclick="event.stopPropagation(); toggleFavorite(\'' + safeId + '\')" title="Favori">' +
                   '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (n.favorite ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' +
                 '</button>' +
-                '<button type="button" class="icon-btn danger" onclick="event.stopPropagation(); askDeleteNote('' + safeId + '')" title="Supprimer">' +
+                '<button type="button" class="icon-btn danger" onclick="event.stopPropagation(); askDeleteNote(\'' + safeId + '\')" title="Supprimer">' +
                   '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>' +
                 '</button>' +
               '</td>' +
@@ -1715,14 +1712,14 @@
       if (upcoming.length > 0) {
         upcomingHtml = upcoming.map(function (n) {
           var rem = getReminderStatus(n);
-          var safeId = escapeJsSingleQuoted(n.id);
+          var safeId = escapeHtml(n.id);
           return (
-            '<div class="upcoming-item" onclick="openNoteModal('' + safeId + '')">' +
+            '<div class="upcoming-item" onclick="openNoteModal(\'' + safeId + '\')">' +
               '<div style="min-width:0;">' +
                 '<div style="font-size:13.5px; font-weight:600; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(n.title || 'Sans titre') + '</div>' +
                 '<div class="reminder-pill ' + rem.state + '" style="margin-top:3px;">' + escapeHtml(rem.label) + '</div>' +
               '</div>' +
-              '<button type="button" class="btn btn-secondary" style="padding:4px 8px; font-size:11.5px;" onclick="event.stopPropagation(); clearReminder('' + safeId + '')">Terminé</button>' +
+              '<button type="button" class="btn btn-secondary" style="padding:4px 8px; font-size:11.5px;" onclick="event.stopPropagation(); clearReminder(\'' + safeId + '\')">Terminé</button>' +
             '</div>'
           );
         }).join('');
@@ -1764,7 +1761,7 @@
                 '<div class="panel-subtitle">Vue consolidée des notes triées selon leur niveau de priorité</div>' +
               '</div>' +
               '<select class="sort-select" onchange="changeDashboardSort(this.value)">' +
-                '<option value="priority"' + (appState.dashboardSort === 'priority' ? ' selected' : '') + '>Tri : Urgence &amp; Importance</option>' +
+                '<option value="priority"' + (appState.dashboardSort === 'priority' ? ' selected' : '') + '>Tri : Urgence & Importance</option>' +
                 '<option value="reminder"' + (appState.dashboardSort === 'reminder' ? ' selected' : '') + '>Tri : Prochain rappel</option>' +
                 '<option value="updated"' + (appState.dashboardSort === 'updated' ? ' selected' : '') + '>Tri : Dernière modification</option>' +
               '</select>' +
@@ -1821,7 +1818,7 @@
 
       var pillsHtml = pills.map(function (p) {
         return (
-          '<button type="button" class="filter-pill ' + (appState.priorityFilter === p.val ? 'active' : '') + '" onclick="setPriorityFilter('' + p.val + '')">' +
+          '<button type="button" class="filter-pill ' + (appState.priorityFilter === p.val ? 'active' : '') + '" onclick="setPriorityFilter(\'' + p.val + '\')">' +
             p.label +
           '</button>'
         );
@@ -1832,16 +1829,16 @@
         cardsHtml = '<div class="notes-grid">' + notes.map(function (n) {
           var meta = PRIORITY_META[Number(n.priority)] || PRIORITY_META[1];
           var rem = getReminderStatus(n);
-          var safeId = escapeJsSingleQuoted(n.id);
+          var safeId = escapeHtml(n.id);
           return (
-            '<article class="note-card" onclick="openNoteModal('' + safeId + '')">' +
+            '<article class="note-card" onclick="openNoteModal(\'' + safeId + '\')">' +
               '<div class="note-card-top">' +
                 '<span class="badge ' + meta.badgeClass + '"><span class="badge-dot"></span>' + meta.label + '</span>' +
                 '<div class="note-card-actions">' +
-                  '<button type="button" class="icon-btn ' + (n.favorite ? 'fav-active' : '') + '" onclick="event.stopPropagation(); toggleFavorite('' + safeId + '')" title="Favori">' +
+                  '<button type="button" class="icon-btn ' + (n.favorite ? 'fav-active' : '') + '" onclick="event.stopPropagation(); toggleFavorite(\'' + safeId + '\')" title="Favori">' +
                     '<svg width="16" height="16" viewBox="0 0 24 24" fill="' + (n.favorite ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' +
                   '</button>' +
-                  '<button type="button" class="icon-btn danger" onclick="event.stopPropagation(); askDeleteNote('' + safeId + '')" title="Supprimer">' +
+                  '<button type="button" class="icon-btn danger" onclick="event.stopPropagation(); askDeleteNote(\'' + safeId + '\')" title="Supprimer">' +
                     '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>' +
                   '</button>' +
                 '</div>' +
@@ -2019,7 +2016,7 @@
       renderAll();
     };
 
-    /* ================= ACTIONS SUR NOTES &amp; CATEGORIES ================= */
+    /* ================= ACTIONS SUR NOTES & CATEGORIES ================= */
     window.toggleFavorite = function (id) {
       for (var i = 0; i < appState.notes.length; i++) {
         if (appState.notes[i].id === id) {
@@ -2149,7 +2146,7 @@
     window.askResetAll = function () {
       openConfirmModal(
         'Tout remettre à zéro',
-        'Voulez-vous effacer toutes les notes et catégories de cette session pour repartir sur un espace vierge ?',
+        'Voulez-vous effacer toutes les notes et catégories pour repartir sur un espace vierge ?',
         function () {
           appState.notes = [];
           appState.categories = [];
@@ -2160,7 +2157,7 @@
           if (searchEl) searchEl.value = '';
           saveData();
           renderAll();
-          showToast('Toutes les données de la session ont été remises à zéro.');
+          showToast('Toutes les données ont été remises à zéro.');
         }
       );
     };
@@ -2173,7 +2170,7 @@
       }
     };
 
-    /* ================= EXPORT &amp; IMPORT ================= */
+    /* ================= EXPORT & IMPORT MULTI-APPAREILS ================= */
     function downloadFile(filename, content, mimeType) {
       try {
         var blob = new Blob([content], { type: mimeType });
@@ -2193,13 +2190,12 @@
     window.exportAllNotes = function () {
       var payload = {
         app: 'NoteFlow Pro',
-        account: currentAccountKey,
         exportedAt: new Date().toISOString(),
         categories: appState.categories,
         notes: appState.notes
       };
       var dateStamp = new Date().toISOString().slice(0, 10);
-      downloadFile('noteflow-sauvegarde-' + currentAccountKey + '-' + dateStamp + '.json', JSON.stringify(payload, null, 2), 'application/json');
+      downloadFile('noteflow-sauvegarde-' + dateStamp + '.json', JSON.stringify(payload, null, 2), 'application/json');
       showToast('Sauvegarde exportée (' + appState.notes.length + ' note(s)).');
     };
 
@@ -2361,19 +2357,19 @@
 
       var container = document.getElementById('toastContainer');
       if (!container) return;
-      var safeId = escapeJsSingleQuoted(note.id);
+      var safeId = escapeHtml(note.id);
       var el = document.createElement('div');
       el.className = 'toast reminder-toast';
       el.innerHTML =
         '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">' +
           '<strong style="color:#dc2626; font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">Rappel arrivé à échéance</strong>' +
-          '<button type="button" class="icon-btn" onclick="this.closest('.toast').remove()" style="padding:2px;">✕</button>' +
+          '<button type="button" class="icon-btn" onclick="this.closest(\'.toast\').remove()" style="padding:2px;">✕</button>' +
         '</div>' +
         '<div style="font-weight:700; font-size:14px; margin-bottom:4px;">' + escapeHtml(note.title) + '</div>' +
         '<div style="font-size:12px; color:#64748b; margin-bottom:10px;">' + escapeHtml(note.category || 'Non classée') + ' · ' + formatDateTime(note.reminder) + '</div>' +
         '<div style="display:flex; gap:8px;">' +
-          '<button type="button" class="btn btn-primary" onclick="this.closest('.toast').remove(); openNoteModal('' + safeId + '')" style="padding:5px 10px; font-size:12px;">Ouvrir</button>' +
-          '<button type="button" class="btn btn-secondary" onclick="this.closest('.toast').remove(); clearReminder('' + safeId + '')" style="padding:5px 10px; font-size:12px;">Marquer terminé</button>' +
+          '<button type="button" class="btn btn-primary" onclick="this.closest(\'.toast\').remove(); openNoteModal(\'' + safeId + '\')" style="padding:5px 10px; font-size:12px;">Ouvrir</button>' +
+          '<button type="button" class="btn btn-secondary" onclick="this.closest(\'.toast\').remove(); clearReminder(\'' + safeId + '\')" style="padding:5px 10px; font-size:12px;">Marquer terminé</button>' +
         '</div>';
       container.appendChild(el);
     }
@@ -2399,7 +2395,7 @@
       }
     }
 
-    /* ================= RACCOURCIS CLAVIER &amp; DEMARRAGE ================= */
+    /* ================= RACCOURCIS CLAVIER & DEMARRAGE ================= */
     document.addEventListener('keydown', function (e) {
       var editorOpen = document.getElementById('editorBackdrop').style.display === 'flex';
       var catOpen = document.getElementById('categoryBackdrop').style.display === 'flex';
