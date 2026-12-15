@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NoteFlow Pro — Gestionnaire de Notes & Priorités</title>
   <style>
+    /* ================= DESIGN TOKENS & THEME ================= */
     :root {
       --bg-app: #f8fafc;
       --bg-sidebar: #0f172a;
@@ -34,14 +35,18 @@
       --radius-lg: 14px;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
       --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-      --shadow-lg: 0 12px 30px rgba(15, 23, 42, 0.16);
+      --shadow-lg: 0 12px 30px rgba(15, 23, 42, 0.18);
       --sidebar-width: 265px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg-app);
       color: var(--text-main);
       height: 100vh;
@@ -113,6 +118,7 @@
       color: #94a3b8;
       cursor: pointer;
       padding: 4px;
+      border-radius: 6px;
     }
 
     .sidebar-actions {
@@ -133,10 +139,16 @@
       justify-content: center;
       gap: 8px;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: background 0.15s, transform 0.1s;
     }
 
-    .btn-new-note:hover { background: var(--primary-hover); }
+    .btn-new-note:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-new-note:active {
+      transform: scale(0.99);
+    }
 
     .sidebar-nav {
       flex: 1;
@@ -166,7 +178,11 @@
       padding: 2px 6px;
       border-radius: 4px;
     }
-    .btn-add-cat:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+    .btn-add-cat:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
 
     .nav-item {
       width: 100%;
@@ -505,7 +521,9 @@
       vertical-align: middle;
     }
 
-    .priority-table tr:last-child td { border-bottom: none; }
+    .priority-table tr:last-child td {
+      border-bottom: none;
+    }
 
     .priority-table tbody tr {
       cursor: pointer;
@@ -634,8 +652,13 @@
       cursor: pointer;
     }
 
-    .upcoming-item:hover { background: var(--bg-app); }
-    .upcoming-item:last-child { border-bottom: none; }
+    .upcoming-item:hover {
+      background: var(--bg-app);
+    }
+
+    .upcoming-item:last-child {
+      border-bottom: none;
+    }
 
     /* ================= NOTES GRID VIEW ================= */
     .toolbar-filters {
@@ -665,8 +688,16 @@
       transition: all 0.15s;
     }
 
-    .filter-pill:hover { border-color: var(--border-strong); color: var(--text-main); }
-    .filter-pill.active { background: var(--text-main); color: #fff; border-color: var(--text-main); }
+    .filter-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .filter-pill.active {
+      background: var(--text-main);
+      color: #fff;
+      border-color: var(--text-main);
+    }
 
     .notes-grid {
       display: grid;
@@ -710,7 +741,7 @@
     .icon-btn {
       background: transparent;
       border: none;
-      padding: 5px;
+      padding: 6px;
       border-radius: 6px;
       cursor: pointer;
       color: var(--text-muted);
@@ -720,9 +751,19 @@
       transition: background 0.15s, color 0.15s;
     }
 
-    .icon-btn:hover { background: var(--bg-subtle); color: var(--text-main); }
-    .icon-btn.fav-active { color: var(--star); }
-    .icon-btn.danger:hover { background: #fef2f2; color: var(--danger); }
+    .icon-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .icon-btn.fav-active {
+      color: var(--star);
+    }
+
+    .icon-btn.danger:hover {
+      background: #fef2f2;
+      color: var(--danger);
+    }
 
     .note-card-title {
       font-size: 15.5px;
@@ -753,20 +794,22 @@
       gap: 8px;
     }
 
-    /* ================= EDITOR MODAL / VIEW ================= */
+    /* ================= EDITOR MODAL ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.58);
       backdrop-filter: blur(2px);
-      z-index: 60;
+      z-index: 1000;
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
     }
 
-    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open {
+      display: flex !important;
+    }
 
     .editor-modal {
       background: var(--bg-surface);
@@ -778,6 +821,8 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      position: relative;
+      z-index: 1001;
     }
 
     .editor-header {
@@ -814,15 +859,24 @@
 
     .editor-title-input {
       width: 100%;
-      border: none;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 4px 2px;
       outline: none;
       font-size: 22px;
       font-weight: 700;
       color: var(--text-main);
       letter-spacing: -0.02em;
+      background: transparent;
     }
 
-    .editor-title-input::placeholder { color: #94a3b8; }
+    .editor-title-input:focus {
+      border-bottom-color: var(--primary);
+    }
+
+    .editor-title-input::placeholder {
+      color: #94a3b8;
+    }
 
     .editor-meta-grid {
       display: grid;
@@ -859,11 +913,13 @@
       outline: none;
     }
 
-    .meta-input:focus { border-color: var(--primary); }
+    .meta-input:focus {
+      border-color: var(--primary);
+    }
 
     .editor-textarea {
       width: 100%;
-      min-height: 260px;
+      min-height: 240px;
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 14px 16px;
@@ -875,7 +931,9 @@
       outline: none;
     }
 
-    .editor-textarea:focus { border-color: var(--primary); }
+    .editor-textarea:focus {
+      border-color: var(--primary);
+    }
 
     .editor-footer {
       padding: 14px 22px;
@@ -906,21 +964,41 @@
       transition: all 0.15s;
     }
 
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
 
-    .btn-secondary { background: #fff; border-color: var(--border); color: var(--text-main); }
-    .btn-secondary:hover { background: var(--bg-subtle); }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
 
-    .btn-danger { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
-    .btn-danger:hover { background: #fee2e2; }
+    .btn-secondary {
+      background: #fff;
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-danger {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
 
     /* ================= TOASTS & REMINDERS ================= */
     .toast-container {
       position: fixed;
       bottom: 20px;
       right: 20px;
-      z-index: 90;
+      z-index: 1100;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -993,53 +1071,71 @@
         top: 0;
         transform: translateX(-100%);
       }
-      .sidebar.open { transform: translateX(0); }
-      .sidebar-overlay.open { display: block; }
-      .btn-menu, .btn-close-sidebar { display: inline-flex; }
-      .search-box { width: 170px; }
-      .topbar { padding: 0 14px; }
-      .content-area { padding: 16px; }
-      .editor-meta-grid { grid-template-columns: 1fr; }
-      .hide-mobile { display: none; }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-overlay.open {
+        display: block;
+      }
+      .btn-menu,
+      .btn-close-sidebar {
+        display: inline-flex;
+      }
+      .search-box {
+        width: 155px;
+      }
+      .topbar {
+        padding: 0 14px;
+      }
+      .content-area {
+        padding: 16px;
+      }
+      .editor-meta-grid {
+        grid-template-columns: 1fr;
+      }
+      .hide-mobile {
+        display: none;
+      }
     }
   </style>
 </head>
 <body>
 
+  <!-- Mobile sidebar backdrop -->
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
   <!-- ================= SIDEBAR ================= -->
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="brand-left">
-        <div class="brand-logo">N</div>
+        <div class="brand-logo" aria-hidden="true">N</div>
         <div>
           <div class="brand-title">NoteFlow Pro</div>
           <span class="brand-sub">Espace de travail</span>
         </div>
       </div>
-      <button class="btn-close-sidebar" id="btnCloseSidebar" aria-label="Fermer le menu">
+      <button type="button" class="btn-close-sidebar" id="btnCloseSidebar" aria-label="Fermer le menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
 
     <div class="sidebar-actions">
-      <button class="btn-new-note" id="btnNewNote">
+      <button type="button" class="btn-new-note" id="btnNewNote">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         Nouvelle note
       </button>
     </div>
 
-    <nav class="sidebar-nav">
+    <nav class="sidebar-nav" aria-label="Navigation principale">
       <div class="nav-section-label">Vues principales</div>
-      <button class="nav-item active" data-view="dashboard">
+      <button type="button" class="nav-item active" data-view="dashboard">
         <span class="nav-item-left">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
           <span class="nav-item-label">Tableau de bord</span>
         </span>
       </button>
 
-      <button class="nav-item" data-view="all">
+      <button type="button" class="nav-item" data-view="all">
         <span class="nav-item-left">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           <span class="nav-item-label">Toutes les notes</span>
@@ -1047,7 +1143,7 @@
         <span class="nav-badge" id="countAll">0</span>
       </button>
 
-      <button class="nav-item" data-view="favorites">
+      <button type="button" class="nav-item" data-view="favorites">
         <span class="nav-item-left">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           <span class="nav-item-label">Favoris</span>
@@ -1055,7 +1151,7 @@
         <span class="nav-badge" id="countFav">0</span>
       </button>
 
-      <button class="nav-item" data-view="reminders">
+      <button type="button" class="nav-item" data-view="reminders">
         <span class="nav-item-left">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           <span class="nav-item-label">Rappels</span>
@@ -1065,26 +1161,26 @@
 
       <div class="nav-section-label">
         <span>Catégories</span>
-        <button class="btn-add-cat" id="btnAddCategory" title="Créer une catégorie">+</button>
+        <button type="button" class="btn-add-cat" id="btnAddCategory" title="Créer une catégorie">+</button>
       </div>
       <div id="categoryNavList"></div>
     </nav>
 
     <div class="sidebar-footer">
       <div class="sidebar-footer-row">
-        <button class="btn-sidebar-sec" id="btnImportTrigger" title="Importer un fichier JSON, TXT ou MD depuis votre téléphone ou ordinateur">
+        <button type="button" class="btn-sidebar-sec" id="btnImportTrigger" title="Importer un fichier JSON, TXT ou MD depuis votre téléphone ou ordinateur">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           Importer
         </button>
-        <button class="btn-sidebar-sec" id="btnExportAll" title="Exporter toutes vos notes en sauvegarde JSON">
+        <button type="button" class="btn-sidebar-sec" id="btnExportAll" title="Exporter toutes vos notes en sauvegarde JSON">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Exporter
         </button>
       </div>
-      <button class="btn-sidebar-sec" id="btnResetDemo" title="Réinitialiser avec les notes d'exemple">
+      <button type="button" class="btn-sidebar-sec" id="btnResetDemo" title="Réinitialiser avec les notes d'exemple">
         Réinitialiser exemples
       </button>
-      <div class="storage-status" id="storageStatus">Stockage local actif</div>
+      <div class="storage-status" id="storageStatus">Sauvegarde navigateur active</div>
       <input type="file" id="fileImportInput" accept=".json,.txt,.md,text/plain,text/markdown,application/json" multiple hidden />
     </div>
   </aside>
@@ -1093,7 +1189,7 @@
   <div class="main-wrapper">
     <header class="topbar">
       <div class="topbar-left">
-        <button class="btn-menu" id="btnMenu" aria-label="Ouvrir le menu">
+        <button type="button" class="btn-menu" id="btnMenu" aria-label="Ouvrir le menu">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
         <h1 class="view-title" id="viewTitle">Tableau de bord</h1>
@@ -1102,9 +1198,9 @@
       <div class="topbar-right">
         <div class="search-box">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" class="search-input" id="searchInput" placeholder="Rechercher une note..." />
+          <input type="search" class="search-input" id="searchInput" placeholder="Rechercher une note..." />
         </div>
-        <button class="btn-icon-top" id="btnEnableNotif" title="Activer les notifications système pour les rappels">
+        <button type="button" class="btn-icon-top" id="btnEnableNotif" title="Activer les notifications système pour les rappels">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           <span class="hide-mobile" id="notifLabel">Alertes</span>
         </button>
@@ -1122,13 +1218,13 @@
           <span id="editorStatusText">Nouvelle note</span>
         </div>
         <div class="editor-header-right">
-          <button class="icon-btn" id="btnEditorFav" title="Ajouter / Retirer des favoris">
+          <button type="button" class="icon-btn" id="btnEditorFav" title="Ajouter / Retirer des favoris">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           </button>
-          <button class="btn btn-secondary" id="btnExportSingle" style="padding:6px 10px; font-size:12.5px;" title="Exporter cette note en fichier texte (.md)">
+          <button type="button" class="btn btn-secondary" id="btnExportSingle" style="padding:6px 10px; font-size:12.5px;" title="Exporter cette note en fichier texte (.md)">
             Exporter .md
           </button>
-          <button class="icon-btn" id="btnCloseEditor" aria-label="Fermer">
+          <button type="button" class="icon-btn" id="btnCloseEditor" aria-label="Fermer">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
@@ -1162,10 +1258,10 @@
 
       <div class="editor-footer">
         <div class="editor-stats" id="editorStats">0 mot · 0 caractère</div>
-        <div style="display:flex; gap:8px;">
-          <button class="btn btn-danger" id="btnDeleteNote" style="display:none;">Supprimer</button>
-          <button class="btn btn-secondary" id="btnCancelNote">Annuler</button>
-          <button class="btn btn-primary" id="btnSaveNote">Enregistrer</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-danger" id="btnDeleteNote" style="display:none;">Supprimer</button>
+          <button type="button" class="btn btn-secondary" id="btnCancelNote">Annuler</button>
+          <button type="button" class="btn btn-primary" id="btnSaveNote">Enregistrer</button>
         </div>
       </div>
     </div>
@@ -1179,6 +1275,7 @@
       'use strict';
 
       /* ================= SAFE STORAGE WRAPPER ================= */
+      // Provides resilient persistence with an in-memory fallback when localStorage is restricted.
       const memoryStore = {};
       let localStorageAvailable = true;
 
@@ -1239,11 +1336,11 @@
       function escapeHtml(str) {
         if (str === null || str === undefined) return '';
         return String(str)
-          .replace(/&/g, '&')
-          .replace(/</g, '<')
-          .replace(/>/g, '>')
-          .replace(/"/g, '"')
-          .replace(/'/g, ''');
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
       function formatDateShort(iso) {
@@ -1466,7 +1563,7 @@
           const count = state.notes.filter(n => n.category === cat).length;
           const isActive = state.currentView === 'category:' + cat;
           return `
-            <button class="nav-item ${isActive ? 'active' : ''}" data-view="category:${escapeHtml(cat)}">
+            <button type="button" class="nav-item ${isActive ? 'active' : ''}" data-view="category:${escapeHtml(cat)}">
               <span class="nav-item-left">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
                 <span class="nav-item-label">${escapeHtml(cat)}</span>
@@ -1550,10 +1647,10 @@
                     }
                   </td>
                   <td style="text-align:right; white-space:nowrap;">
-                    <button class="icon-btn ${n.favorite ? 'fav-active' : ''}" data-action="fav" data-id="${escapeHtml(n.id)}" title="Favori">
+                    <button type="button" class="icon-btn ${n.favorite ? 'fav-active' : ''}" data-action="fav" data-id="${escapeHtml(n.id)}" title="Favori">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="${n.favorite ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                     </button>
-                    <button class="icon-btn danger" data-action="delete" data-id="${escapeHtml(n.id)}" title="Supprimer">
+                    <button type="button" class="icon-btn danger" data-action="delete" data-id="${escapeHtml(n.id)}" title="Supprimer">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
                     </button>
                   </td>
@@ -1571,7 +1668,7 @@
                     <div style="font-size:13.5px; font-weight:600; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(n.title || 'Sans titre')}</div>
                     <div class="reminder-pill ${rem.state}" style="margin-top:3px;">${escapeHtml(rem.label)}</div>
                   </div>
-                  <button class="btn btn-secondary" style="padding:4px 8px; font-size:11.5px;" data-action="clear-rem" data-id="${escapeHtml(n.id)}" title="Marquer le rappel comme traité">Terminé</button>
+                  <button type="button" class="btn btn-secondary" style="padding:4px 8px; font-size:11.5px;" data-action="clear-rem" data-id="${escapeHtml(n.id)}" title="Marquer le rappel comme traité">Terminé</button>
                 </div>
               `;
             }).join('')
@@ -1678,7 +1775,7 @@
         ];
 
         const pillsHtml = pills.map(p => `
-          <button class="filter-pill ${state.priorityFilter === p.val ? 'active' : ''}" data-priority-filter="${p.val}">
+          <button type="button" class="filter-pill ${state.priorityFilter === p.val ? 'active' : ''}" data-priority-filter="${p.val}">
             ${p.label}
           </button>
         `).join('');
@@ -1694,10 +1791,10 @@
                       <span class="badge-dot"></span>${meta.label}
                     </span>
                     <div class="note-card-actions">
-                      <button class="icon-btn ${n.favorite ? 'fav-active' : ''}" data-action="fav" data-id="${escapeHtml(n.id)}" title="Favori">
+                      <button type="button" class="icon-btn ${n.favorite ? 'fav-active' : ''}" data-action="fav" data-id="${escapeHtml(n.id)}" title="Favori">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="${n.favorite ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                       </button>
-                      <button class="icon-btn danger" data-action="delete" data-id="${escapeHtml(n.id)}" title="Supprimer">
+                      <button type="button" class="icon-btn danger" data-action="delete" data-id="${escapeHtml(n.id)}" title="Supprimer">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
                       </button>
                     </div>
@@ -1717,7 +1814,7 @@
           : `<div class="panel"><div class="empty-state">
               <h3>Aucune note trouvée</h3>
               <p>Modifiez vos filtres ou créez une nouvelle note.</p>
-              <button class="btn btn-primary" id="btnEmptyCreate">Créer une note</button>
+              <button type="button" class="btn btn-primary" id="btnEmptyCreate">Créer une note</button>
             </div></div>`;
 
         container.innerHTML = `
@@ -1742,6 +1839,7 @@
       /* ================= EDITOR OPERATIONS ================= */
       function populateCategorySelect(selectedCat) {
         const select = document.getElementById('noteCategoryInput');
+        if (!select) return;
         if (selectedCat && !state.categories.includes(selectedCat)) {
           state.categories.push(selectedCat);
           saveData();
@@ -1754,19 +1852,26 @@
 
       function updateEditorFavIcon() {
         const btn = document.getElementById('btnEditorFav');
+        if (!btn) return;
         btn.classList.toggle('fav-active', state.editorFav);
         const poly = btn.querySelector('polygon');
         if (poly) poly.setAttribute('fill', state.editorFav ? 'currentColor' : 'none');
       }
 
       function updateEditorStats() {
-        const text = document.getElementById('noteContentInput').value;
+        const textarea = document.getElementById('noteContentInput');
+        const stats = document.getElementById('editorStats');
+        if (!textarea || !stats) return;
+        const text = textarea.value;
         const words = text.trim() ? text.trim().split(/\s+/).length : 0;
         const chars = text.length;
-        document.getElementById('editorStats').textContent = `${words} mot${words > 1 ? 's' : ''} · ${chars} caractère${chars > 1 ? 's' : ''}`;
+        stats.textContent = `${words} mot${words > 1 ? 's' : ''} · ${chars} caractère${chars > 1 ? 's' : ''}`;
       }
 
       function openEditor(noteId) {
+        const backdrop = document.getElementById('editorBackdrop');
+        if (!backdrop) return;
+
         state.editingNoteId = noteId;
         const note = noteId ? state.notes.find(n => n.id === noteId) : null;
 
@@ -1791,12 +1896,17 @@
         document.getElementById('btnExportSingle').style.display = note ? 'inline-flex' : 'none';
 
         updateEditorStats();
-        document.getElementById('editorBackdrop').classList.add('open');
-        setTimeout(() => document.getElementById('noteTitleInput').focus(), 60);
+        backdrop.classList.add('open');
+
+        setTimeout(() => {
+          const titleInput = document.getElementById('noteTitleInput');
+          if (titleInput) titleInput.focus();
+        }, 50);
       }
 
       function closeEditor() {
-        document.getElementById('editorBackdrop').classList.remove('open');
+        const backdrop = document.getElementById('editorBackdrop');
+        if (backdrop) backdrop.classList.remove('open');
         state.editingNoteId = null;
       }
 
@@ -1856,12 +1966,11 @@
       function deleteNoteById(id) {
         const target = state.notes.find(n => n.id === id);
         if (!target) return;
-        if (!confirm(`Supprimer définitivement la note « ${target.title || 'Sans titre'} » ?`)) return;
         state.notes = state.notes.filter(n => n.id !== id);
         saveData();
         if (state.editingNoteId === id) closeEditor();
         renderAll();
-        showToast('Note supprimée.');
+        showToast(`Note « ${target.title || 'Sans titre'} » supprimée.`);
       }
 
       function toggleFavorite(id) {
@@ -1884,15 +1993,19 @@
 
       /* ================= EXPORT & IMPORT ================= */
       function downloadFile(filename, content, mimeType) {
-        const blob = new Blob([content], { type: mimeType });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        try {
+          const blob = new Blob([content], { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (_) {
+          showToast('Export impossible dans ce contexte de navigateur.');
+        }
       }
 
       function exportAllNotes() {
@@ -2048,13 +2161,13 @@
         el.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
             <strong style="color:#dc2626; font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">Rappel arrivé à échéance</strong>
-            <button class="icon-btn" data-close-toast style="padding:2px;">✕</button>
+            <button type="button" class="icon-btn" data-close-toast style="padding:2px;">✕</button>
           </div>
           <div style="font-weight:700; font-size:14px; margin-bottom:4px;">${escapeHtml(note.title)}</div>
           <div style="font-size:12px; color:#64748b; margin-bottom:10px;">${escapeHtml(note.category)} · ${formatDateTime(note.reminder)}</div>
           <div style="display:flex; gap:8px;">
-            <button class="btn btn-primary" data-toast-open style="padding:5px 10px; font-size:12px;">Ouvrir</button>
-            <button class="btn btn-secondary" data-toast-done style="padding:5px 10px; font-size:12px;">Marquer terminé</button>
+            <button type="button" class="btn btn-primary" data-toast-open style="padding:5px 10px; font-size:12px;">Ouvrir</button>
+            <button type="button" class="btn btn-secondary" data-toast-done style="padding:5px 10px; font-size:12px;">Marquer terminé</button>
           </div>
         `;
 
@@ -2097,97 +2210,143 @@
         const sidebar = document.getElementById('sidebar');
         const overlay = document.getElementById('sidebarOverlay');
         const closeSidebar = () => {
-          sidebar.classList.remove('open');
-          overlay.classList.remove('open');
+          if (sidebar) sidebar.classList.remove('open');
+          if (overlay) overlay.classList.remove('open');
         };
 
-        document.getElementById('btnMenu').addEventListener('click', () => {
-          sidebar.classList.add('open');
-          overlay.classList.add('open');
-        });
-        document.getElementById('btnCloseSidebar').addEventListener('click', closeSidebar);
-        overlay.addEventListener('click', closeSidebar);
+        const btnMenu = document.getElementById('btnMenu');
+        if (btnMenu) {
+          btnMenu.addEventListener('click', e => {
+            e.preventDefault();
+            if (sidebar) sidebar.classList.add('open');
+            if (overlay) overlay.classList.add('open');
+          });
+        }
 
-        document.querySelector('.sidebar-nav').addEventListener('click', e => {
-          const btn = e.target.closest('.nav-item');
-          if (!btn) return;
-          state.currentView = btn.getAttribute('data-view');
-          state.priorityFilter = 'all';
-          renderAll();
-          closeSidebar();
-        });
+        const btnCloseSidebar = document.getElementById('btnCloseSidebar');
+        if (btnCloseSidebar) btnCloseSidebar.addEventListener('click', closeSidebar);
+        if (overlay) overlay.addEventListener('click', closeSidebar);
 
-        document.getElementById('btnAddCategory').addEventListener('click', () => {
-          const name = prompt('Nom de la nouvelle catégorie :');
-          if (!name || !name.trim()) return;
-          const clean = name.trim();
-          if (state.categories.includes(clean)) {
-            showToast('Cette catégorie existe déjà.');
-            return;
-          }
-          state.categories.push(clean);
-          saveData();
-          renderSidebar();
-          showToast(`Catégorie « ${clean} » ajoutée.`);
-        });
+        const nav = document.querySelector('.sidebar-nav');
+        if (nav) {
+          nav.addEventListener('click', e => {
+            const btn = e.target.closest('.nav-item');
+            if (!btn) return;
+            state.currentView = btn.getAttribute('data-view');
+            state.priorityFilter = 'all';
+            renderAll();
+            closeSidebar();
+          });
+        }
 
-        document.getElementById('searchInput').addEventListener('input', e => {
-          state.searchQuery = e.target.value;
-          if (state.currentView === 'dashboard') renderDashboard();
-          else renderNotesView();
-        });
+        const btnAddCat = document.getElementById('btnAddCategory');
+        if (btnAddCat) {
+          btnAddCat.addEventListener('click', () => {
+            const name = window.prompt('Nom de la nouvelle catégorie :');
+            if (!name || !name.trim()) return;
+            const clean = name.trim();
+            if (state.categories.includes(clean)) {
+              showToast('Cette catégorie existe déjà.');
+              return;
+            }
+            state.categories.push(clean);
+            saveData();
+            renderSidebar();
+            showToast(`Catégorie « ${clean} » ajoutée.`);
+          });
+        }
 
-        document.getElementById('btnNewNote').addEventListener('click', () => {
-          closeSidebar();
-          openEditor(null);
-        });
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+          searchInput.addEventListener('input', e => {
+            state.searchQuery = e.target.value;
+            if (state.currentView === 'dashboard') renderDashboard();
+            else renderNotesView();
+          });
+        }
 
-        document.getElementById('btnResetDemo').addEventListener('click', () => {
-          if (!confirm('Réinitialiser les notes et catégories avec les exemples par défaut ?')) return;
-          loadData(true);
-          state.currentView = 'dashboard';
-          state.priorityFilter = 'all';
-          renderAll();
-          showToast('Données d\'exemple restaurées.');
-        });
-
-        document.getElementById('contentArea').addEventListener('click', e => {
-          const actionBtn = e.target.closest('[data-action]');
-          if (actionBtn) {
+        const btnNewNote = document.getElementById('btnNewNote');
+        if (btnNewNote) {
+          btnNewNote.addEventListener('click', e => {
+            e.preventDefault();
             e.stopPropagation();
-            const action = actionBtn.getAttribute('data-action');
-            const id = actionBtn.getAttribute('data-id');
-            if (action === 'fav') toggleFavorite(id);
-            else if (action === 'delete') deleteNoteById(id);
-            else if (action === 'clear-rem') clearReminder(id);
-            return;
-          }
+            closeSidebar();
+            openEditor(null);
+          });
+        }
 
-          const openTarget = e.target.closest('[data-open-id]');
-          if (openTarget) {
-            openEditor(openTarget.getAttribute('data-open-id'));
-          }
-        });
+        const btnResetDemo = document.getElementById('btnResetDemo');
+        if (btnResetDemo) {
+          btnResetDemo.addEventListener('click', () => {
+            loadData(true);
+            state.currentView = 'dashboard';
+            state.priorityFilter = 'all';
+            renderAll();
+            showToast('Données d\'exemple restaurées.');
+          });
+        }
 
-        document.getElementById('btnSaveNote').addEventListener('click', saveCurrentNote);
-        document.getElementById('btnCancelNote').addEventListener('click', closeEditor);
-        document.getElementById('btnCloseEditor').addEventListener('click', closeEditor);
-        document.getElementById('btnDeleteNote').addEventListener('click', () => {
-          if (state.editingNoteId) deleteNoteById(state.editingNoteId);
-        });
-        document.getElementById('btnEditorFav').addEventListener('click', () => {
-          state.editorFav = !state.editorFav;
-          updateEditorFavIcon();
-        });
-        document.getElementById('btnExportSingle').addEventListener('click', exportSingleNote);
-        document.getElementById('noteContentInput').addEventListener('input', updateEditorStats);
+        const contentArea = document.getElementById('contentArea');
+        if (contentArea) {
+          contentArea.addEventListener('click', e => {
+            const actionBtn = e.target.closest('[data-action]');
+            if (actionBtn) {
+              e.stopPropagation();
+              const action = actionBtn.getAttribute('data-action');
+              const id = actionBtn.getAttribute('data-id');
+              if (action === 'fav') toggleFavorite(id);
+              else if (action === 'delete') deleteNoteById(id);
+              else if (action === 'clear-rem') clearReminder(id);
+              return;
+            }
 
-        document.getElementById('editorBackdrop').addEventListener('click', e => {
-          if (e.target.id === 'editorBackdrop') closeEditor();
-        });
+            const openTarget = e.target.closest('[data-open-id]');
+            if (openTarget) {
+              openEditor(openTarget.getAttribute('data-open-id'));
+            }
+          });
+        }
+
+        const btnSaveNote = document.getElementById('btnSaveNote');
+        if (btnSaveNote) btnSaveNote.addEventListener('click', saveCurrentNote);
+
+        const btnCancelNote = document.getElementById('btnCancelNote');
+        if (btnCancelNote) btnCancelNote.addEventListener('click', closeEditor);
+
+        const btnCloseEditor = document.getElementById('btnCloseEditor');
+        if (btnCloseEditor) btnCloseEditor.addEventListener('click', closeEditor);
+
+        const btnDeleteNote = document.getElementById('btnDeleteNote');
+        if (btnDeleteNote) {
+          btnDeleteNote.addEventListener('click', () => {
+            if (state.editingNoteId) deleteNoteById(state.editingNoteId);
+          });
+        }
+
+        const btnEditorFav = document.getElementById('btnEditorFav');
+        if (btnEditorFav) {
+          btnEditorFav.addEventListener('click', () => {
+            state.editorFav = !state.editorFav;
+            updateEditorFavIcon();
+          });
+        }
+
+        const btnExportSingle = document.getElementById('btnExportSingle');
+        if (btnExportSingle) btnExportSingle.addEventListener('click', exportSingleNote);
+
+        const noteContentInput = document.getElementById('noteContentInput');
+        if (noteContentInput) noteContentInput.addEventListener('input', updateEditorStats);
+
+        const editorBackdrop = document.getElementById('editorBackdrop');
+        if (editorBackdrop) {
+          editorBackdrop.addEventListener('click', e => {
+            if (e.target === editorBackdrop) closeEditor();
+          });
+        }
 
         document.addEventListener('keydown', e => {
-          const isOpen = document.getElementById('editorBackdrop').classList.contains('open');
+          const backdrop = document.getElementById('editorBackdrop');
+          const isOpen = backdrop && backdrop.classList.contains('open');
           if (e.key === 'Escape' && isOpen) closeEditor();
           if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && isOpen) {
             e.preventDefault();
@@ -2195,33 +2354,49 @@
           }
         });
 
-        document.getElementById('btnExportAll').addEventListener('click', exportAllNotes);
-        const fileInput = document.getElementById('fileImportInput');
-        document.getElementById('btnImportTrigger').addEventListener('click', () => {
-          fileInput.value = '';
-          fileInput.click();
-        });
-        fileInput.addEventListener('change', e => handleFileImport(e.target.files));
+        const btnExportAll = document.getElementById('btnExportAll');
+        if (btnExportAll) btnExportAll.addEventListener('click', exportAllNotes);
 
-        document.getElementById('btnEnableNotif').addEventListener('click', () => {
-          if (!('Notification' in window)) return;
-          try {
-            Notification.requestPermission().then(perm => {
-              updateNotifButton();
-              if (perm === 'granted') showToast('Notifications de rappel activées.');
-              else showToast('Notifications bloquées par le navigateur (les alertes intégrées restent actives).');
-            });
-          } catch (_) {}
-        });
+        const fileInput = document.getElementById('fileImportInput');
+        const btnImportTrigger = document.getElementById('btnImportTrigger');
+        if (btnImportTrigger && fileInput) {
+          btnImportTrigger.addEventListener('click', () => {
+            fileInput.value = '';
+            fileInput.click();
+          });
+          fileInput.addEventListener('change', e => handleFileImport(e.target.files));
+        }
+
+        const btnEnableNotif = document.getElementById('btnEnableNotif');
+        if (btnEnableNotif) {
+          btnEnableNotif.addEventListener('click', () => {
+            if (!('Notification' in window)) return;
+            try {
+              Notification.requestPermission().then(perm => {
+                updateNotifButton();
+                if (perm === 'granted') showToast('Notifications de rappel activées.');
+                else showToast('Notifications bloquées par le navigateur (les alertes intégrées restent actives).');
+              });
+            } catch (_) {}
+          });
+        }
       }
 
       /* ================= INIT ================= */
-      loadData(false);
-      bindEvents();
-      updateNotifButton();
-      renderAll();
-      checkReminders();
-      setInterval(checkReminders, 15000);
+      function initApp() {
+        loadData(false);
+        bindEvents();
+        updateNotifButton();
+        renderAll();
+        checkReminders();
+        setInterval(checkReminders, 15000);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
     })();
   </script>
 </body>
