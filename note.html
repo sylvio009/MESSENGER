@@ -4,8 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NoteFlow Pro — Gestionnaire de Notes & Priorités</title>
-  <link rel="icon" type="image/png" href="ecriture.png">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="icon" type="image/png" href="ecriture.png">
   <style>
     /* ================= VARIABLES & THEME CORPORATIF ================= */
     :root {
@@ -83,7 +82,6 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      min-width: 0;
     }
 
     .brand-logo {
@@ -98,7 +96,6 @@
       font-weight: 700;
       font-size: 16px;
       box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
-      flex-shrink: 0;
     }
 
     .brand-title {
@@ -110,12 +107,9 @@
 
     .brand-sub {
       font-size: 11px;
-      color: #93c5fd;
+      color: #94a3b8;
       display: block;
-      margin-top: 1px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      margin-top: -2px;
     }
 
     .btn-close-sidebar {
@@ -1120,9 +1114,9 @@
     <div class="brand">
       <div class="brand-left">
         <div class="brand-logo" aria-hidden="true">N</div>
-        <div style="min-width:0;">
+        <div>
           <div class="brand-title">NoteFlow Pro</div>
-          <span class="brand-sub" id="accountSubLabel">Compte : Chargement...</span>
+          <span class="brand-sub">Espace de travail</span>
         </div>
       </div>
       <button type="button" class="btn-close-sidebar" onclick="closeMobileSidebar()" aria-label="Fermer le menu">
@@ -1190,7 +1184,7 @@
           Exporter
         </button>
       </div>
-      <button type="button" class="btn-sidebar-sec" onclick="askResetAll()" title="Effacer toutes les données du compte et remettre à zéro">
+      <button type="button" class="btn-sidebar-sec" onclick="askResetAll()" title="Effacer toutes les données et remettre à zéro">
         Tout remettre à zéro
       </button>
       <div class="storage-status" id="storageStatus">Espace vide · Prêt</div>
@@ -1328,61 +1322,7 @@
   <script>
     'use strict';
 
-    /* ================= CONFIGURATION SUPABASE (ALIGNEE SUR PV) ================= */
-    var SUPABASE_URL = 'https://wdcokszrkkppgyubmchd.supabase.co';
-    var SUPABASE_ANON_KEY = 'sb_publishable_v6JCYag-YsJGjQuZwaRWIg_43-qK38D';
-
-    var db = null;
-    try {
-      if (window.supabase && typeof window.supabase.createClient === 'function') {
-        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      }
-    } catch (err) {
-      console.error('Erreur initialisation Supabase:', err);
-    }
-
-    /* ================= IDENTIFICATION DU COMPTE ACTIF ================= */
-    function resolveAccountKey() {
-      try {
-        var params = new URLSearchParams(window.location.search || '');
-        var urlUser = (params.get('user') || '').trim().toLowerCase();
-        if (urlUser) return urlUser;
-      } catch (_) {}
-
-      var rawSession = null;
-      try {
-        rawSession =
-          (window.localStorage && window.localStorage.getItem('chat_session')) ||
-          (window.sessionStorage && window.sessionStorage.getItem('chat_session')) ||
-          null;
-      } catch (_) {}
-
-      if (rawSession) {
-        try {
-          var parsed = JSON.parse(rawSession);
-          if (parsed && parsed.username) {
-            return String(parsed.username).trim().toLowerCase();
-          }
-          if (parsed && parsed.id) {
-            return 'id_' + String(parsed.id).trim();
-          }
-        } catch (_) {}
-      }
-
-      try {
-        var fallbackUser = (window.localStorage && window.localStorage.getItem('duoorb_user')) || '';
-        if (fallbackUser.trim()) {
-          return fallbackUser.trim().toLowerCase();
-        }
-      } catch (_) {}
-
-      return 'invite_local';
-    }
-
-    var currentAccountKey = resolveAccountKey();
-    var isAuthenticatedAccount = currentAccountKey !== 'invite_local';
-
-    /* ================= STOCKAGE SECURISE (MEMOIRE + LOCALSTORAGE PAR COMPTE) ================= */
+    /* ================= STOCKAGE SECURISE (MEMOIRE + LOCALSTORAGE) ================= */
     var memoryStore = {};
     var localStorageAvailable = true;
 
@@ -1411,9 +1351,9 @@
       return false;
     }
 
-    /* ================= CONSTANTES & ETAT INITIAL ================= */
-    var STORAGE_KEY_NOTES = 'noteflow_pro_notes_' + currentAccountKey;
-    var STORAGE_KEY_CATS = 'noteflow_pro_cats_' + currentAccountKey;
+    /* ================= CONSTANTES & ETAT INITIAL VIDE ================= */
+    var STORAGE_KEY_NOTES = 'noteflow_pro_clean_notes_v1';
+    var STORAGE_KEY_CATS = 'noteflow_pro_clean_cats_v1';
 
     var PRIORITY_META = {
       4: { label: 'Critique', sub: 'Urgent & Important', badgeClass: 'badge-p4', color: '#dc2626' },
@@ -1442,11 +1382,11 @@
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
       return String(str)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function formatDateShort(iso) {
@@ -1509,43 +1449,23 @@
       } catch (e) {}
     }
 
-    function updateAccountBadgeUI() {
-      var subEl = document.getElementById('accountSubLabel');
-      if (!subEl) return;
-      if (isAuthenticatedAccount) {
-        subEl.textContent = 'Compte : @' + currentAccountKey;
-      } else {
-        subEl.textContent = 'Compte : Invité local';
-      }
-    }
-
-    function updateStorageStatusLabel(customText) {
-      var statusEl = document.getElementById('storageStatus');
-      if (!statusEl) return;
-      if (customText) {
-        statusEl.textContent = customText;
-        return;
-      }
-      if (appState.notes.length === 0 && appState.categories.length === 0) {
-        statusEl.textContent = isAuthenticatedAccount
-          ? 'Compte @' + currentAccountKey + ' · Prêt'
-          : 'Espace vide · Prêt';
-      } else if (isAuthenticatedAccount && db) {
-        statusEl.textContent = 'Sync compte @' + currentAccountKey;
-      } else {
-        statusEl.textContent = localStorageAvailable
-          ? 'Sauvegarde locale active'
-          : 'Mode mémoire (exportez en .json)';
-      }
-    }
-
-    /* ================= PERSISTANCE PAR COMPTE (LOCAL + SUPABASE) ================= */
-    function saveLocalAccountData() {
+    /* ================= PERSISTANCE ================= */
+    function saveData() {
       writeStorage(STORAGE_KEY_NOTES, JSON.stringify(appState.notes));
       writeStorage(STORAGE_KEY_CATS, JSON.stringify(appState.categories));
+      var statusEl = document.getElementById('storageStatus');
+      if (statusEl) {
+        if (appState.notes.length === 0 && appState.categories.length === 0) {
+          statusEl.textContent = 'Espace vide · Prêt';
+        } else {
+          statusEl.textContent = localStorageAvailable
+            ? 'Sauvegarde locale active'
+            : 'Mode mémoire (exportez en .json)';
+        }
+      }
     }
 
-    function loadLocalAccountData() {
+    function loadData() {
       try {
         var rawCats = readStorage(STORAGE_KEY_CATS);
         var parsedCats = rawCats ? JSON.parse(rawCats) : [];
@@ -1561,69 +1481,7 @@
       } catch (e) {
         appState.notes = [];
       }
-    }
-
-    async function syncAccountToCloud() {
-      if (!isAuthenticatedAccount || !db) return;
-      try {
-        var payload = {
-          owner_username: currentAccountKey,
-          notes: appState.notes,
-          categories: appState.categories,
-          updated_at: new Date().toISOString()
-        };
-        var res = await db
-          .from('user_notes')
-          .upsert(payload, { onConflict: 'owner_username' });
-
-        if (res.error) {
-          console.warn('Sync user_notes indisponible:', res.error.message);
-          updateStorageStatusLabel('Sauvegarde locale (@' + currentAccountKey + ')');
-        } else {
-          updateStorageStatusLabel('Synchronisé · @' + currentAccountKey);
-        }
-      } catch (err) {
-        console.warn('Erreur réseau sync user_notes:', err);
-      }
-    }
-
-    function saveData() {
-      saveLocalAccountData();
-      updateStorageStatusLabel();
-      if (isAuthenticatedAccount && db) {
-        syncAccountToCloud();
-      }
-    }
-
-    async function loadData() {
-      updateAccountBadgeUI();
-      loadLocalAccountData();
-      updateStorageStatusLabel();
-
-      if (isAuthenticatedAccount && db) {
-        try {
-          var res = await db
-            .from('user_notes')
-            .select('notes, categories')
-            .eq('owner_username', currentAccountKey)
-            .maybeSingle();
-
-          if (!res.error && res.data) {
-            if (Array.isArray(res.data.notes)) {
-              appState.notes = res.data.notes;
-            }
-            if (Array.isArray(res.data.categories)) {
-              appState.categories = res.data.categories;
-            }
-            saveLocalAccountData();
-            updateStorageStatusLabel('Synchronisé · @' + currentAccountKey);
-          } else if (!res.error && !res.data && (appState.notes.length > 0 || appState.categories.length > 0)) {
-            await syncAccountToCloud();
-          }
-        } catch (err) {
-          console.warn('Chargement distant impossible, cache local utilisé:', err);
-        }
-      }
+      saveData();
     }
 
     /* ================= TRI & FILTRAGE ================= */
@@ -1744,7 +1602,7 @@
         catContainer.innerHTML = appState.categories.map(function (cat) {
           var count = appState.notes.filter(function (n) { return n.category === cat; }).length;
           var isActive = appState.currentView === 'category:' + cat;
-          var safeCatAttr = escapeHtml(cat).replace(/'/g, ''');
+          var safeCatAttr = escapeHtml(cat).replace(/'/g, '&#39;');
           return (
             '<div class="nav-item-row">' +
               '<button type="button" class="nav-item ' + (isActive ? 'active' : '') + '" onclick="switchView(\'category:' + safeCatAttr + '\')">' +
@@ -2288,7 +2146,7 @@
     window.askResetAll = function () {
       openConfirmModal(
         'Tout remettre à zéro',
-        'Voulez-vous effacer toutes les notes et catégories de ce compte pour repartir sur un espace vierge ?',
+        'Voulez-vous effacer toutes les notes et catégories pour repartir sur un espace vierge ?',
         function () {
           appState.notes = [];
           appState.categories = [];
@@ -2299,7 +2157,7 @@
           if (searchEl) searchEl.value = '';
           saveData();
           renderAll();
-          showToast('Toutes les données du compte ont été remises à zéro.');
+          showToast('Toutes les données ont été remises à zéro.');
         }
       );
     };
@@ -2332,13 +2190,12 @@
     window.exportAllNotes = function () {
       var payload = {
         app: 'NoteFlow Pro',
-        account: currentAccountKey,
         exportedAt: new Date().toISOString(),
         categories: appState.categories,
         notes: appState.notes
       };
       var dateStamp = new Date().toISOString().slice(0, 10);
-      downloadFile('noteflow-' + currentAccountKey + '-' + dateStamp + '.json', JSON.stringify(payload, null, 2), 'application/json');
+      downloadFile('noteflow-sauvegarde-' + dateStamp + '.json', JSON.stringify(payload, null, 2), 'application/json');
       showToast('Sauvegarde exportée (' + appState.notes.length + ' note(s)).');
     };
 
@@ -2353,7 +2210,6 @@
       var lines = [
         '# ' + title,
         '',
-        '- **Compte :** @' + currentAccountKey,
         '- **Catégorie :** ' + category,
         '- **Priorité :** ' + priority
       ];
@@ -2556,8 +2412,8 @@
       }
     });
 
-    async function initApp() {
-      await loadData();
+    function initApp() {
+      loadData();
       updateNotifButton();
       renderAll();
       checkReminders();
