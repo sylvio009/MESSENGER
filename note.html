@@ -20,7 +20,6 @@
 
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
-      --primary-soft: #eff6ff;
 
       --p4-bg: #fef2f2; --p4-text: #b91c1c; --p4-border: #fecaca; --p4-dot: #dc2626;
       --p3-bg: #fff7ed; --p3-text: #c2410c; --p3-border: #fed7aa; --p3-dot: #ea580c;
@@ -28,7 +27,6 @@
       --p1-bg: #f1f5f9; --p1-text: #475569; --p1-border: #cbd5e1; --p1-dot: #64748b;
 
       --star: #f59e0b;
-      --success: #16a34a;
       --danger: #dc2626;
 
       --radius-sm: 6px;
@@ -264,6 +262,12 @@
 
     .btn-sidebar-sec:hover {
       background: rgba(255, 255, 255, 0.14);
+    }
+
+    .storage-status {
+      font-size: 11px;
+      color: #94a3b8;
+      text-align: center;
     }
 
     /* ================= MAIN LAYOUT ================= */
@@ -911,7 +915,7 @@
     .btn-danger { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
     .btn-danger:hover { background: #fee2e2; }
 
-    /* ================= REMINDER ALERT & TOAST ================= */
+    /* ================= TOASTS & REMINDERS ================= */
     .toast-container {
       position: fixed;
       bottom: 20px;
@@ -1010,7 +1014,7 @@
       <div class="brand-left">
         <div class="brand-logo">N</div>
         <div>
-          <div class="brand-title">My Note</div>
+          <div class="brand-title">NoteFlow Pro</div>
           <span class="brand-sub">Espace de travail</span>
         </div>
       </div>
@@ -1077,7 +1081,11 @@
           Exporter
         </button>
       </div>
-      <input type="file" id="fileImportInput" accept=".json,.txt,.md" multiple hidden />
+      <button class="btn-sidebar-sec" id="btnResetDemo" title="Réinitialiser avec les notes d'exemple">
+        Réinitialiser exemples
+      </button>
+      <div class="storage-status" id="storageStatus">Stockage local actif</div>
+      <input type="file" id="fileImportInput" accept=".json,.txt,.md,text/plain,text/markdown,application/json" multiple hidden />
     </div>
   </aside>
 
@@ -1103,14 +1111,12 @@
       </div>
     </header>
 
-    <main class="content-area" id="contentArea">
-      <!-- Dynamic view rendered here -->
-    </main>
+    <main class="content-area" id="contentArea"></main>
   </div>
 
   <!-- ================= NOTE EDITOR MODAL ================= -->
   <div class="modal-backdrop" id="editorBackdrop">
-    <div class="editor-modal" role="dialog" aria-modal="true" aria-labelledby="editorModalTitle">
+    <div class="editor-modal" role="dialog" aria-modal="true" aria-labelledby="noteTitleInput">
       <div class="editor-header">
         <div class="editor-header-left">
           <span id="editorStatusText">Nouvelle note</span>
@@ -1172,6 +1178,35 @@
     (function () {
       'use strict';
 
+      /* ================= SAFE STORAGE WRAPPER ================= */
+      const memoryStore = {};
+      let localStorageAvailable = true;
+
+      function readStorage(key) {
+        try {
+          if (window.localStorage) {
+            return window.localStorage.getItem(key);
+          }
+        } catch (_) {
+          localStorageAvailable = false;
+        }
+        return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+      }
+
+      function writeStorage(key, value) {
+        memoryStore[key] = value;
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(key, value);
+            localStorageAvailable = true;
+            return true;
+          }
+        } catch (_) {
+          localStorageAvailable = false;
+        }
+        return false;
+      }
+
       /* ================= CONSTANTS & STATE ================= */
       const STORAGE_KEY_NOTES = 'noteflow_pro_notes_v1';
       const STORAGE_KEY_CATS = 'noteflow_pro_categories_v1';
@@ -1185,13 +1220,13 @@
         1: { label: 'Basse', sub: 'Standard', badgeClass: 'badge-p1', color: '#64748b' }
       };
 
-      let state = {
+      const state = {
         notes: [],
-        categories: [],
-        currentView: 'dashboard', // 'dashboard' | 'all' | 'favorites' | 'reminders' | 'category:<name>'
+        categories: [...DEFAULT_CATEGORIES],
+        currentView: 'dashboard',
         searchQuery: '',
         priorityFilter: 'all',
-        dashboardSort: 'priority', // 'priority' | 'reminder' | 'updated'
+        dashboardSort: 'priority',
         editingNoteId: null,
         editorFav: false
       };
@@ -1231,7 +1266,7 @@
       }
 
       function getReminderStatus(note) {
-        if (!note.reminder) return null;
+        if (!note || !note.reminder) return null;
         const target = new Date(note.reminder).getTime();
         if (isNaN(target)) return null;
         const now = Date.now();
@@ -1248,16 +1283,21 @@
 
       function showToast(message, duration = 3200) {
         const container = document.getElementById('toastContainer');
+        if (!container) return;
         const el = document.createElement('div');
         el.className = 'toast';
         el.innerHTML = `<span>${escapeHtml(message)}</span>`;
         container.appendChild(el);
-        setTimeout(() => el.remove(), duration);
+        setTimeout(() => {
+          if (el.parentNode) el.remove();
+        }, duration);
       }
 
       function playAlertTone() {
         try {
-          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sine';
@@ -1272,28 +1312,12 @@
         } catch (_) {}
       }
 
-      /* ================= STORAGE & SEED ================= */
-      function loadData() {
-        try {
-          const savedCats = JSON.parse(localStorage.getItem(STORAGE_KEY_CATS));
-          state.categories = Array.isArray(savedCats) && savedCats.length ? savedCats : [...DEFAULT_CATEGORIES];
-        } catch {
-          state.categories = [...DEFAULT_CATEGORIES];
-        }
-
-        try {
-          const savedNotes = JSON.parse(localStorage.getItem(STORAGE_KEY_NOTES));
-          if (Array.isArray(savedNotes)) {
-            state.notes = savedNotes;
-            return;
-          }
-        } catch {}
-
-        // Initialisation avec 3 notes professionnelles d'exemple au premier lancement
+      /* ================= DATA & SEED ================= */
+      function createSampleNotes() {
         const inTwoHours = new Date(Date.now() + 2 * 60 * 60 * 1000);
         const tomorrow = new Date(Date.now() + 26 * 60 * 60 * 1000);
 
-        state.notes = [
+        return [
           {
             id: generateId(),
             title: 'Validation du budget trimestriel Q4',
@@ -1331,12 +1355,43 @@
             updatedAt: new Date(Date.now() - 7200000).toISOString()
           }
         ];
-        saveData();
       }
 
       function saveData() {
-        localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(state.notes));
-        localStorage.setItem(STORAGE_KEY_CATS, JSON.stringify(state.categories));
+        writeStorage(STORAGE_KEY_NOTES, JSON.stringify(state.notes));
+        writeStorage(STORAGE_KEY_CATS, JSON.stringify(state.categories));
+        const statusEl = document.getElementById('storageStatus');
+        if (statusEl) {
+          statusEl.textContent = localStorageAvailable
+            ? 'Sauvegarde navigateur active'
+            : 'Mode session mémoire (exportez en .json)';
+        }
+      }
+
+      function loadData(forceSample = false) {
+        if (!forceSample) {
+          try {
+            const rawCats = readStorage(STORAGE_KEY_CATS);
+            const savedCats = rawCats ? JSON.parse(rawCats) : null;
+            state.categories = Array.isArray(savedCats) && savedCats.length ? savedCats : [...DEFAULT_CATEGORIES];
+          } catch (_) {
+            state.categories = [...DEFAULT_CATEGORIES];
+          }
+
+          try {
+            const rawNotes = readStorage(STORAGE_KEY_NOTES);
+            const savedNotes = rawNotes ? JSON.parse(rawNotes) : null;
+            if (Array.isArray(savedNotes)) {
+              state.notes = savedNotes;
+              saveData();
+              return;
+            }
+          } catch (_) {}
+        }
+
+        state.categories = [...DEFAULT_CATEGORIES];
+        state.notes = createSampleNotes();
+        saveData();
       }
 
       /* ================= SORTING & FILTERING ================= */
@@ -1346,25 +1401,24 @@
             const ta = a.reminder ? new Date(a.reminder).getTime() : Infinity;
             const tb = b.reminder ? new Date(b.reminder).getTime() : Infinity;
             if (ta !== tb) return ta - tb;
-            return (b.priority || 1) - (a.priority || 1);
+            return (Number(b.priority) || 1) - (Number(a.priority) || 1);
           }
           if (mode === 'updated') {
-            return new Date(b.updatedAt) - new Date(a.updatedAt);
+            return new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0);
           }
-          // Default: Urgence/Importance décroissante -> Rappel le plus proche -> Mise à jour récente
-          if ((b.priority || 1) !== (a.priority || 1)) {
-            return (b.priority || 1) - (a.priority || 1);
+          if ((Number(b.priority) || 1) !== (Number(a.priority) || 1)) {
+            return (Number(b.priority) || 1) - (Number(a.priority) || 1);
           }
           const ta = a.reminder ? new Date(a.reminder).getTime() : Infinity;
           const tb = b.reminder ? new Date(b.reminder).getTime() : Infinity;
           if (ta !== tb) return ta - tb;
-          return new Date(b.updatedAt) - new Date(a.updatedAt);
+          return new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0);
         });
       }
 
       function getFilteredNotes() {
         const q = state.searchQuery.trim().toLowerCase();
-        let list = state.notes.filter(n => {
+        const list = state.notes.filter(n => {
           if (state.currentView === 'favorites' && !n.favorite) return false;
           if (state.currentView === 'reminders' && !n.reminder) return false;
           if (state.currentView.startsWith('category:')) {
@@ -1407,7 +1461,6 @@
         remEl.textContent = rems;
         remEl.classList.toggle('alert', overdue > 0);
 
-        // Categories list
         const catContainer = document.getElementById('categoryNavList');
         catContainer.innerHTML = state.categories.map(cat => {
           const count = state.notes.filter(n => n.category === cat).length;
@@ -1423,7 +1476,6 @@
           `;
         }).join('');
 
-        // Update active state on static nav items
         document.querySelectorAll('.sidebar-nav .nav-item').forEach(btn => {
           const v = btn.getAttribute('data-view');
           btn.classList.toggle('active', v === state.currentView);
@@ -1451,15 +1503,13 @@
 
         const ranked = sortNotesByUrgency(filtered, state.dashboardSort);
         const total = state.notes.length;
-        const criticalHigh = state.notes.filter(n => n.priority >= 3).length;
+        const criticalHigh = state.notes.filter(n => Number(n.priority) >= 3).length;
         const activeReminders = state.notes.filter(n => Boolean(n.reminder)).length;
         const overdueCount = state.notes.filter(n => n.reminder && new Date(n.reminder).getTime() <= Date.now()).length;
         const favCount = state.notes.filter(n => n.favorite).length;
 
-        // Upcoming reminders list
         const upcoming = sortNotesByUrgency(state.notes.filter(n => n.reminder), 'reminder').slice(0, 5);
 
-        // Priority distribution bars
         const distHtml = [4, 3, 2, 1].map(p => {
           const count = state.notes.filter(n => Number(n.priority) === p).length;
           const pct = total ? Math.round((count / total) * 100) : 0;
@@ -1479,7 +1529,7 @@
 
         const tableRows = ranked.length
           ? ranked.map(n => {
-              const meta = PRIORITY_META[n.priority] || PRIORITY_META[1];
+              const meta = PRIORITY_META[Number(n.priority)] || PRIORITY_META[1];
               const rem = getReminderStatus(n);
               return `
                 <tr data-open-id="${escapeHtml(n.id)}">
@@ -1635,7 +1685,7 @@
 
         const cardsHtml = notes.length
           ? `<div class="notes-grid">${notes.map(n => {
-              const meta = PRIORITY_META[n.priority] || PRIORITY_META[1];
+              const meta = PRIORITY_META[Number(n.priority)] || PRIORITY_META[1];
               const rem = getReminderStatus(n);
               return `
                 <article class="note-card" data-open-id="${escapeHtml(n.id)}">
@@ -1842,7 +1892,7 @@
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
 
       function exportAllNotes() {
@@ -1890,7 +1940,7 @@
           const reader = new FileReader();
           reader.onload = e => {
             const text = String(e.target.result || '');
-            const ext = file.name.split('.').pop().toLowerCase();
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
 
             if (ext === 'json') {
               try {
@@ -1924,11 +1974,10 @@
                   });
                   importedCount++;
                 });
-              } catch {
+              } catch (_) {
                 showToast(`Fichier JSON invalide : ${file.name}`);
               }
             } else {
-              // Import de fichier .txt ou .md depuis téléphone ou PC
               const cleanTitle = file.name.replace(/\.(txt|md)$/i, '');
               const nowIso = new Date().toISOString();
               state.notes.unshift({
@@ -1963,31 +2012,37 @@
       function updateNotifButton() {
         const btn = document.getElementById('btnEnableNotif');
         const label = document.getElementById('notifLabel');
+        if (!btn || !label) return;
         if (!('Notification' in window)) {
           btn.style.display = 'none';
           return;
         }
-        if (Notification.permission === 'granted') {
-          btn.classList.add('notif-active');
-          label.textContent = 'Alertes actives';
-        } else {
-          btn.classList.remove('notif-active');
-          label.textContent = 'Activer alertes';
-        }
+        try {
+          if (Notification.permission === 'granted') {
+            btn.classList.add('notif-active');
+            label.textContent = 'Alertes actives';
+          } else {
+            btn.classList.remove('notif-active');
+            label.textContent = 'Activer alertes';
+          }
+        } catch (_) {}
       }
 
       function triggerReminderPopup(note) {
         playAlertTone();
 
-        if ('Notification' in window && Notification.permission === 'granted') {
+        if ('Notification' in window) {
           try {
-            new Notification('Rappel NoteFlow Pro', {
-              body: `${note.title} (${note.category})`
-            });
+            if (Notification.permission === 'granted') {
+              new Notification('Rappel NoteFlow Pro', {
+                body: `${note.title} (${note.category})`
+              });
+            }
           } catch (_) {}
         }
 
         const container = document.getElementById('toastContainer');
+        if (!container) return;
         const el = document.createElement('div');
         el.className = 'toast reminder-toast';
         el.innerHTML = `
@@ -2039,7 +2094,6 @@
 
       /* ================= EVENT LISTENERS ================= */
       function bindEvents() {
-        // Mobile sidebar
         const sidebar = document.getElementById('sidebar');
         const overlay = document.getElementById('sidebarOverlay');
         const closeSidebar = () => {
@@ -2054,7 +2108,6 @@
         document.getElementById('btnCloseSidebar').addEventListener('click', closeSidebar);
         overlay.addEventListener('click', closeSidebar);
 
-        // Navigation clicks (delegated)
         document.querySelector('.sidebar-nav').addEventListener('click', e => {
           const btn = e.target.closest('.nav-item');
           if (!btn) return;
@@ -2064,7 +2117,6 @@
           closeSidebar();
         });
 
-        // Add Category
         document.getElementById('btnAddCategory').addEventListener('click', () => {
           const name = prompt('Nom de la nouvelle catégorie :');
           if (!name || !name.trim()) return;
@@ -2079,20 +2131,26 @@
           showToast(`Catégorie « ${clean} » ajoutée.`);
         });
 
-        // Search
         document.getElementById('searchInput').addEventListener('input', e => {
           state.searchQuery = e.target.value;
           if (state.currentView === 'dashboard') renderDashboard();
           else renderNotesView();
         });
 
-        // New Note
         document.getElementById('btnNewNote').addEventListener('click', () => {
           closeSidebar();
           openEditor(null);
         });
 
-        // Delegated actions in main content (open note, fav, delete, clear reminder)
+        document.getElementById('btnResetDemo').addEventListener('click', () => {
+          if (!confirm('Réinitialiser les notes et catégories avec les exemples par défaut ?')) return;
+          loadData(true);
+          state.currentView = 'dashboard';
+          state.priorityFilter = 'all';
+          renderAll();
+          showToast('Données d\'exemple restaurées.');
+        });
+
         document.getElementById('contentArea').addEventListener('click', e => {
           const actionBtn = e.target.closest('[data-action]');
           if (actionBtn) {
@@ -2111,7 +2169,6 @@
           }
         });
 
-        // Editor events
         document.getElementById('btnSaveNote').addEventListener('click', saveCurrentNote);
         document.getElementById('btnCancelNote').addEventListener('click', closeEditor);
         document.getElementById('btnCloseEditor').addEventListener('click', closeEditor);
@@ -2129,7 +2186,6 @@
           if (e.target.id === 'editorBackdrop') closeEditor();
         });
 
-        // Keyboard shortcuts (Esc to close modal, Ctrl/Cmd+S to save inside modal)
         document.addEventListener('keydown', e => {
           const isOpen = document.getElementById('editorBackdrop').classList.contains('open');
           if (e.key === 'Escape' && isOpen) closeEditor();
@@ -2139,7 +2195,6 @@
           }
         });
 
-        // Export & Import
         document.getElementById('btnExportAll').addEventListener('click', exportAllNotes);
         const fileInput = document.getElementById('fileImportInput');
         document.getElementById('btnImportTrigger').addEventListener('click', () => {
@@ -2148,19 +2203,20 @@
         });
         fileInput.addEventListener('change', e => handleFileImport(e.target.files));
 
-        // Browser notifications
         document.getElementById('btnEnableNotif').addEventListener('click', () => {
           if (!('Notification' in window)) return;
-          Notification.requestPermission().then(perm => {
-            updateNotifButton();
-            if (perm === 'granted') showToast('Notifications de rappel activées.');
-            else showToast('Notifications bloquées par le navigateur (les alertes intégrées restent actives).');
-          });
+          try {
+            Notification.requestPermission().then(perm => {
+              updateNotifButton();
+              if (perm === 'granted') showToast('Notifications de rappel activées.');
+              else showToast('Notifications bloquées par le navigateur (les alertes intégrées restent actives).');
+            });
+          } catch (_) {}
         });
       }
 
       /* ================= INIT ================= */
-      loadData();
+      loadData(false);
       bindEvents();
       updateNotifButton();
       renderAll();
