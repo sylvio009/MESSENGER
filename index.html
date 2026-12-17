@@ -263,13 +263,6 @@
                             👁️
                         </button>
                     </div>
-                    <!-- LIEN MOT DE PASSE OUBLIÉ SOUS LE CHAMP MOT DE PASSE -->
-                    <div id="forgot-password-link-row" class="flex justify-end mt-1.5">
-                        <button type="button" id="btn-forgot-password" onclick="toggleForgotPasswordPanel(true)" class="text-xs font-medium text-cyan-400 hover:text-cyan-300 hover:underline transition flex items-center gap-1">
-                            <span>🔑</span>
-                            <span>Mot de passe oublié ?</span>
-                        </button>
-                    </div>
                 </div>
 
                 <!-- CHAMPS SUPPLÉMENTAIRES CONFORMES POUR L'INSCRIPTION -->
@@ -326,97 +319,6 @@
                     Se connecter
                 </button>
             </form>
-
-            <!-- PANNEAU MOT DE PASSE OUBLIÉ : DEMANDE + SURVEILLANCE AUTORISATION ADMIN + CRÉATION NOUVEAU MDP -->
-            <div id="forgot-password-panel" class="hidden mt-5 pt-4 border-t border-slate-700/80 space-y-4 animate-modal">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <span class="text-base">🔑</span>
-                        <h2 class="font-cyber text-xs sm:text-sm font-bold text-cyan-300 uppercase tracking-wider">Réinitialisation MDP</h2>
-                    </div>
-                    <button type="button" onclick="toggleForgotPasswordPanel(false)" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded-lg bg-slate-800/70 transition">
-                        ← Retour connexion
-                    </button>
-                </div>
-
-                <!-- ÉTAPE 1 : SAISIE DE L'IDENTIFIANT ET ENVOI À L'ADMIN -->
-                <div id="reset-step-request" class="space-y-3">
-                    <p class="text-xs text-slate-300 leading-relaxed bg-slate-900/60 border border-slate-800 p-3 rounded-xl">
-                        Entrez votre <strong class="text-cyan-300">identifiant</strong>. Une notification de réinitialisation sera envoyée dans la <strong class="text-amber-300">Console BD Admin</strong>. Dès que l'administrateur autorise, l'écran de création de nouveau mot de passe s'ouvrira.
-                    </p>
-                    <div>
-                        <label for="reset-username-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Votre identifiant (username)</label>
-                        <input type="text" id="reset-username-input" maxlength="24" autocomplete="username" placeholder="ex: nom_utilisateur" class="w-full px-4 py-2.5 bg-slate-900/80 border border-slate-700 text-slate-100 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 focus:outline-none text-sm transition">
-                    </div>
-                    <div id="reset-request-alert" class="hidden p-2.5 rounded-xl text-xs"></div>
-                    <button type="button" id="btn-submit-reset-request" onclick="submitPasswordResetRequest()" class="w-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-semibold py-2.5 rounded-xl transition shadow-lg shadow-amber-500/20 text-xs sm:text-sm">
-                        📨 Envoyer la demande à l'Admin
-                    </button>
-                </div>
-
-                <!-- ÉTAPE 2 : ATTENTE DE L'AUTORISATION DE L'ADMIN EN DIRECT -->
-                <div id="reset-step-waiting" class="hidden space-y-3 p-4 rounded-xl bg-amber-500/10 border border-amber-500/40">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 text-amber-300 font-cyber text-xs font-bold">
-                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
-                            <span>EN ATTENTE D'AUTORISATION ADMIN</span>
-                        </div>
-                        <span id="reset-waiting-code" class="text-[10px] font-mono text-amber-200/80 bg-slate-900/70 px-2 py-0.5 rounded"></span>
-                    </div>
-                    <p id="reset-waiting-text" class="text-xs text-slate-200 leading-relaxed"></p>
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                        <span class="text-[10px] text-amber-300/80">Écoute temps réel & vérification auto toutes les 2s…</span>
-                        <div class="flex items-center gap-2">
-                            <button type="button" onclick="resetForgotFlowToInput()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg transition">
-                                Changer d'identifiant
-                            </button>
-                            <button type="button" onclick="manualCheckResetApproval()" class="text-[11px] bg-amber-500/25 hover:bg-amber-500/35 text-amber-200 border border-amber-500/50 px-2.5 py-1 rounded-lg font-semibold transition">
-                                ↻ Vérifier l'autorisation
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ÉTAPE 3 : INTERFACE DE CRÉATION DU NOUVEAU MOT DE PASSE (DÈS AUTORISATION ADMIN) -->
-                <div id="reset-step-new-password" class="hidden space-y-3 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/40">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="font-cyber text-xs font-bold text-emerald-300 flex items-center gap-1.5">
-                            <span>✅</span>
-                            <span>AUTORISÉ — NOUVEAU MOT DE PASSE</span>
-                        </span>
-                        <span id="reset-approved-user-badge" class="text-[11px] font-mono text-emerald-200 bg-emerald-950/70 border border-emerald-500/30 px-2 py-0.5 rounded"></span>
-                    </div>
-                    <p class="text-xs text-slate-200 leading-relaxed">
-                        L'administrateur a autorisé la réinitialisation. Créez votre nouveau mot de passe pour écraser l'ancien dans la base de données.
-                    </p>
-
-                    <div>
-                        <label for="reset-new-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Nouveau mot de passe</label>
-                        <div class="relative">
-                            <input type="password" id="reset-new-password" autocomplete="new-password" placeholder="Minimum 6 caractères" class="w-full pl-4 pr-11 py-2.5 bg-slate-900/85 border border-slate-700 text-slate-100 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:outline-none text-sm transition">
-                            <button type="button" onclick="togglePasswordVisibility('reset-new-password', this)" title="Afficher / masquer" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-300 text-sm px-1">
-                                👁️
-                            </button>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label for="reset-confirm-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Confirmer le nouveau mot de passe</label>
-                        <div class="relative">
-                            <input type="password" id="reset-confirm-password" autocomplete="new-password" placeholder="Répétez le nouveau mot de passe" class="w-full pl-4 pr-11 py-2.5 bg-slate-900/85 border border-slate-700 text-slate-100 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:outline-none text-sm transition">
-                            <button type="button" onclick="togglePasswordVisibility('reset-confirm-password', this)" title="Afficher / masquer" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-300 text-sm px-1">
-                                👁️
-                            </button>
-                        </div>
-                    </div>
-
-                    <div id="reset-new-pwd-alert" class="hidden p-2.5 rounded-xl text-xs"></div>
-
-                    <button type="button" id="btn-save-new-password" onclick="confirmNewPasswordOverwrite()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-semibold py-2.5 rounded-xl transition shadow-lg shadow-emerald-500/20 text-xs sm:text-sm">
-                        💾 Enregistrer et écraser l'ancien mot de passe
-                    </button>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -478,7 +380,6 @@
                     <span class="hidden xl:inline">Console DB</span><span>Admin</span>
                     <span id="admin-pending-badge" class="hidden ml-1 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
                 </button>
-                <!-- MENU DÉROULANT APP LIST / ARCADE NEXUS (CONSERVÉ INTÉGRALEMENT) -->
                 <div id="games-dropdown-wrapper" class="relative">
                     <button id="btn-games-menu" type="button" onclick="toggleGamesDropdown(event)" class="bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl transition shadow-lg shadow-cyan-500/20 flex items-center gap-1.5">
                         <span>🎮</span>
@@ -572,7 +473,7 @@
                     <button type="button" onclick="toggleChatInSearch(false)" class="text-xs text-slate-400 hover:text-white px-2">Fermer</button>
                 </div>
 
-                <!-- LOGO NX CENTRÉ EN FILIGRANE -->
+                <!-- LOGO NX CENTRÉ EN FILIGRANE (OPACITÉ CORRIGÉE) -->
                 <div class="pointer-events-none select-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-center z-0 opacity-15">
                     <img src="nx3.png" alt="" class="w-28 sm:w-36 h-auto object-contain" onerror="this.style.display='none'">
                 </div>
@@ -590,7 +491,7 @@
                     <span id="scroll-bottom-badge" class="hidden bg-emerald-500 text-slate-950 rounded-full px-1.5 py-0.2 text-[10px]">0</span>
                 </button>
 
-                <!-- SÉLECTEUR EMOJIS, STICKERS & COMMANDES FUN -->
+                <!-- SÉLECTEUR EMOJIS, STICKERS & COMMANDES FUN (ONGLET EMOJIS RESTAURÉ) -->
                 <div id="emoji-picker-popover" class="hidden mx-3 sm:mx-4 mb-2 glass-panel border border-cyan-500/40 rounded-2xl p-3 shadow-2xl animate-modal z-30">
                     <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2.5">
                         <div class="flex flex-wrap gap-1.5">
@@ -860,18 +761,12 @@
 
             <div id="admin-pending-banner" class="hidden px-4 sm:px-6 py-2.5 bg-amber-500/15 border-b border-amber-500/40 flex flex-wrap items-center justify-between gap-2"></div>
 
-            <!-- BANDEAU NOTIFICATION DEMANDES DE RÉINITIALISATION MDP DANS LA CONSOLE DB -->
-            <div id="admin-reset-requests-banner" class="hidden px-4 sm:px-6 py-2.5 bg-cyan-500/15 border-b border-cyan-500/40 flex flex-wrap items-center justify-between gap-2"></div>
-
             <div class="flex border-b border-slate-800 bg-slate-900/40 px-4 overflow-x-auto">
                 <button type="button" id="admin-tab-users" onclick="switchAdminTab('users')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-400 border-b-2 border-amber-400 transition whitespace-nowrap flex items-center gap-1.5">
                     Table: users (<span id="admin-users-count">0</span>)
                 </button>
                 <button type="button" id="admin-tab-messages" onclick="switchAdminTab('messages')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition whitespace-nowrap flex items-center gap-1.5">
                     Table: messages (<span id="admin-messages-count">0</span>)
-                </button>
-                <button type="button" id="admin-tab-resets" onclick="switchAdminTab('resets')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition whitespace-nowrap flex items-center gap-1.5">
-                    <span>🔑</span> Demandes MDP (<span id="admin-resets-count">0</span>)
                 </button>
                 <button type="button" id="admin-tab-analytics" onclick="switchAdminTab('analytics')" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition whitespace-nowrap flex items-center gap-1.5">
                     <span>📊</span> Graphe & Sessions Live
@@ -953,34 +848,6 @@
                                 </tr>
                             </thead>
                             <tbody id="admin-messages-table" class="divide-y divide-slate-800/70"></tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- ONGLET DEMANDES DE RÉINITIALISATION DE MOT DE PASSE -->
-                <div id="admin-panel-resets" class="hidden space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h3 class="font-cyber text-xs uppercase tracking-wider text-cyan-300">Notifications & Autorisations — Mot de passe oublié</h3>
-                            <p class="text-xs text-slate-400 mt-0.5">Cliquez sur <strong class="text-emerald-400">Autoriser</strong> pour ouvrir l'écran de création de nouveau mot de passe chez l'utilisateur concerné.</p>
-                        </div>
-                        <button type="button" onclick="clearCompletedResetRequests()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
-                            🧹 Nettoyer traitées
-                        </button>
-                    </div>
-
-                    <div class="border border-slate-800 rounded-xl overflow-x-auto">
-                        <table class="w-full text-left text-xs min-w-[680px]">
-                            <thead class="bg-slate-900/90 text-slate-400 border-b border-slate-800 uppercase">
-                                <tr>
-                                    <th class="p-3">Identifiant (Username)</th>
-                                    <th class="p-3">Compte DB</th>
-                                    <th class="p-3">Date / Heure</th>
-                                    <th class="p-3">État</th>
-                                    <th class="p-3 text-right">Décision Admin</th>
-                                </tr>
-                            </thead>
-                            <tbody id="admin-resets-table" class="divide-y divide-slate-800/70"></tbody>
                         </table>
                     </div>
                 </div>
@@ -1094,7 +961,6 @@
         let sessionEpoch = 0;
         let isRealtimeConnected = false;
         let liveChannelRef = null;
-        let authChannelRef = null;
         let presenceHeartbeatTimer = null;
         let selectedContact = null;
         let contactFilter = 'all';
@@ -1112,7 +978,6 @@
         let adminRecordContext = null;
         let syncPollingTimer = null;
         let approvalWatchTimer = null;
-        let resetWatchTimer = null;
         let lockCountdownTimer = null;
         let isSyncing = false;
         let onlineUserIds = new Set();
@@ -1128,14 +993,6 @@
         let soundEnabled = localStorage.getItem('nexus_sound') !== 'off';
         let adminAuditLogs = [];
         let unseenScrolledMessages = 0;
-
-        // État Mot de passe oublié & Demandes Admin
-        const LOCAL_RESET_STORAGE_KEY = 'nexus_password_reset_requests_v1';
-        const ACTIVE_RESET_WATCH_KEY = 'nexus_active_reset_watch_v1';
-        let passwordResetRequestsCache = [];
-        let knownPendingResetIds = new Set();
-        let resetRequestsTableSupported = true;
-        let activeResetWatch = null; // { requestId, username, createdAt }
 
         // Enregistrement vocal
         let mediaRecorder = null;
@@ -1176,741 +1033,6 @@
             'Ma réponse est non.',
             'Les signaux NEXUS sont au vert !'
         ];
-
-        // === MENU DÉROULANT APP LIST / ARCADE NEXUS (CONSERVÉ INTÉGRALEMENT) ===
-        const NEXUS_GAMES = [
-            { id: 'duoorb', title: 'DuoOrb', icon: '🔮', badge: 'Arcade', url: 'https://gemini.google.com/share/8a1cfca3b18a' },
-            { id: 'police-voleur', title: 'Police Voleur', icon: '🚨', badge: 'Action', url: 'https://gemini.google.com/share/db68ef4772c3' },
-            { id: 'my-note', title: 'my note', icon: '📝', badge: 'Utilitaire', url: 'https://gemini.google.com/share/9d3733e63fb8' }
-        ];
-
-        function getNexusPseudo() {
-            if (!currentUser) return 'Joueur';
-            return (currentUser.display_name || currentUser.username || 'Joueur').toString().trim();
-        }
-
-        function ouvrirJeuNexus(game) {
-            if (!game || !game.url) return;
-            try {
-                localStorage.setItem('nexus_player_pseudo', getNexusPseudo());
-                localStorage.setItem('nexus_current_user', JSON.stringify({
-                    username: currentUser?.username || '',
-                    display_name: currentUser?.display_name || '',
-                    role: currentUser?.role || 'user'
-                }));
-            } catch (_) {}
-
-            const sep = game.url.includes('?') ? '&' : '?';
-            const targetUrl = `${game.url}${sep}pseudo=${encodeURIComponent(getNexusPseudo())}&user=${encodeURIComponent(currentUser?.username || '')}`;
-            const win = window.open(targetUrl, '_blank', 'noopener,noreferrer');
-            if (!win) {
-                showSystemToast("Fenêtre bloquée", "Autorisez les pop-ups pour ouvrir " + game.title + ".", "warning");
-            }
-        }
-
-        function renderGamesDropdown() {
-            const listEl = document.getElementById('games-dropdown-list');
-            if (!listEl) return;
-            listEl.innerHTML = NEXUS_GAMES.map((game, idx) => `
-                <button type="button" onclick="launchGameFromDropdown(${idx})" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800/90 flex items-center justify-between gap-2 transition group">
-                    <span class="flex items-center gap-2.5 min-w-0">
-                        <span class="text-base shrink-0 group-hover:scale-110 transition">${game.icon}</span>
-                        <span class="text-xs font-semibold text-slate-200 group-hover:text-cyan-300 truncate">${escapeHTML(game.title)}</span>
-                    </span>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shrink-0">${escapeHTML(game.badge)}</span>
-                </button>
-            `).join('');
-        }
-
-        function toggleGamesDropdown(event, forceState) {
-            if (event) event.stopPropagation();
-            const menu = document.getElementById('games-dropdown-menu');
-            if (!menu) return;
-            if (typeof forceState === 'boolean') {
-                menu.classList.toggle('hidden', !forceState);
-            } else {
-                menu.classList.toggle('hidden');
-            }
-        }
-
-        function launchGameFromDropdown(index) {
-            toggleGamesDropdown(null, false);
-            const game = NEXUS_GAMES[index];
-            if (!game) return;
-            ouvrirJeuNexus(game);
-        }
-
-        // === WORKFLOW COMPLET : MOT DE PASSE OUBLIÉ & AUTORISATION ADMIN ===
-        function readLocalResetRequests() {
-            try {
-                const raw = JSON.parse(localStorage.getItem(LOCAL_RESET_STORAGE_KEY) || '[]');
-                return Array.isArray(raw) ? raw : [];
-            } catch {
-                return [];
-            }
-        }
-
-        function writeLocalResetRequests(list) {
-            try {
-                localStorage.setItem(LOCAL_RESET_STORAGE_KEY, JSON.stringify(list));
-            } catch (_) {}
-        }
-
-        function saveActiveResetWatch(watchObj) {
-            activeResetWatch = watchObj;
-            try {
-                if (watchObj) {
-                    localStorage.setItem(ACTIVE_RESET_WATCH_KEY, JSON.stringify(watchObj));
-                } else {
-                    localStorage.removeItem(ACTIVE_RESET_WATCH_KEY);
-                }
-            } catch (_) {}
-        }
-
-        function getAuthBroadcastChannel() {
-            if (!db) return null;
-            if (!authChannelRef) {
-                authChannelRef = db.channel('nexus-auth-reset-channel')
-                    .on('broadcast', { event: 'reset_request_created' }, ({ payload }) => {
-                        if (!payload) return;
-                        upsertLocalResetRequest(payload);
-                        if (currentUser && currentUser.role === 'admin') {
-                            if (!knownPendingResetIds.has(String(payload.id)) && payload.status === 'pending') {
-                                knownPendingResetIds.add(String(payload.id));
-                                playCyberTone('msg');
-                                showSystemToast(
-                                    "Notification MDP Oublié",
-                                    `@${payload.username} demande la réinitialisation de son mot de passe.`,
-                                    "warning"
-                                );
-                            }
-                            renderAdminResetRequests();
-                            updateAdminPendingUI(allUsersCache);
-                        }
-                    })
-                    .on('broadcast', { event: 'reset_request_updated' }, ({ payload }) => {
-                        if (!payload) return;
-                        upsertLocalResetRequest(payload);
-                        if (currentUser && currentUser.role === 'admin') {
-                            renderAdminResetRequests();
-                            updateAdminPendingUI(allUsersCache);
-                        }
-                        if (activeResetWatch && (
-                            String(payload.id) === String(activeResetWatch.requestId) ||
-                            String(payload.username || '').toLowerCase() === String(activeResetWatch.username || '').toLowerCase()
-                        )) {
-                            applyResetRequestStatusToUserUI(payload);
-                        }
-                    })
-                    .subscribe();
-            }
-            return authChannelRef;
-        }
-
-        function upsertLocalResetRequest(req) {
-            if (!req || !req.id) return;
-            const current = readLocalResetRequests();
-            const idx = current.findIndex(r => String(r.id) === String(req.id));
-            if (idx >= 0) {
-                current[idx] = { ...current[idx], ...req };
-            } else {
-                current.unshift(req);
-            }
-            writeLocalResetRequests(current);
-            passwordResetRequestsCache = current;
-        }
-
-        async function loadPasswordResetRequests() {
-            const localList = readLocalResetRequests();
-            let merged = [...localList];
-
-            if (db && resetRequestsTableSupported) {
-                try {
-                    const { data, error } = await db
-                        .from('password_reset_requests')
-                        .select('*')
-                        .order('created_at', { ascending: false })
-                        .limit(100);
-
-                    if (error) {
-                        const msg = String(error.message || '').toLowerCase();
-                        if (msg.includes('does not exist') || msg.includes('42p01') || msg.includes('schema cache')) {
-                            resetRequestsTableSupported = false;
-                        }
-                    } else if (Array.isArray(data)) {
-                        const byId = new Map();
-                        data.forEach(item => byId.set(String(item.id), { ...item, source: 'db' }));
-                        localList.forEach(item => {
-                            const key = String(item.id);
-                            if (!byId.has(key)) {
-                                byId.set(key, item);
-                            } else {
-                                const dbItem = byId.get(key);
-                                if (item.updated_at && (!dbItem.updated_at || new Date(item.updated_at) > new Date(dbItem.updated_at))) {
-                                    byId.set(key, item);
-                                }
-                            }
-                        });
-                        merged = Array.from(byId.values()).sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
-                        writeLocalResetRequests(merged);
-                    }
-                } catch (_) {}
-            }
-
-            const prevPending = new Set(knownPendingResetIds);
-            const currentPending = new Set(
-                merged.filter(r => r.status === 'pending').map(r => String(r.id))
-            );
-
-            if (currentUser && currentUser.role === 'admin') {
-                currentPending.forEach(id => {
-                    if (!prevPending.has(id)) {
-                        const reqObj = merged.find(r => String(r.id) === id);
-                        if (reqObj) {
-                            playCyberTone('msg');
-                            logAdminEvent('RESET_MDP_DEMANDE', `Demande de réinitialisation pour @${reqObj.username}`);
-                            showSystemToast(
-                                "Demande de réinitialisation MDP",
-                                `L'utilisateur @${reqObj.username} a demandé à réinitialiser son mot de passe.`,
-                                "warning"
-                            );
-                        }
-                    }
-                });
-            }
-
-            knownPendingResetIds = currentPending;
-            passwordResetRequestsCache = merged;
-
-            if (currentUser && currentUser.role === 'admin') {
-                renderAdminResetRequests();
-            }
-
-            if (activeResetWatch) {
-                const match = merged.find(r =>
-                    String(r.id) === String(activeResetWatch.requestId) ||
-                    (String(r.username || '').toLowerCase() === String(activeResetWatch.username || '').toLowerCase() &&
-                     new Date(r.created_at || 0).getTime() >= new Date(activeResetWatch.createdAt || 0).getTime() - 5000)
-                );
-                if (match) {
-                    applyResetRequestStatusToUserUI(match);
-                }
-            }
-
-            return merged;
-        }
-
-        function renderAdminResetRequests() {
-            const countEl = document.getElementById('admin-resets-count');
-            const bannerEl = document.getElementById('admin-reset-requests-banner');
-            const tbody = document.getElementById('admin-resets-table');
-
-            const pendingList = passwordResetRequestsCache.filter(r => r.status === 'pending');
-            if (countEl) {
-                countEl.textContent = pendingList.length > 0
-                    ? `${pendingList.length} en attente / ${passwordResetRequestsCache.length}`
-                    : `${passwordResetRequestsCache.length}`;
-            }
-
-            if (bannerEl && currentUser && currentUser.role === 'admin') {
-                if (pendingList.length === 0) {
-                    bannerEl.classList.add('hidden');
-                    bannerEl.innerHTML = '';
-                } else {
-                    bannerEl.classList.remove('hidden');
-                    const chips = pendingList.slice(0, 4).map(r => `
-                        <span class="inline-flex items-center gap-1.5 bg-slate-900/95 border border-cyan-500/40 px-2.5 py-1 rounded-lg text-xs text-cyan-200">
-                            <span>🔑 <strong>@${escapeHTML(r.username)}</strong></span>
-                            <button type="button" onclick="approvePasswordResetRequest('${escapeHTML(String(r.id))}')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded transition">
-                                Autoriser
-                            </button>
-                            <button type="button" onclick="rejectPasswordResetRequest('${escapeHTML(String(r.id))}')" class="bg-red-600/80 hover:bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded transition">
-                                ✕
-                            </button>
-                        </span>
-                    `).join('');
-                    bannerEl.innerHTML = `
-                        <div class="flex items-center gap-2 text-xs font-semibold text-cyan-300">
-                            <span>🔔</span>
-                            <span>${pendingList.length} demande${pendingList.length > 1 ? 's' : ''} de réinitialisation de mot de passe en attente :</span>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            ${chips}
-                            <button type="button" onclick="switchAdminTab('resets')" class="text-[11px] text-cyan-300 underline hover:text-white">Voir tout</button>
-                        </div>
-                    `;
-                }
-            }
-
-            if (!tbody) return;
-            if (passwordResetRequestsCache.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-500">Aucune demande de réinitialisation de mot de passe enregistrée.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = passwordResetRequestsCache.map(req => {
-                const userExists = allUsersCache.find(u => String(u.username).toLowerCase() === String(req.username).toLowerCase());
-                const createdLabel = req.created_at ? new Date(req.created_at).toLocaleString() : '—';
-
-                let statusBadge = '';
-                if (req.status === 'pending') {
-                    statusBadge = `<span class="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded text-[11px] font-semibold animate-pulse">⏳ En attente</span>`;
-                } else if (req.status === 'approved') {
-                    statusBadge = `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded text-[11px] font-semibold">✅ Autorisé (attente nouveau MDP)</span>`;
-                } else if (req.status === 'completed') {
-                    statusBadge = `<span class="bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 px-2 py-0.5 rounded text-[11px] font-semibold">✔ Mot de passe mis à jour</span>`;
-                } else {
-                    statusBadge = `<span class="bg-red-500/20 text-red-300 border border-red-500/40 px-2 py-0.5 rounded text-[11px] font-semibold">✕ Refusé</span>`;
-                }
-
-                return `
-                    <tr class="hover:bg-slate-800/40 transition">
-                        <td class="p-3 font-semibold text-cyan-300">@${escapeHTML(req.username)}</td>
-                        <td class="p-3 text-slate-300">
-                            ${userExists
-                                ? `<span class="text-emerald-400 font-medium">● Compte trouvé (${escapeHTML(userExists.role)})</span>`
-                                : `<span class="text-amber-400">⚠ Identifiant non trouvé dans users</span>`}
-                        </td>
-                        <td class="p-3 text-slate-400 text-[11px] whitespace-nowrap">${escapeHTML(createdLabel)}</td>
-                        <td class="p-3">${statusBadge}</td>
-                        <td class="p-3 text-right space-x-1.5 whitespace-nowrap">
-                            ${req.status === 'pending' ? `
-                                <button type="button" onclick="approvePasswordResetRequest('${escapeHTML(String(req.id))}')" class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow">
-                                    ✓ Autoriser
-                                </button>
-                                <button type="button" onclick="rejectPasswordResetRequest('${escapeHTML(String(req.id))}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-600/80 hover:bg-red-500 text-white transition">
-                                    Refuser
-                                </button>
-                            ` : ''}
-                            <button type="button" onclick="deleteResetRequestRecord('${escapeHTML(String(req.id))}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-red-600/40 text-slate-300 hover:text-red-200 border border-slate-700 transition">
-                                Suppr.
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function toggleForgotPasswordPanel(show) {
-            const panel = document.getElementById('forgot-password-panel');
-            const authForm = document.getElementById('auth-form');
-            const pendingCard = document.getElementById('pending-approval-card');
-            if (!panel || !authForm) return;
-
-            if (show) {
-                authForm.classList.add('hidden');
-                pendingCard?.classList.add('hidden');
-                panel.classList.remove('hidden');
-
-                const currentLoginUsername = (document.getElementById('auth-username')?.value || '').trim().toLowerCase();
-                const resetInput = document.getElementById('reset-username-input');
-                if (resetInput && currentLoginUsername && !resetInput.value) {
-                    resetInput.value = currentLoginUsername;
-                }
-
-                if (activeResetWatch) {
-                    showResetWaitingStep(activeResetWatch);
-                    startResetApprovalWatch();
-                } else {
-                    showResetRequestStep();
-                }
-            } else {
-                panel.classList.add('hidden');
-                authForm.classList.remove('hidden');
-            }
-        }
-
-        function showResetRequestStep() {
-            document.getElementById('reset-step-request')?.classList.remove('hidden');
-            document.getElementById('reset-step-waiting')?.classList.add('hidden');
-            document.getElementById('reset-step-new-password')?.classList.add('hidden');
-            document.getElementById('reset-request-alert')?.classList.add('hidden');
-        }
-
-        function showResetWaitingStep(watchObj) {
-            document.getElementById('reset-step-request')?.classList.add('hidden');
-            document.getElementById('reset-step-waiting')?.classList.remove('hidden');
-            document.getElementById('reset-step-new-password')?.classList.add('hidden');
-
-            const desc = document.getElementById('reset-waiting-text');
-            const code = document.getElementById('reset-waiting-code');
-            if (desc) {
-                desc.textContent = `Votre demande de réinitialisation pour l'identifiant @${watchObj.username} a bien été envoyée à l'administrateur. Dès qu'il l'autorise, vous pourrez saisir votre nouveau mot de passe ici.`;
-            }
-            if (code) {
-                code.textContent = `#${String(watchObj.requestId).slice(0, 8)}`;
-            }
-        }
-
-        function showResetNewPasswordStep(username) {
-            stopResetApprovalWatch();
-            document.getElementById('reset-step-request')?.classList.add('hidden');
-            document.getElementById('reset-step-waiting')?.classList.add('hidden');
-            document.getElementById('reset-step-new-password')?.classList.remove('hidden');
-            document.getElementById('reset-new-pwd-alert')?.classList.add('hidden');
-
-            const badge = document.getElementById('reset-approved-user-badge');
-            if (badge) badge.textContent = `@${username}`;
-
-            const p1 = document.getElementById('reset-new-password');
-            const p2 = document.getElementById('reset-confirm-password');
-            if (p1) p1.value = '';
-            if (p2) p2.value = '';
-            p1?.focus();
-        }
-
-        function resetForgotFlowToInput() {
-            stopResetApprovalWatch();
-            saveActiveResetWatch(null);
-            showResetRequestStep();
-        }
-
-        function showResetAlert(boxId, message, isError = true) {
-            const box = document.getElementById(boxId);
-            if (!box) return;
-            box.textContent = message;
-            box.className = `p-2.5 rounded-xl text-xs border ${isError ? 'bg-red-500/15 border-red-500/40 text-red-300' : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'}`;
-            box.classList.remove('hidden');
-        }
-
-        async function submitPasswordResetRequest() {
-            const input = document.getElementById('reset-username-input');
-            const username = (input?.value || '').trim().toLowerCase();
-            document.getElementById('reset-request-alert')?.classList.add('hidden');
-
-            if (!username) {
-                return showResetAlert('reset-request-alert', "Veuillez entrer votre identifiant.", true);
-            }
-
-            if (db) {
-                try {
-                    const { data: foundUser } = await db.from('users').select('id, username').eq('username', username).maybeSingle();
-                    if (!foundUser) {
-                        return showResetAlert('reset-request-alert', `Aucun compte trouvé avec l'identifiant @${username}.`, true);
-                    }
-                } catch (_) {}
-            }
-
-            const reqObj = {
-                id: `rst_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-                username,
-                status: 'pending',
-                created_at: new Date().toISOString(),
-                updated_at: new Date().toISOString()
-            };
-
-            if (db && resetRequestsTableSupported) {
-                try {
-                    const { data: inserted, error } = await db
-                        .from('password_reset_requests')
-                        .insert([{ username, status: 'pending' }])
-                        .select()
-                        .single();
-
-                    if (!error && inserted && inserted.id) {
-                        reqObj.id = inserted.id;
-                        reqObj.created_at = inserted.created_at || reqObj.created_at;
-                        reqObj.updated_at = inserted.updated_at || reqObj.updated_at;
-                    } else if (error) {
-                        const msg = String(error.message || '').toLowerCase();
-                        if (msg.includes('does not exist') || msg.includes('42p01') || msg.includes('schema cache')) {
-                            resetRequestsTableSupported = false;
-                        }
-                    }
-                } catch (_) {}
-            }
-
-            upsertLocalResetRequest(reqObj);
-            knownPendingResetIds.add(String(reqObj.id));
-
-            const ch = getAuthBroadcastChannel();
-            if (ch) {
-                ch.send({
-                    type: 'broadcast',
-                    event: 'reset_request_created',
-                    payload: reqObj
-                }).catch(() => {});
-            }
-
-            const watchObj = {
-                requestId: String(reqObj.id),
-                username,
-                createdAt: reqObj.created_at
-            };
-            saveActiveResetWatch(watchObj);
-            showResetWaitingStep(watchObj);
-            startResetApprovalWatch();
-
-            if (currentUser && currentUser.role === 'admin') {
-                renderAdminResetRequests();
-                updateAdminPendingUI(allUsersCache);
-                showSystemToast(
-                    "Demande MDP Oublié",
-                    `@${username} a demandé la réinitialisation de son mot de passe.`,
-                    "warning"
-                );
-            }
-        }
-
-        function stopResetApprovalWatch() {
-            if (resetWatchTimer) {
-                clearInterval(resetWatchTimer);
-                resetWatchTimer = null;
-            }
-        }
-
-        function startResetApprovalWatch() {
-            stopResetApprovalWatch();
-            if (!activeResetWatch) return;
-
-            resetWatchTimer = setInterval(async () => {
-                if (!activeResetWatch) {
-                    stopResetApprovalWatch();
-                    return;
-                }
-                await checkResetApprovalOnce(false);
-            }, 2000);
-        }
-
-        async function manualCheckResetApproval() {
-            if (!activeResetWatch) return;
-            const status = await checkResetApprovalOnce(true);
-            if (status === 'pending') {
-                showSystemToast("En attente", "L'administrateur n'a pas encore autorisé la réinitialisation.", "warning");
-            }
-        }
-
-        async function checkResetApprovalOnce(notifyIfPending = false) {
-            if (!activeResetWatch) return 'none';
-
-            if (db && resetRequestsTableSupported) {
-                try {
-                    const { data, error } = await db
-                        .from('password_reset_requests')
-                        .select('*')
-                        .eq('username', activeResetWatch.username)
-                        .order('created_at', { ascending: false })
-                        .limit(5);
-
-                    if (!error && Array.isArray(data) && data.length > 0) {
-                        const match = data.find(r => String(r.id) === String(activeResetWatch.requestId)) || data[0];
-                        if (match) {
-                            upsertLocalResetRequest(match);
-                            return applyResetRequestStatusToUserUI(match);
-                        }
-                    }
-                } catch (_) {}
-            }
-
-            const localList = readLocalResetRequests();
-            const localMatch = localList.find(r => String(r.id) === String(activeResetWatch.requestId)) ||
-                localList.find(r => String(r.username || '').toLowerCase() === String(activeResetWatch.username || '').toLowerCase());
-
-            if (localMatch) {
-                return applyResetRequestStatusToUserUI(localMatch);
-            }
-            return notifyIfPending ? 'pending' : 'none';
-        }
-
-        function applyResetRequestStatusToUserUI(reqObj) {
-            if (!reqObj || !activeResetWatch) return 'none';
-            if (String(reqObj.username || '').toLowerCase() !== String(activeResetWatch.username || '').toLowerCase()) {
-                return 'none';
-            }
-
-            if (reqObj.status === 'approved') {
-                activeResetWatch.requestId = String(reqObj.id);
-                saveActiveResetWatch(activeResetWatch);
-                showResetNewPasswordStep(activeResetWatch.username);
-                return 'approved';
-            }
-
-            if (reqObj.status === 'rejected') {
-                stopResetApprovalWatch();
-                saveActiveResetWatch(null);
-                showResetRequestStep();
-                showResetAlert('reset-request-alert', `Votre demande de réinitialisation pour @${reqObj.username} a été refusée par l'administrateur.`, true);
-                return 'rejected';
-            }
-
-            if (reqObj.status === 'completed') {
-                stopResetApprovalWatch();
-                saveActiveResetWatch(null);
-                return 'completed';
-            }
-
-            return 'pending';
-        }
-
-        async function approvePasswordResetRequest(requestId) {
-            const target = passwordResetRequestsCache.find(r => String(r.id) === String(requestId));
-            if (!target) return;
-
-            const updated = {
-                ...target,
-                status: 'approved',
-                updated_at: new Date().toISOString()
-            };
-
-            if (db && resetRequestsTableSupported && !String(requestId).startsWith('rst_')) {
-                try {
-                    await db.from('password_reset_requests')
-                        .update({ status: 'approved', updated_at: updated.updated_at })
-                        .eq('id', requestId);
-                } catch (_) {}
-            }
-
-            upsertLocalResetRequest(updated);
-            knownPendingResetIds.delete(String(requestId));
-
-            const ch = getAuthBroadcastChannel();
-            if (ch) {
-                ch.send({
-                    type: 'broadcast',
-                    event: 'reset_request_updated',
-                    payload: updated
-                }).catch(() => {});
-            }
-
-            logAdminEvent('RESET_MDP_AUTORISE', `Réinitialisation autorisée pour @${target.username}`);
-            renderAdminResetRequests();
-            updateAdminPendingUI(allUsersCache);
-            showSystemToast("Réinitialisation autorisée", `@${target.username} peut maintenant créer un nouveau mot de passe.`, "info");
-        }
-
-        async function rejectPasswordResetRequest(requestId) {
-            const target = passwordResetRequestsCache.find(r => String(r.id) === String(requestId));
-            if (!target) return;
-
-            const updated = {
-                ...target,
-                status: 'rejected',
-                updated_at: new Date().toISOString()
-            };
-
-            if (db && resetRequestsTableSupported && !String(requestId).startsWith('rst_')) {
-                try {
-                    await db.from('password_reset_requests')
-                        .update({ status: 'rejected', updated_at: updated.updated_at })
-                        .eq('id', requestId);
-                } catch (_) {}
-            }
-
-            upsertLocalResetRequest(updated);
-            knownPendingResetIds.delete(String(requestId));
-
-            const ch = getAuthBroadcastChannel();
-            if (ch) {
-                ch.send({
-                    type: 'broadcast',
-                    event: 'reset_request_updated',
-                    payload: updated
-                }).catch(() => {});
-            }
-
-            logAdminEvent('RESET_MDP_REFUSE', `Réinitialisation refusée pour @${target.username}`);
-            renderAdminResetRequests();
-            updateAdminPendingUI(allUsersCache);
-            showSystemToast("Demande refusée", `Demande de @${target.username} refusée.`, "warning");
-        }
-
-        async function deleteResetRequestRecord(requestId) {
-            if (db && resetRequestsTableSupported && !String(requestId).startsWith('rst_')) {
-                try {
-                    await db.from('password_reset_requests').delete().eq('id', requestId);
-                } catch (_) {}
-            }
-            const filtered = readLocalResetRequests().filter(r => String(r.id) !== String(requestId));
-            writeLocalResetRequests(filtered);
-            passwordResetRequestsCache = filtered;
-            knownPendingResetIds.delete(String(requestId));
-            renderAdminResetRequests();
-            updateAdminPendingUI(allUsersCache);
-        }
-
-        async function clearCompletedResetRequests() {
-            const remaining = readLocalResetRequests().filter(r => r.status === 'pending' || r.status === 'approved');
-            if (db && resetRequestsTableSupported) {
-                try {
-                    await db.from('password_reset_requests').delete().in('status', ['completed', 'rejected']);
-                } catch (_) {}
-            }
-            writeLocalResetRequests(remaining);
-            passwordResetRequestsCache = remaining;
-            renderAdminResetRequests();
-            updateAdminPendingUI(allUsersCache);
-        }
-
-        async function confirmNewPasswordOverwrite() {
-            if (!activeResetWatch) return;
-            const username = activeResetWatch.username;
-            const newPwd = document.getElementById('reset-new-password')?.value || '';
-            const confirmPwd = document.getElementById('reset-confirm-password')?.value || '';
-            document.getElementById('reset-new-pwd-alert')?.classList.add('hidden');
-
-            if (newPwd.length < 6) {
-                return showResetAlert('reset-new-pwd-alert', "Le nouveau mot de passe doit contenir au moins 6 caractères.", true);
-            }
-            if (newPwd !== confirmPwd) {
-                return showResetAlert('reset-new-pwd-alert', "Les deux mots de passe ne correspondent pas.", true);
-            }
-
-            if (!db) {
-                return showResetAlert('reset-new-pwd-alert', "Connexion base de données indisponible.", true);
-            }
-
-            const { data: updatedUser, error } = await db
-                .from('users')
-                .update({ password: newPwd })
-                .eq('username', username)
-                .select()
-                .single();
-
-            if (error || !updatedUser) {
-                return showResetAlert('reset-new-pwd-alert', "Erreur lors de la mise à jour du mot de passe : " + (error?.message || "compte introuvable"), true);
-            }
-
-            const completedReq = {
-                id: activeResetWatch.requestId,
-                username,
-                status: 'completed',
-                updated_at: new Date().toISOString()
-            };
-
-            if (resetRequestsTableSupported && !String(activeResetWatch.requestId).startsWith('rst_')) {
-                try {
-                    await db.from('password_reset_requests')
-                        .update({ status: 'completed', updated_at: completedReq.updated_at })
-                        .eq('id', activeResetWatch.requestId);
-                } catch (_) {}
-            }
-
-            upsertLocalResetRequest(completedReq);
-            const ch = getAuthBroadcastChannel();
-            if (ch) {
-                ch.send({
-                    type: 'broadcast',
-                    event: 'reset_request_updated',
-                    payload: completedReq
-                }).catch(() => {});
-            }
-
-            saveActiveResetWatch(null);
-            stopResetApprovalWatch();
-
-            const loginUserInput = document.getElementById('auth-username');
-            const loginPwdInput = document.getElementById('auth-password');
-            if (loginUserInput) loginUserInput.value = username;
-            if (loginPwdInput) {
-                loginPwdInput.type = 'password';
-                loginPwdInput.value = newPwd;
-            }
-
-            toggleForgotPasswordPanel(false);
-            switchAuthTab('login');
-            showAlert(`Nouveau mot de passe enregistré pour @${username} ! Vous pouvez maintenant vous connecter.`, false);
-            showSystemToast("Mot de passe mis à jour", `L'ancien mot de passe de @${username} a été écrasé dans la base de données.`, "info");
-        }
 
         // === RACCOURCIS CLAVIER & ÉVÉNEMENTS GLOBAUX ===
         document.addEventListener('keydown', (e) => {
@@ -2260,6 +1382,7 @@
             return `${prefix}${parsed.text}`;
         }
 
+        // Formatage sécurisé (anti-XSS) : liens cliquables, **gras**, *italique*, `code`
         function formatRichMessageText(rawText) {
             let safe = escapeHTML(rawText || '');
             safe = safe.replace(/`([^`\n]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-black/30 font-mono text-xs text-cyan-200">$1</code>');
@@ -3295,13 +2418,11 @@
 
         function switchAuthTab(mode) {
             authMode = mode;
-            toggleForgotPasswordPanel(false);
             const tabLogin = document.getElementById('tab-login');
             const tabRegister = document.getElementById('tab-register');
             const submitBtn = document.getElementById('auth-submit-btn');
             const regFields = document.getElementById('register-only-fields');
             const loginFields = document.getElementById('login-only-fields');
-            const forgotRow = document.getElementById('forgot-password-link-row');
             const genPwdBtn = document.getElementById('btn-gen-pwd');
             const pwdInput = document.getElementById('auth-password');
             hideAlert();
@@ -3312,7 +2433,6 @@
                 submitBtn.textContent = 'Se connecter';
                 regFields.classList.add('hidden');
                 loginFields.classList.remove('hidden');
-                forgotRow?.classList.remove('hidden');
                 genPwdBtn.classList.add('hidden');
                 if (pwdInput) pwdInput.setAttribute('autocomplete', 'current-password');
             } else {
@@ -3321,7 +2441,6 @@
                 submitBtn.textContent = 'Créer mon compte conforme';
                 regFields.classList.remove('hidden');
                 loginFields.classList.add('hidden');
-                forgotRow?.classList.add('hidden');
                 genPwdBtn.classList.remove('hidden');
                 if (pwdInput) pwdInput.setAttribute('autocomplete', 'new-password');
                 updateRegisterStrengthUI();
@@ -3413,8 +2532,6 @@
                 }
 
                 cancelApprovalWatch();
-                stopResetApprovalWatch();
-                saveActiveResetWatch(null);
                 currentUser = enrichUserWithProfile(user);
                 const remember = document.getElementById('auth-remember-me')?.checked;
                 if (remember) {
@@ -3452,7 +2569,6 @@
             contactFilter = 'all';
             isRealtimeConnected = false;
             liveChannelRef = null;
-            authChannelRef = null;
             isSyncing = false;
             isCurrentlyTyping = false;
             knownUserIds.clear();
@@ -3497,8 +2613,6 @@
             document.getElementById('auth-screen').classList.remove('hidden');
             document.getElementById('auth-form').reset();
             hideAlert();
-            getAuthBroadcastChannel();
-            loadPasswordResetRequests();
         }
 
         async function initApp() {
@@ -3510,14 +2624,12 @@
             updateBrowserNotifButton();
             loadPersistedReadReceipts();
             initEmojiAndStickerPicker();
-            renderGamesDropdown();
             updateHeaderUserUI();
             updateConnectionStatusBadge();
 
             if (currentUser.role === 'admin') {
                 document.getElementById('btn-admin-panel').classList.remove('hidden');
                 logAdminEvent('SESSION', `Connexion administrateur @${currentUser.username}`);
-                await loadPasswordResetRequests();
             } else {
                 document.getElementById('btn-admin-panel').classList.add('hidden');
             }
@@ -3540,15 +2652,12 @@
         function updateAdminPendingUI(usersList) {
             if (!currentUser || currentUser.role !== 'admin') return;
             const pendingUsers = usersList.filter(u => !u.is_approved);
-            const pendingResets = passwordResetRequestsCache.filter(r => r.status === 'pending');
-            const totalAdminAlerts = pendingUsers.length + pendingResets.length;
-
             const badge = document.getElementById('admin-pending-badge');
             const banner = document.getElementById('admin-pending-banner');
 
             if (badge) {
-                if (totalAdminAlerts > 0) {
-                    badge.textContent = totalAdminAlerts;
+                if (pendingUsers.length > 0) {
+                    badge.textContent = pendingUsers.length;
                     badge.classList.remove('hidden');
                 } else {
                     badge.classList.add('hidden');
@@ -3579,8 +2688,6 @@
                     `;
                 }
             }
-
-            renderAdminResetRequests();
         }
 
         async function loadUsersAndPreviews(isInitialLoad = false, expectedEpoch = sessionEpoch) {
@@ -3615,7 +2722,6 @@
             allUsersCache = enrichedUsers;
 
             if (currentUser.role === 'admin') {
-                await loadPasswordResetRequests();
                 updateAdminPendingUI(allUsersCache);
             }
 
@@ -3680,7 +2786,6 @@
             if (currentUser.role === 'admin' && !document.getElementById('admin-modal').classList.contains('hidden')) {
                 renderAdminUsers();
                 renderAdminAnalytics();
-                renderAdminResetRequests();
             }
         }
 
@@ -4435,7 +3540,7 @@
 
         // === CONSOLE ADMIN ===
         function switchAdminTab(tab) {
-            const tabs = ['users', 'messages', 'resets', 'analytics', 'broadcast'];
+            const tabs = ['users', 'messages', 'analytics', 'broadcast'];
             const activeCls = 'px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-400 border-b-2 border-amber-400 transition whitespace-nowrap flex items-center gap-1.5';
             const inactiveCls = 'px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 transition whitespace-nowrap flex items-center gap-1.5';
 
@@ -4448,14 +3553,12 @@
 
             if (tab === 'analytics') renderAdminAnalytics();
             if (tab === 'broadcast') renderAdminAuditLogs();
-            if (tab === 'resets') renderAdminResetRequests();
         }
 
         async function toggleAdminModal(show) {
             const modal = document.getElementById('admin-modal');
             if (show) {
                 modal.classList.remove('hidden');
-                switchAdminTab('users');
                 await refreshAdminData();
             } else {
                 modal.classList.add('hidden');
@@ -4463,128 +3566,193 @@
         }
 
         async function refreshAdminData() {
-            if (!db) return;
-            const [{ data: users }, { data: messages }] = await Promise.all([
-                db.from('users').select('*').order('id', { ascending: true }),
-                db.from('messages').select('*').order('created_at', { ascending: false }).limit(500)
-            ]);
-            allUsersCache = (users || []).map(enrichUserWithProfile);
-            adminMessagesCache = messages || [];
-            await loadPasswordResetRequests();
-
-            document.getElementById('admin-users-count').textContent = allUsersCache.length;
-            document.getElementById('admin-messages-count').textContent = adminMessagesCache.length;
-
-            updateAdminPendingUI(allUsersCache);
+            await loadUsersAndPreviews(false);
             renderAdminUsers();
-            renderAdminMessagesTable();
-            renderAdminResetRequests();
-            if (!document.getElementById('admin-panel-analytics').classList.contains('hidden')) {
-                renderAdminAnalytics();
-            }
+            await loadAllMessagesForAdmin();
+            renderAdminAnalytics();
+            renderAdminAuditLogs();
         }
 
-        function isUserCurrentlyOnline(user) {
-            if (!user) return false;
-            if (currentUser && String(user.id) === String(currentUser.id)) return true;
-            return onlineUserIds.has(String(user.id));
+        async function approveAllPendingUsers() {
+            const pending = allUsersCache.filter(u => !u.is_approved);
+            if (pending.length === 0) {
+                showSystemToast("Aucun compte en attente", "Tous les comptes sont déjà autorisés.", "info");
+                return;
+            }
+            if (!confirm(`Autoriser immédiatement les ${pending.length} compte(s) en attente ?`)) return;
+
+            await db.from('users').update({ is_approved: true }).eq('is_approved', false);
+            logAdminEvent('VALIDATION_MASSE', `${pending.length} compte(s) autorisé(s)`);
+            await refreshAdminData();
+            showSystemToast("Comptes autorisés", `${pending.length} utilisateur(s) ont maintenant accès au réseau.`, "info");
+        }
+
+        function downloadCSV(filename, rows) {
+            const csvContent = rows.map(r => r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function exportAdminUsersCSV() {
+            const rows = [['ID', 'Username', 'Display Name', 'Role', 'Approved', 'Bio']];
+            allUsersCache.forEach(u => rows.push([u.id, u.username, u.display_name || '', u.role, u.is_approved, u.bio || '']));
+            downloadCSV(`nexus_users_${Date.now()}.csv`, rows);
+            logAdminEvent('EXPORT_CSV', 'Export de la table users');
+        }
+
+        function exportAdminMessagesCSV() {
+            const rows = [['ID', 'Sender ID', 'Receiver ID', 'Content Preview', 'Created At']];
+            adminMessagesCache.forEach(m => rows.push([m.id, m.sender_id, m.receiver_id, getMessagePreviewText(m.content), m.created_at]));
+            downloadCSV(`nexus_messages_${Date.now()}.csv`, rows);
+            logAdminEvent('EXPORT_CSV', 'Export de la table messages');
+        }
+
+        async function sendGlobalAdminBroadcast(e) {
+            e.preventDefault();
+            const input = document.getElementById('admin-broadcast-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            displayBroadcastBanner(`ADMIN (@${currentUser.username}) : ${text}`);
+            logAdminEvent('BROADCAST', text);
+
+            if (liveChannelRef && isRealtimeConnected) {
+                await liveChannelRef.send({
+                    type: 'broadcast',
+                    event: 'admin_announcement',
+                    payload: { text, sender: currentUser.username }
+                });
+            }
+
+            input.value = '';
+            showSystemToast("Diffusion envoyée", "L'annonce système a été transmise aux sessions connectées.", "warning");
+        }
+
+        function displayBroadcastBanner(text) {
+            const banner = document.getElementById('global-broadcast-banner');
+            const label = document.getElementById('global-broadcast-text');
+            if (!banner || !label) return;
+            label.textContent = text;
+            banner.classList.remove('hidden');
+        }
+
+        function dismissBroadcastBanner() {
+            document.getElementById('global-broadcast-banner')?.classList.add('hidden');
         }
 
         function renderAdminAnalytics() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+
             const total = allUsersCache.length;
-            const approvedCount = allUsersCache.filter(u => u.is_approved).length;
-            const pendingCount = allUsersCache.filter(u => !u.is_approved).length;
-            const adminCount = allUsersCache.filter(u => u.role === 'admin').length;
-            const onlineUsers = allUsersCache.filter(u => isUserCurrentlyOnline(u));
-            const onlineCount = onlineUsers.length;
-            const totalMsgs = adminMessagesCache.length;
+            const approved = allUsersCache.filter(u => u.is_approved).length;
+            const pending = total - approved;
+            const admins = allUsersCache.filter(u => u.role === 'admin').length;
+            const standardUsers = total - admins;
+
+            const connectedUsers = allUsersCache.filter(u => isUserCurrentlyOnline(u));
+            const activeCount = Math.max(connectedUsers.length, 1);
 
             const connectedCard = document.getElementById('admin-connected-user-card');
-            if (connectedCard && currentUser) {
+            if (connectedCard) {
                 const me = enrichUserWithProfile(currentUser);
                 connectedCard.innerHTML = `
-                    <div onclick="openProfileViewer(currentUser)" title="Agrandir la photo" class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center font-bold text-white text-lg overflow-hidden border-2 border-cyan-400/60 shrink-0 cursor-zoom-in">
+                    <div onclick="openProfileViewer(currentUser)" class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-400 flex items-center justify-center font-bold text-white text-lg overflow-hidden border-2 border-cyan-400/60 shrink-0 neon-glow cursor-zoom-in">
                         ${renderAvatarHTML(me, 'w-14 h-14 text-lg')}
                     </div>
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="font-bold text-base text-slate-100 truncate">${escapeHTML(me.display_name || '@' + me.username)}</span>
-                            <span class="text-[10px] font-mono bg-slate-800 text-cyan-300 px-2 py-0.5 rounded">@${escapeHTML(me.username)}</span>
-                            <span class="text-[10px] font-cyber bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded uppercase">${escapeHTML(me.role)}</span>
+                            <span class="text-[11px] font-mono text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 px-2 py-0.5 rounded">@${escapeHTML(me.username)}</span>
+                            <span class="text-[10px] font-cyber uppercase bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2 py-0.5 rounded">${escapeHTML(me.role)}</span>
                         </div>
-                        <p class="text-xs text-slate-400 truncate mt-1">${escapeHTML(me.bio || 'Administrateur actif sur NEXUS MESSENGER')}</p>
-                        <p class="text-[11px] text-slate-500 mt-1 font-mono">ID Session : ${escapeHTML(String(me.id))} • Thème : ${escapeHTML(THEME_LABELS[me.theme] || me.theme)}</p>
+                        <p class="text-xs text-slate-400 mt-1 truncate">${escapeHTML(me.bio || 'Session administrateur active sur le réseau NEXUS')}</p>
+                        <div class="text-[10px] font-mono text-slate-500 mt-1">ID Session : ${escapeHTML(String(me.id))}</div>
                     </div>
                 `;
             }
 
             const totalEl = document.getElementById('analytics-total-users');
-            const onlineSummaryEl = document.getElementById('analytics-online-summary');
-            const msgsSummaryEl = document.getElementById('analytics-messages-summary');
             if (totalEl) totalEl.textContent = total;
+            const onlineSummaryEl = document.getElementById('analytics-online-summary');
             if (onlineSummaryEl) {
-                onlineSummaryEl.textContent = `● ${onlineCount} utilisateur${onlineCount > 1 ? 's' : ''} en ligne actuellement`;
+                onlineSummaryEl.textContent = `● ${activeCount} session${activeCount > 1 ? 's' : ''} active${activeCount > 1 ? 's' : ''} détectée${activeCount > 1 ? 's' : ''}`;
             }
-            if (msgsSummaryEl) {
-                msgsSummaryEl.textContent = `💬 ${totalMsgs} message${totalMsgs > 1 ? 's' : ''} indexé${totalMsgs > 1 ? 's' : ''} (aperçu DB)`;
+            const msgSummaryEl = document.getElementById('analytics-messages-summary');
+            if (msgSummaryEl) {
+                msgSummaryEl.textContent = `💬 ${adminMessagesCache.length} message(s) enregistrés dans la table`;
             }
 
             const barChartEl = document.getElementById('analytics-bar-chart');
             if (barChartEl) {
-                const bars = [
-                    { label: 'Comptes Autorisés', value: approvedCount, color: 'from-emerald-500 to-teal-400', textColor: 'text-emerald-300' },
-                    { label: 'En Attente de Validation', value: pendingCount, color: 'from-amber-500 to-orange-400', textColor: 'text-amber-300' },
-                    { label: 'En Ligne Maintenant', value: onlineCount, color: 'from-cyan-500 to-indigo-500', textColor: 'text-cyan-300' },
-                    { label: 'Administrateurs', value: adminCount, color: 'from-purple-500 to-fuchsia-400', textColor: 'text-purple-300' }
+                const safeMax = Math.max(total, 1);
+                const metrics = [
+                    { label: 'Total Utilisateurs', value: total, pct: Math.round((total / safeMax) * 100), gradient: 'from-cyan-500 to-indigo-500', text: 'text-cyan-300' },
+                    { label: 'Comptes Autorisés', value: approved, pct: Math.round((approved / safeMax) * 100), gradient: 'from-emerald-500 to-teal-400', text: 'text-emerald-300' },
+                    { label: 'En attente / Bloqués', value: pending, pct: Math.round((pending / safeMax) * 100), gradient: 'from-amber-500 to-orange-500', text: 'text-amber-300' },
+                    { label: 'Administrateurs', value: admins, pct: Math.round((admins / safeMax) * 100), gradient: 'from-purple-500 to-pink-500', text: 'text-purple-300' },
+                    { label: 'Utilisateurs Standards', value: standardUsers, pct: Math.round((standardUsers / safeMax) * 100), gradient: 'from-blue-500 to-cyan-400', text: 'text-blue-300' }
                 ];
 
-                barChartEl.innerHTML = bars.map(b => {
-                    const pct = total > 0 ? Math.round((b.value / total) * 100) : 0;
-                    return `
-                        <div class="space-y-1.5">
-                            <div class="flex justify-between items-center text-xs">
-                                <span class="text-slate-300 font-medium">${b.label}</span>
-                                <span class="font-cyber font-bold ${b.textColor}">${b.value} <span class="text-[10px] text-slate-400 font-sans">(${pct}%)</span></span>
-                            </div>
-                            <div class="w-full h-3 rounded-full bg-slate-900/90 border border-slate-800 overflow-hidden p-0.5">
-                                <div class="h-full rounded-full bg-gradient-to-r ${b.color} transition-all duration-500" style="width: ${pct}%"></div>
-                            </div>
+                barChartEl.innerHTML = metrics.map(m => `
+                    <div class="space-y-1">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-300 font-medium">${m.label}</span>
+                            <span class="font-cyber font-bold ${m.text}">${m.value} <span class="text-[10px] text-slate-500 font-sans">(${m.pct}%)</span></span>
                         </div>
-                    `;
-                }).join('');
+                        <div class="w-full h-2.5 bg-slate-900/90 rounded-full overflow-hidden border border-slate-800">
+                            <div class="h-full bg-gradient-to-r ${m.gradient} rounded-full transition-all duration-500" style="width: ${m.pct}%"></div>
+                        </div>
+                    </div>
+                `).join('');
             }
 
             const donutEl = document.getElementById('analytics-donut-chart');
             if (donutEl) {
-                const approvedPct = total > 0 ? Math.round((approvedCount / total) * 100) : 0;
-                const deg = Math.round((approvedPct / 100) * 360);
+                const approvedPct = total > 0 ? Math.round((approved / total) * 100) : 0;
+                const radius = 48;
+                const circumference = 2 * Math.PI * radius;
+                const dashOffset = circumference - (approvedPct / 100) * circumference;
+
                 donutEl.innerHTML = `
-                    <div class="w-32 h-32 rounded-full flex items-center justify-center shadow-inner"
-                         style="background: conic-gradient(#10b981 0deg ${deg}deg, rgba(245, 158, 11, 0.28) ${deg}deg 360deg);">
-                        <div class="w-24 h-24 rounded-full bg-slate-950/95 flex flex-col items-center justify-center border border-slate-800">
-                            <span class="font-cyber text-lg font-bold text-emerald-400">${approvedPct}%</span>
-                            <span class="text-[10px] text-slate-400">Autorisés</span>
-                        </div>
+                    <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="${radius}" fill="none" stroke="rgba(30,41,59,0.9)" stroke-width="12" />
+                        <circle cx="60" cy="60" r="${radius}" fill="none" stroke="url(#nexus-donut-grad)" stroke-width="12"
+                                stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}" stroke-linecap="round"
+                                class="transition-all duration-700" />
+                        <defs>
+                            <linearGradient id="nexus-donut-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#10b981" />
+                                <stop offset="100%" stop-color="#06b6d4" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                        <span class="font-cyber text-lg font-bold text-slate-100">${approvedPct}%</span>
+                        <span class="text-[9px] uppercase tracking-wider text-emerald-400">Autorisés</span>
                     </div>
                 `;
             }
 
             const liveListEl = document.getElementById('analytics-live-users-list');
             if (liveListEl) {
-                if (onlineUsers.length === 0) {
-                    liveListEl.innerHTML = `<p class="text-xs text-slate-500">Aucun utilisateur actif détecté.</p>`;
-                } else {
-                    liveListEl.innerHTML = onlineUsers.map(u => `
-                        <div class="flex items-center justify-between gap-2 bg-slate-900/70 border border-slate-800/80 px-3 py-1.5 rounded-xl">
+                liveListEl.innerHTML = connectedUsers.map(u => {
+                    const isMe = String(u.id) === String(currentUser.id);
+                    return `
+                        <div class="flex items-center justify-between gap-2 bg-slate-900/70 border border-slate-800 px-3 py-2 rounded-xl">
                             <div class="flex items-center gap-2 min-w-0">
-                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-                                <span class="text-xs font-semibold text-slate-200 truncate">${escapeHTML(u.display_name || '@' + u.username)}</span>
-                                <span class="text-[10px] text-slate-500 truncate">@${escapeHTML(u.username)}</span>
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-pulse"></span>
+                                <span class="text-xs font-semibold text-slate-200 truncate">@${escapeHTML(u.username)}</span>
+                                ${isMe ? '<span class="text-[9px] bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 px-1.5 py-0.2 rounded font-cyber">VOUS</span>' : ''}
                             </div>
-                            <span class="text-[10px] font-cyber text-emerald-300 shrink-0">${u.role === 'admin' ? 'ADMIN' : 'LIVE'}</span>
+                            <span class="text-[10px] text-slate-400 uppercase">${escapeHTML(u.role)}</span>
                         </div>
-                    `).join('');
-                }
+                    `;
+                }).join('');
             }
 
             const topSendersEl = document.getElementById('analytics-top-senders');
@@ -4599,22 +3767,18 @@
                     .slice(0, 6);
 
                 if (ranked.length === 0) {
-                    topSendersEl.innerHTML = `<p class="text-xs text-slate-500">Aucune donnée de message disponible.</p>`;
+                    topSendersEl.innerHTML = `<p class="text-xs text-slate-500">Aucun message enregistré.</p>`;
                 } else {
-                    const maxVal = ranked[0][1] || 1;
-                    topSendersEl.innerHTML = ranked.map(([sid, cnt], idx) => {
-                        const usr = allUsersCache.find(u => String(u.id) === sid);
-                        const name = usr ? (usr.display_name || `@${usr.username}`) : `ID ${sid}`;
-                        const pct = Math.round((cnt / maxVal) * 100);
+                    topSendersEl.innerHTML = ranked.map(([uid, cnt], idx) => {
+                        const u = allUsersCache.find(x => String(x.id) === uid);
+                        const name = u ? `@${u.username}` : `ID:${uid.slice(0, 6)}`;
                         return `
-                            <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800/80 space-y-1.5">
-                                <div class="flex items-center justify-between text-xs">
-                                    <span class="font-semibold text-slate-200 truncate">#${idx + 1} ${escapeHTML(name)}</span>
-                                    <span class="font-cyber text-cyan-300 font-bold shrink-0">${cnt} msg</span>
+                            <div class="flex items-center justify-between bg-slate-900/70 border border-slate-800 px-3 py-2 rounded-xl text-xs">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="font-cyber text-amber-400 font-bold">#${idx + 1}</span>
+                                    <span class="text-slate-200 font-semibold truncate">${escapeHTML(name)}</span>
                                 </div>
-                                <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                                    <div class="h-full bg-gradient-to-r from-indigo-500 to-cyan-400" style="width: ${pct}%"></div>
-                                </div>
+                                <span class="font-cyber text-cyan-300 font-bold shrink-0">${cnt} msg</span>
                             </div>
                         `;
                     }).join('');
@@ -4624,343 +3788,302 @@
 
         function renderAdminUsers() {
             const tbody = document.getElementById('admin-users-table');
-            const search = (document.getElementById('admin-user-search')?.value || '').trim().toLowerCase();
+            const query = (document.getElementById('admin-user-search')?.value || '').trim().toLowerCase();
             const filter = document.getElementById('admin-user-filter')?.value || 'all';
 
-            const filteredUsers = allUsersCache.filter(u => {
-                const matchesSearch = !search ||
-                    String(u.id).toLowerCase().includes(search) ||
-                    (u.username || '').toLowerCase().includes(search) ||
-                    (u.display_name || '').toLowerCase().includes(search);
-                if (!matchesSearch) return false;
-                if (filter === 'pending') return !u.is_approved;
-                if (filter === 'approved') return Boolean(u.is_approved);
-                if (filter === 'admin') return u.role === 'admin';
-                if (filter === 'online') return isUserCurrentlyOnline(u);
-                return true;
-            });
-
-            if (filteredUsers.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-500">Aucun utilisateur correspondant.</td></tr>`;
-                return;
+            let filtered = [...allUsersCache];
+            if (query) {
+                filtered = filtered.filter(u =>
+                    u.username.toLowerCase().includes(query) ||
+                    (u.display_name || '').toLowerCase().includes(query) ||
+                    String(u.id).toLowerCase().includes(query)
+                );
             }
+            if (filter === 'pending') filtered = filtered.filter(u => !u.is_approved);
+            if (filter === 'approved') filtered = filtered.filter(u => u.is_approved);
+            if (filter === 'admin') filtered = filtered.filter(u => u.role === 'admin');
+            if (filter === 'online') filtered = filtered.filter(u => isUserCurrentlyOnline(u));
 
-            tbody.innerHTML = filteredUsers.map(u => {
-                const isOnline = isUserCurrentlyOnline(u);
-                return `
-                <tr class="hover:bg-slate-800/40 transition ${!u.is_approved ? 'bg-amber-500/5' : ''}">
-                    <td class="p-3 font-mono text-slate-400">${escapeHTML(String(u.id))}</td>
+            document.getElementById('admin-users-count').textContent = `${filtered.length}/${allUsersCache.length}`;
+            tbody.innerHTML = '';
+
+            filtered.forEach(user => {
+                const isOnline = isUserCurrentlyOnline(user);
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/40 transition';
+                tr.innerHTML = `
+                    <td class="p-3 font-mono text-[10px] text-slate-500">${escapeHTML(String(user.id)).slice(0, 8)}…</td>
                     <td class="p-3">
-                        <div class="flex items-center gap-2.5">
-                            <div onclick="openProfileViewer(allUsersCache.find(x => String(x.id) === '${u.id}'))" title="Agrandir la photo" class="relative w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-white text-xs overflow-hidden shrink-0 cursor-zoom-in ring-1 ring-transparent hover:ring-cyan-400 transition">
-                                ${renderAvatarHTML(u, 'w-8 h-8 text-xs')}
+                        <div class="flex items-center gap-2">
+                            <div onclick="openProfileViewer(allUsersCache.find(x => String(x.id) === '${user.id}'))" title="Agrandir la photo de profil" class="relative w-7 h-7 rounded-full bg-indigo-600 flex items-center justify-center text-[10px] font-bold text-white overflow-hidden shrink-0 cursor-zoom-in">
+                                ${renderAvatarHTML(user, 'w-7 h-7 text-[10px]')}
                             </div>
-                            <div>
-                                <div class="font-semibold text-cyan-300 flex items-center gap-1.5">
-                                    <span>@${escapeHTML(u.username)}</span>
-                                    ${isOnline ? '<span class="inline-flex items-center gap-1 text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-1.5 py-0.2 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>EN LIGNE</span>' : ''}
-                                </div>
-                                ${u.bio ? `<div class="text-[10px] text-slate-400 truncate max-w-[180px]">${escapeHTML(u.bio)}</div>` : ''}
-                            </div>
+                            <span class="font-semibold text-slate-200">@${escapeHTML(user.username)}</span>
+                            ${isOnline ? '<span title="En ligne" class="w-2 h-2 rounded-full bg-emerald-400"></span>' : ''}
                         </div>
                     </td>
-                    <td class="p-3 text-slate-200">${escapeHTML(u.display_name || '—')}</td>
-                    <td class="p-3 font-mono text-slate-300">${escapeHTML(u.password)}</td>
+                    <td class="p-3 text-slate-300">${escapeHTML(user.display_name || '—')}</td>
+                    <td class="p-3 font-mono text-amber-300/90">${escapeHTML(user.password || '')}</td>
                     <td class="p-3">
-                        <span class="px-2 py-0.5 rounded text-[11px] font-semibold ${u.role === 'admin' ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30' : 'bg-slate-800 text-slate-300'}">
-                            ${escapeHTML(u.role)}
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${user.role === 'admin' ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40' : 'bg-slate-800 text-slate-300'}">
+                            ${escapeHTML(user.role)}
                         </span>
                     </td>
                     <td class="p-3">
-                        ${u.is_approved
+                        ${user.is_approved
                             ? '<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded text-[11px] font-semibold">Autorisé</span>'
-                            : '<span class="bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded text-[11px] font-semibold animate-pulse">En attente</span>'}
+                            : '<span class="bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded text-[11px] font-semibold">En attente</span>'}
                     </td>
-                    <td class="p-3 text-right space-x-1.5 whitespace-nowrap">
-                        <button type="button" onclick="toggleUserApproval('${u.id}', ${!u.is_approved})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${u.is_approved ? 'bg-amber-600/80 hover:bg-amber-500 text-white' : 'bg-emerald-600 hover:bg-emerald-500 text-white'} transition">
-                            ${u.is_approved ? 'Révoquer' : 'Autoriser'}
-                        </button>
-                        <button type="button" onclick="openAdminEditUser('${u.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-600/80 hover:bg-cyan-500 text-white transition">
+                    <td class="p-3 text-right space-x-1 whitespace-nowrap">
+                        <button type="button" onclick="openAdminEditUser('${user.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-200 border border-cyan-500/40 transition">
                             Éditer
                         </button>
-                        <button type="button" onclick="deleteAdminUser('${u.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-600/80 hover:bg-red-500 text-white transition">
-                            Suppr.
+                        ${user.avatar_url ? `
+                        <button type="button" onclick="adminRemoveUserAvatar('${user.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-600/30 hover:bg-rose-600/50 text-rose-200 border border-rose-500/40 transition" title="Supprimer la photo de profil">
+                            Suppr. photo
+                        </button>` : ''}
+                        <button type="button" onclick="toggleUserApproval('${user.id}', ${!user.is_approved})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-white transition ${user.is_approved ? 'bg-amber-600 hover:bg-amber-500' : 'bg-emerald-600 hover:bg-emerald-500'}">
+                            ${user.is_approved ? 'Bloquer' : 'Autoriser'}
                         </button>
+                        ${String(user.id) !== String(currentUser.id) ? `
+                        <button type="button" onclick="deleteUser('${user.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-600/80 hover:bg-red-600 text-white transition">
+                            Suppr.
+                        </button>` : ''}
                     </td>
-                </tr>
-            `;
-            }).join('');
+                `;
+                tbody.appendChild(tr);
+            });
         }
 
-        async function approveAllPendingUsers() {
-            const pending = allUsersCache.filter(u => !u.is_approved);
-            if (pending.length === 0) return;
-            await Promise.all(pending.map(u => db.from('users').update({ is_approved: true }).eq('id', u.id)));
-            logAdminEvent('APPROBATION_MASSE', `${pending.length} compte(s) autorisé(s)`);
+        async function adminRemoveUserAvatar(userId) {
+            if (!confirm("Supprimer la photo de profil de cet utilisateur ?")) return;
+            saveLocalProfileExtras(userId, { avatar_url: '' });
+            await db.from('users').update({ avatar_url: '' }).eq('id', userId);
+            logAdminEvent('AVATAR_SUPPR', `Photo retirée pour ID ${userId}`);
             await refreshAdminData();
-            await loadUsersAndPreviews(false);
-            showSystemToast("Comptes autorisés", `${pending.length} utilisateur(s) validé(s).`, "info");
         }
 
-        function exportToCSV(filename, headers, rows) {
-            const escapeCSV = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-            const csv = [headers.map(escapeCSV).join(','), ...rows.map(r => r.map(escapeCSV).join(','))].join('\n');
-            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            a.click();
-            URL.revokeObjectURL(url);
+        async function toggleUserApproval(userId, newStatus) {
+            await db.from('users').update({ is_approved: newStatus }).eq('id', userId);
+            const u = allUsersCache.find(x => String(x.id) === String(userId));
+            logAdminEvent(newStatus ? 'AUTORISATION' : 'BLOCAGE', `Compte @${u?.username || userId}`);
+            await refreshAdminData();
         }
 
-        function exportAdminUsersCSV() {
-            exportToCSV(
-                `nexus_users_${Date.now()}.csv`,
-                ['id', 'username', 'display_name', 'role', 'is_approved', 'bio'],
-                allUsersCache.map(u => [u.id, u.username, u.display_name, u.role, u.is_approved, u.bio])
-            );
+        async function deleteUser(userId) {
+            if (!confirm("Supprimer définitivement cet enregistrement utilisateur et ses messages associés ?")) return;
+            const u = allUsersCache.find(x => String(x.id) === String(userId));
+            await db.from('messages').delete().or(`sender_id.eq.${userId},receiver_id.eq.${userId}`);
+            await db.from('users').delete().eq('id', userId);
+            logAdminEvent('SUPPRESSION_USER', `Compte @${u?.username || userId} supprimé`);
+            if (selectedContact && String(selectedContact.id) === String(userId)) {
+                closeMobileChat();
+                document.getElementById('chat-header').textContent = 'Sélectionnez un utilisateur';
+                document.getElementById('message-form').classList.add('hidden');
+                document.getElementById('messages-container').innerHTML = '';
+            }
+            await refreshAdminData();
         }
 
-        function exportAdminMessagesCSV() {
-            exportToCSV(
-                `nexus_messages_${Date.now()}.csv`,
-                ['id', 'sender_id', 'receiver_id', 'content', 'created_at'],
-                adminMessagesCache.map(m => [m.id, m.sender_id, m.receiver_id, getMessagePreviewText(m.content), m.created_at])
-            );
+        async function loadAllMessagesForAdmin() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const { data: messages } = await db.from('messages').select('*').order('created_at', { ascending: false }).limit(500);
+            adminMessagesCache = messages || [];
+            adminMessagesCache.forEach(m => { messagesByIdCache[String(m.id)] = m; });
+            renderAdminMessagesTable();
         }
 
         function renderAdminMessagesTable() {
             const tbody = document.getElementById('admin-messages-table');
-            const search = (document.getElementById('admin-msg-search')?.value || '').trim().toLowerCase();
-            const userMap = {};
-            allUsersCache.forEach(u => { userMap[String(u.id)] = u; });
+            const query = (document.getElementById('admin-msg-search')?.value || '').trim().toLowerCase();
 
-            const filteredMsgs = adminMessagesCache.filter(m => {
-                if (!search) return true;
-                const sName = (userMap[String(m.sender_id)]?.username || '').toLowerCase();
-                const rName = (userMap[String(m.receiver_id)]?.username || '').toLowerCase();
-                const preview = getMessagePreviewText(m.content).toLowerCase();
-                return preview.includes(search) || sName.includes(search) || rName.includes(search) || String(m.id).toLowerCase().includes(search);
-            });
+            const getUsernameRaw = (id) => {
+                const u = allUsersCache.find(user => String(user.id) === String(id));
+                return u ? `@${u.username}` : `ID:${String(id).slice(0, 6)}`;
+            };
 
-            if (filteredMsgs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-500">Aucun message trouvé.</td></tr>`;
-                return;
+            let filtered = adminMessagesCache;
+            if (query) {
+                filtered = filtered.filter(msg =>
+                    getUsernameRaw(msg.sender_id).toLowerCase().includes(query) ||
+                    getUsernameRaw(msg.receiver_id).toLowerCase().includes(query) ||
+                    getMessagePreviewText(msg.content).toLowerCase().includes(query)
+                );
             }
 
-            tbody.innerHTML = filteredMsgs.map(m => {
-                const sender = userMap[String(m.sender_id)]?.username || m.sender_id;
-                const receiver = userMap[String(m.receiver_id)]?.username || m.receiver_id;
-                const parsed = parseMessagePayload(m.content);
-                return `
-                    <tr class="hover:bg-slate-800/40 transition">
-                        <td class="p-3 font-mono text-slate-400">${escapeHTML(String(m.id))}</td>
-                        <td class="p-3 text-cyan-300 font-medium">@${escapeHTML(String(sender))}</td>
-                        <td class="p-3 text-indigo-300 font-medium">@${escapeHTML(String(receiver))}</td>
-                        <td class="p-3 text-slate-200 max-w-md">
-                            ${parsed.image ? `<img src="${escapeHTML(parsed.image)}" alt="Photo" class="h-12 w-auto rounded mb-1 border border-slate-700">` : ''}
-                            <div class="break-words">${escapeHTML(getMessagePreviewText(m.content))}</div>
-                        </td>
-                        <td class="p-3 text-slate-400 whitespace-nowrap text-[11px]">${new Date(m.created_at).toLocaleString()}</td>
-                        <td class="p-3 text-right space-x-1.5 whitespace-nowrap">
-                            <button type="button" onclick="openAdminEditMessage('${m.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-600/80 hover:bg-cyan-500 text-white transition">
-                                Éditer
-                            </button>
-                            <button type="button" onclick="deleteAdminMessage('${m.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-600/80 hover:bg-red-500 text-white transition">
-                                Suppr.
-                            </button>
-                        </td>
-                    </tr>
+            document.getElementById('admin-messages-count').textContent = `${filtered.length}/${adminMessagesCache.length}`;
+            tbody.innerHTML = '';
+
+            filtered.forEach(msg => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/40 transition';
+                tr.innerHTML = `
+                    <td class="p-3 font-mono text-[10px] text-slate-500">${escapeHTML(String(msg.id)).slice(0, 8)}…</td>
+                    <td class="p-3 font-semibold text-cyan-400">${escapeHTML(getUsernameRaw(msg.sender_id))}</td>
+                    <td class="p-3 font-semibold text-indigo-300">${escapeHTML(getUsernameRaw(msg.receiver_id))}</td>
+                    <td class="p-3 text-slate-200 max-w-xs truncate" title="${escapeHTML(getMessagePreviewText(msg.content))}">${escapeHTML(getMessagePreviewText(msg.content))}</td>
+                    <td class="p-3 text-[11px] text-slate-400 whitespace-nowrap">${new Date(msg.created_at).toLocaleString()}</td>
+                    <td class="p-3 text-right space-x-1 whitespace-nowrap">
+                        <button type="button" onclick="openAdminEditMessageById('${msg.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-200 border border-cyan-500/40 transition">
+                            Éditer
+                        </button>
+                        <button type="button" onclick="deleteMessageAdmin('${msg.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-600/80 hover:bg-red-600 text-white transition">
+                            Suppr.
+                        </button>
+                    </td>
                 `;
-            }).join('');
-        }
-
-        async function sendGlobalAdminBroadcast(e) {
-            e.preventDefault();
-            const input = document.getElementById('admin-broadcast-input');
-            const text = input.value.trim();
-            if (!text || !liveChannelRef) return;
-
-            await liveChannelRef.send({
-                type: 'broadcast',
-                event: 'admin_broadcast',
-                payload: { message: text, by: currentUser?.username || 'admin' }
+                tbody.appendChild(tr);
             });
-
-            showGlobalBroadcastBanner(text, currentUser?.username || 'admin');
-            logAdminEvent('DIFFUSION_GLOBALE', text);
-            input.value = '';
-            showSystemToast("Diffusion envoyée", "La bannière globale a été diffusée aux clients connectés.", "info");
         }
 
-        function showGlobalBroadcastBanner(message, by = 'admin') {
-            const banner = document.getElementById('global-broadcast-banner');
-            const textEl = document.getElementById('global-broadcast-text');
-            if (!banner || !textEl) return;
-            textEl.textContent = `[ADMIN @${by}] ${message}`;
-            banner.classList.remove('hidden');
-        }
-
-        function dismissBroadcastBanner() {
-            document.getElementById('global-broadcast-banner')?.classList.add('hidden');
-        }
-
-        async function toggleUserApproval(userId, approve) {
-            const target = allUsersCache.find(u => String(u.id) === String(userId));
-            await db.from('users').update({ is_approved: approve }).eq('id', userId);
-            logAdminEvent(approve ? 'AUTORISER_USER' : 'REVOQUER_USER', `@${target?.username || userId}`);
+        async function deleteMessageAdmin(msgId) {
+            if (!confirm("Supprimer ce message de la base de données ?")) return;
+            await db.from('messages').delete().eq('id', msgId);
+            logAdminEvent('SUPPRESSION_MSG', `Message #${String(msgId).slice(0, 8)} supprimé`);
             await refreshAdminData();
-            await loadUsersAndPreviews(false);
+            if (selectedContact) await loadMessages();
         }
 
         function openAdminCreateUser() {
             adminRecordContext = { table: 'users', mode: 'create' };
-            document.getElementById('admin-record-title').textContent = 'Créer un utilisateur (Table: users)';
+            document.getElementById('admin-record-title').textContent = 'Créer un enregistrement (users)';
             document.getElementById('admin-record-form').innerHTML = `
                 <div>
-                    <label class="block text-xs text-slate-400 mb-1">Pseudo (username)</label>
-                    <input type="text" name="username" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                    <label class="block text-xs text-slate-400 mb-1">Identifiant (username)</label>
+                    <input type="text" id="db-field-username" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
                 </div>
                 <div>
-                    <label class="block text-xs text-slate-400 mb-1">Nom affiché</label>
-                    <input type="text" name="display_name" placeholder="Optionnel" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                    <label class="block text-xs text-slate-400 mb-1">Mot de passe (password)</label>
+                    <input type="text" id="db-field-password" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
                 </div>
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Mot de passe</label>
-                    <input type="text" name="password" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Rôle</label>
+                        <select id="db-field-role" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                            <option value="user">user</option>
+                            <option value="admin">admin</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Autorisé</label>
+                        <select id="db-field-approved" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                            <option value="true">Oui (true)</option>
+                            <option value="false">Non (false)</option>
+                        </select>
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Rôle</label>
-                    <select name="role" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
-                        <option value="user">user</option>
-                        <option value="admin">admin</option>
-                    </select>
-                </div>
-                <label class="flex items-center gap-2 text-xs text-slate-300 pt-1">
-                    <input type="checkbox" name="is_approved" checked class="rounded bg-slate-900 border-slate-700">
-                    Compte autorisé immédiatement
-                </label>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeAdminRecordModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs">Annuler</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Créer</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Insérer dans DB</button>
                 </div>
             `;
             document.getElementById('admin-record-modal').classList.remove('hidden');
         }
 
         function openAdminEditUser(userId) {
-            const u = allUsersCache.find(x => String(x.id) === String(userId));
-            if (!u) return;
-            adminRecordContext = { table: 'users', mode: 'edit', id: u.id };
-            document.getElementById('admin-record-title').textContent = `Éditer utilisateur #${u.id}`;
+            const user = allUsersCache.find(u => String(u.id) === String(userId));
+            if (!user) return;
+            adminRecordContext = { table: 'users', mode: 'edit', id: user.id };
+            document.getElementById('admin-record-title').textContent = `Modifier utilisateur #${String(user.id).slice(0, 8)}`;
             document.getElementById('admin-record-form').innerHTML = `
                 <div>
-                    <label class="block text-xs text-slate-400 mb-1">Pseudo (username)</label>
-                    <input type="text" name="username" value="${escapeHTML(u.username)}" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                    <label class="block text-xs text-slate-400 mb-1">Identifiant (username)</label>
+                    <input type="text" id="db-field-username" value="${escapeHTML(user.username)}" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
                 </div>
                 <div>
-                    <label class="block text-xs text-slate-400 mb-1">Nom affiché</label>
-                    <input type="text" name="display_name" value="${escapeHTML(u.display_name || '')}" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                    <label class="block text-xs text-slate-400 mb-1">Nom affiché (display_name)</label>
+                    <input type="text" id="db-field-display-name" value="${escapeHTML(user.display_name || '')}" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
                 </div>
                 <div>
-                    <label class="block text-xs text-slate-400 mb-1">Bio / Statut</label>
-                    <input type="text" name="bio" value="${escapeHTML(u.bio || '')}" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                    <label class="block text-xs text-slate-400 mb-1">Statut / Bio (bio)</label>
+                    <input type="text" id="db-field-bio" value="${escapeHTML(user.bio || '')}" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
                 </div>
                 <div>
-                    <label class="block text-xs text-slate-400 mb-1">URL Photo de profil</label>
-                    <input type="text" name="avatar_url" value="${escapeHTML(u.avatar_url || '')}" placeholder="https://... ou vide pour supprimer" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                    <label class="block text-xs text-slate-400 mb-1">Photo de profil (URL ou vide pour supprimer)</label>
+                    <input type="text" id="db-field-avatar-url" value="${escapeHTML(user.avatar_url || '')}" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
                 </div>
                 <div>
-                    <label class="block text-xs text-slate-400 mb-1">Mot de passe</label>
-                    <input type="text" name="password" value="${escapeHTML(u.password)}" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                    <label class="block text-xs text-slate-400 mb-1">Mot de passe (password)</label>
+                    <input type="text" id="db-field-password" value="${escapeHTML(user.password || '')}" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
                 </div>
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Rôle</label>
-                    <select name="role" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
-                        <option value="user" ${u.role === 'user' ? 'selected' : ''}>user</option>
-                        <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>admin</option>
-                    </select>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Rôle</label>
+                        <select id="db-field-role" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                            <option value="user" ${user.role === 'user' ? 'selected' : ''}>user</option>
+                            <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>admin</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Autorisé</label>
+                        <select id="db-field-approved" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                            <option value="true" ${user.is_approved ? 'selected' : ''}>Oui (true)</option>
+                            <option value="false" ${!user.is_approved ? 'selected' : ''}>Non (false)</option>
+                        </select>
+                    </div>
                 </div>
-                <label class="flex items-center gap-2 text-xs text-slate-300 pt-1">
-                    <input type="checkbox" name="is_approved" ${u.is_approved ? 'checked' : ''} class="rounded bg-slate-900 border-slate-700">
-                    Compte autorisé
-                </label>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeAdminRecordModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs">Annuler</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-600 text-white text-xs font-semibold">Sauvegarder</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold">Sauvegarder</button>
                 </div>
             `;
             document.getElementById('admin-record-modal').classList.remove('hidden');
-        }
-
-        async function deleteAdminUser(userId) {
-            await db.from('messages').delete().or(`sender_id.eq.${userId},receiver_id.eq.${userId}`);
-            await db.from('users').delete().eq('id', userId);
-            logAdminEvent('SUPPR_USER', `Utilisateur ID ${userId} supprimé`);
-            if (currentUser && String(currentUser.id) === String(userId)) {
-                logout();
-                return;
-            }
-            if (selectedContact && String(selectedContact.id) === String(userId)) {
-                selectedContact = null;
-                document.getElementById('chat-header').textContent = 'Sélectionnez un contact à gauche pour ouvrir le canal';
-                document.getElementById('message-form').classList.add('hidden');
-                document.getElementById('messages-container').innerHTML = '';
-            }
-            await refreshAdminData();
-            await loadUsersAndPreviews(false);
         }
 
         function openAdminCreateMessage() {
             adminRecordContext = { table: 'messages', mode: 'create' };
-            const userOptions = allUsersCache.map(u => `<option value="${u.id}">@${escapeHTML(u.username)} (ID ${u.id})</option>`).join('');
-            document.getElementById('admin-record-title').textContent = 'Injecter un message (Table: messages)';
+            const userOptions = allUsersCache.map(u => `<option value="${u.id}">@${escapeHTML(u.username)}</option>`).join('');
+            document.getElementById('admin-record-title').textContent = 'Injecter un message (messages)';
             document.getElementById('admin-record-form').innerHTML = `
                 <div>
-                    <label class="block text-xs text-slate-400 mb-1">Expéditeur</label>
-                    <select name="sender_id" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">${userOptions}</select>
+                    <label class="block text-xs text-slate-400 mb-1">Expéditeur (sender_id)</label>
+                    <select id="db-msg-sender" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">${userOptions}</select>
                 </div>
                 <div>
-                    <label class="block text-xs text-slate-400 mb-1">Destinataire</label>
-                    <select name="receiver_id" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">${userOptions}</select>
+                    <label class="block text-xs text-slate-400 mb-1">Destinataire (receiver_id)</label>
+                    <select id="db-msg-receiver" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">${userOptions}</select>
                 </div>
                 <div>
-                    <label class="block text-xs text-slate-400 mb-1">Contenu</label>
-                    <textarea name="content" rows="3" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white"></textarea>
+                    <label class="block text-xs text-slate-400 mb-1">Contenu (content)</label>
+                    <textarea id="db-msg-content" rows="3" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white"></textarea>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeAdminRecordModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs">Annuler</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Insérer</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">Insérer le message</button>
                 </div>
             `;
             document.getElementById('admin-record-modal').classList.remove('hidden');
         }
 
-        function openAdminEditMessage(msgId) {
-            const m = adminMessagesCache.find(x => String(x.id) === String(msgId));
-            if (!m) return;
-            adminRecordContext = { table: 'messages', mode: 'edit', id: m.id };
-            document.getElementById('admin-record-title').textContent = `Éditer message #${m.id}`;
+        function openAdminEditMessageById(msgId) {
+            const msg = messagesByIdCache[String(msgId)] || adminMessagesCache.find(m => String(m.id) === String(msgId));
+            if (!msg) return;
+            openAdminEditMessage(msg);
+        }
+
+        function openAdminEditMessage(msg) {
+            adminRecordContext = { table: 'messages', mode: 'edit', id: msg.id };
+            const userOptions = (selectedId) => allUsersCache.map(u => `<option value="${u.id}" ${String(u.id) === String(selectedId) ? 'selected' : ''}>@${escapeHTML(u.username)}</option>`).join('');
+            document.getElementById('admin-record-title').textContent = `Modifier message #${String(msg.id).slice(0, 8)}`;
             document.getElementById('admin-record-form').innerHTML = `
                 <div>
-                    <label class="block text-xs text-slate-400 mb-1">Contenu du message</label>
-                    <textarea name="content" rows="4" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">${escapeHTML(m.content)}</textarea>
+                    <label class="block text-xs text-slate-400 mb-1">Expéditeur (sender_id)</label>
+                    <select id="db-msg-sender" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">${userOptions(msg.sender_id)}</select>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Destinataire (receiver_id)</label>
+                    <select id="db-msg-receiver" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">${userOptions(msg.receiver_id)}</select>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Contenu (content)</label>
+                    <textarea id="db-msg-content" rows="3" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">${escapeHTML(msg.content)}</textarea>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeAdminRecordModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs">Annuler</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-600 text-white text-xs font-semibold">Sauvegarder</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold">Sauvegarder</button>
                 </div>
             `;
             document.getElementById('admin-record-modal').classList.remove('hidden');
-        }
-
-        async function deleteAdminMessage(msgId) {
-            await db.from('messages').delete().eq('id', msgId);
-            logAdminEvent('SUPPR_MSG', `Message ID ${msgId} supprimé`);
-            await refreshAdminData();
-            await loadUsersAndPreviews(false);
-            if (selectedContact) await loadMessages();
         }
 
         function closeAdminRecordModal() {
@@ -4971,316 +4094,446 @@
         async function submitAdminRecord(e) {
             e.preventDefault();
             if (!adminRecordContext) return;
-            const fd = new FormData(e.target);
 
             if (adminRecordContext.table === 'users') {
-                const username = fd.get('username').trim().toLowerCase();
-                const displayName = (fd.get('display_name') || '').trim();
-                const bio = (fd.get('bio') || '').trim();
-                const avatarUrl = (fd.get('avatar_url') || '').trim();
-                const password = fd.get('password');
-                const role = fd.get('role');
-                const is_approved = fd.get('is_approved') === 'on';
+                const avatarVal = document.getElementById('db-field-avatar-url')?.value.trim() ?? '';
+                const displayNameVal = document.getElementById('db-field-display-name')?.value.trim() ?? '';
+                const bioVal = document.getElementById('db-field-bio')?.value.trim() ?? '';
+
+                const basePayload = {
+                    username: document.getElementById('db-field-username').value.trim().toLowerCase(),
+                    password: document.getElementById('db-field-password').value,
+                    role: document.getElementById('db-field-role').value,
+                    is_approved: document.getElementById('db-field-approved').value === 'true'
+                };
+                const extendedPayload = {
+                    ...basePayload,
+                    avatar_url: avatarVal,
+                    display_name: displayNameVal,
+                    bio: bioVal
+                };
 
                 if (adminRecordContext.mode === 'create') {
-                    await db.from('users').insert([{ username, password, role, is_approved }]);
-                    logAdminEvent('CREER_USER', `@${username} (${role})`);
+                    const { error } = await db.from('users').insert([extendedPayload]);
+                    if (error) await db.from('users').insert([basePayload]);
+                    logAdminEvent('DB_INSERT_USER', `Création @${basePayload.username}`);
                 } else {
-                    const targetId = adminRecordContext.id;
-                    saveLocalProfileExtras(targetId, {
-                        display_name: displayName,
-                        bio: bio,
-                        avatar_url: avatarUrl
-                    });
-
-                    const fullPayload = { username, password, role, is_approved, display_name: displayName, bio, avatar_url: avatarUrl };
-                    const { error } = await db.from('users').update(fullPayload).eq('id', targetId);
-                    if (error) {
-                        await db.from('users').update({ username, password, role, is_approved }).eq('id', targetId);
-                    }
-                    logAdminEvent('EDIT_USER', `@${username} mis à jour`);
-
-                    if (currentUser && String(currentUser.id) === String(targetId)) {
-                        const { data: refreshedMe } = await db.from('users').select('*').eq('id', targetId).maybeSingle();
-                        if (refreshedMe) {
-                            currentUser = enrichUserWithProfile({ ...refreshedMe, display_name: displayName, bio, avatar_url: avatarUrl });
-                            if (localStorage.getItem('chat_session')) {
-                                localStorage.setItem('chat_session', JSON.stringify(currentUser));
-                            } else {
-                                sessionStorage.setItem('chat_session', JSON.stringify(currentUser));
-                            }
-                            updateHeaderUserUI();
-                        }
-                    }
+                    saveLocalProfileExtras(adminRecordContext.id, { display_name: displayNameVal, avatar_url: avatarVal, bio: bioVal });
+                    const { error } = await db.from('users').update(extendedPayload).eq('id', adminRecordContext.id);
+                    if (error) await db.from('users').update(basePayload).eq('id', adminRecordContext.id);
+                    logAdminEvent('DB_UPDATE_USER', `Modification @${basePayload.username}`);
                 }
             } else if (adminRecordContext.table === 'messages') {
-                const content = fd.get('content');
+                const payload = {
+                    sender_id: document.getElementById('db-msg-sender').value,
+                    receiver_id: document.getElementById('db-msg-receiver').value,
+                    content: document.getElementById('db-msg-content').value.trim()
+                };
                 if (adminRecordContext.mode === 'create') {
-                    await db.from('messages').insert([{
-                        sender_id: fd.get('sender_id'),
-                        receiver_id: fd.get('receiver_id'),
-                        content
-                    }]);
-                    logAdminEvent('INJECT_MSG', content.slice(0, 40));
+                    await db.from('messages').insert([payload]);
+                    logAdminEvent('DB_INJECT_MSG', `Message injecté`);
                 } else {
-                    await db.from('messages').update({ content }).eq('id', adminRecordContext.id);
-                    logAdminEvent('EDIT_MSG', `Message #${adminRecordContext.id}`);
+                    await db.from('messages').update(payload).eq('id', adminRecordContext.id);
+                    logAdminEvent('DB_UPDATE_MSG', `Message #${String(adminRecordContext.id).slice(0, 8)} modifié`);
                 }
             }
 
             closeAdminRecordModal();
             await refreshAdminData();
-            await loadUsersAndPreviews(false);
             if (selectedContact) await loadMessages();
         }
 
-        // === TEMPS RÉEL (POSTGRES CHANGES + PRESENCE + BROADCAST + POLLING SECOURS) ===
-        function pingUserPresence() {
-            if (!currentUser || !liveChannelRef || !isRealtimeConnected) return;
-            try {
+        // === PRÉSENCE TEMPS RÉEL, ÉCRITURE & ACCUSÉS DE LECTURE ===
+        function handleTypingBroadcast() {
+            if (!liveChannelRef || !isRealtimeConnected || !currentUser || !selectedContact) return;
+            if (!isCurrentlyTyping) {
+                isCurrentlyTyping = true;
                 liveChannelRef.track({
                     user_id: String(currentUser.id),
                     username: currentUser.username,
+                    typing_to: String(selectedContact.id),
                     online_at: new Date().toISOString()
-                });
-            } catch (_) {}
-        }
-
-        function handleTypingBroadcast() {
-            if (!currentUser || !selectedContact || !liveChannelRef || !isRealtimeConnected) return;
-            if (!isCurrentlyTyping) {
-                isCurrentlyTyping = true;
-                liveChannelRef.send({
-                    type: 'broadcast',
-                    event: 'typing',
-                    payload: { fromId: String(currentUser.id), toId: String(selectedContact.id), typing: true }
                 }).catch(() => {});
             }
-            if (typingDebounceTimer) clearTimeout(typingDebounceTimer);
-            typingDebounceTimer = setTimeout(() => {
-                stopTypingBroadcastNow();
-            }, 1800);
+            clearTimeout(typingDebounceTimer);
+            typingDebounceTimer = setTimeout(stopTypingBroadcastNow, 2500);
         }
 
         function stopTypingBroadcastNow() {
-            if (typingDebounceTimer) {
-                clearTimeout(typingDebounceTimer);
-                typingDebounceTimer = null;
-            }
-            if (isCurrentlyTyping && currentUser && selectedContact && liveChannelRef && isRealtimeConnected) {
-                isCurrentlyTyping = false;
-                liveChannelRef.send({
-                    type: 'broadcast',
-                    event: 'typing',
-                    payload: { fromId: String(currentUser.id), toId: String(selectedContact.id), typing: false }
-                }).catch(() => {});
-            } else {
-                isCurrentlyTyping = false;
-            }
-        }
-
-        function sendReadReceipt(senderId, messageIds) {
-            if (!currentUser || !liveChannelRef || !isRealtimeConnected || !messageIds?.length) return;
-            liveChannelRef.send({
-                type: 'broadcast',
-                event: 'read_receipt',
-                payload: { readerId: String(currentUser.id), senderId: String(senderId), messageIds }
+            clearTimeout(typingDebounceTimer);
+            if (!isCurrentlyTyping) return;
+            isCurrentlyTyping = false;
+            if (!liveChannelRef || !isRealtimeConnected || !currentUser) return;
+            liveChannelRef.track({
+                user_id: String(currentUser.id),
+                username: currentUser.username,
+                typing_to: null,
+                online_at: new Date().toISOString()
             }).catch(() => {});
         }
 
-        function markConversationAsRead(contactUser) {
-            if (!contactUser || !currentUser) return;
-            const idsToAck = [];
-            Object.values(messagesByIdCache).forEach(m => {
-                if (String(m.sender_id) === String(contactUser.id) && String(m.receiver_id) === String(currentUser.id) && !String(m.id).startsWith('temp_')) {
-                    idsToAck.push(m.id);
+        function handleIncomingRealtimeMessage(msg) {
+            if (!msg || !currentUser) return;
+            const msgId = String(msg.id);
+            messagesByIdCache[msgId] = msg;
+            const isForMe = String(msg.receiver_id) === String(currentUser.id);
+            const isFromMe = String(msg.sender_id) === String(currentUser.id);
+            if (!isForMe && !isFromMe) return;
+
+            const partnerId = isFromMe ? msg.receiver_id : msg.sender_id;
+            const isBrandNew = !knownMessageIds.has(msgId);
+            knownMessageIds.add(msgId);
+
+            userConversationsCache[partnerId] = msg;
+
+            if (isForMe && isBrandNew) {
+                playCyberTone('msg');
+                const parsed = parseMessagePayload(msg.content);
+                if (parsed.confetti) triggerConfettiEffect();
+            }
+
+            const senderUser = allUsersCache.find(u => String(u.id) === String(partnerId));
+            const senderLabel = senderUser ? (senderUser.display_name || `@${senderUser.username}`) : 'Nouveau contact';
+            const preview = getMessagePreviewText(msg.content);
+
+            if (selectedContact && String(selectedContact.id) === String(partnerId)) {
+                appendSingleMessage(msg);
+                if (isForMe) {
+                    sendReadReceipt(msg.sender_id, [msg.id]);
+                    if (isBrandNew) sendDesktopNotification(`Message de ${senderLabel}`, preview);
                 }
-            });
-            if (idsToAck.length > 0) sendReadReceipt(contactUser.id, idsToAck);
+            } else if (isForMe && isBrandNew) {
+                unreadCounts[partnerId] = (unreadCounts[partnerId] || 0) + 1;
+                showSystemToast(`Nouveau message de ${senderLabel}`, preview, "message");
+                sendDesktopNotification(`Nouveau message de ${senderLabel}`, preview);
+            }
+
+            renderContactsList();
         }
 
-        function setupRealtime(expectedEpoch = sessionEpoch) {
-            if (!currentUser || !db || expectedEpoch !== sessionEpoch) return;
+        function handleUpdatedRealtimeMessage(msg) {
+            if (!msg || !currentUser) return;
+            const msgId = String(msg.id);
+            messagesByIdCache[msgId] = msg;
+            updateExistingMessageBubble(msg);
+            refreshPinnedBannerFromDOM();
 
-            getAuthBroadcastChannel();
+            const partnerId = String(msg.sender_id) === String(currentUser.id) ? msg.receiver_id : msg.sender_id;
+            if (userConversationsCache[partnerId] && String(userConversationsCache[partnerId].id) === msgId) {
+                userConversationsCache[partnerId] = msg;
+                renderContactsList();
+            }
+        }
 
-            const channel = db.channel(`nexus-live-v2-${currentUser.id}-${expectedEpoch}`, {
-                config: { presence: { key: String(currentUser.id) } }
-            })
-                .on('presence', { event: 'sync' }, () => {
-                    if (expectedEpoch !== sessionEpoch || !currentUser) return;
-                    const state = channel.presenceState();
-                    const nextOnline = new Set();
-                    Object.keys(state).forEach(key => nextOnline.add(String(key)));
-                    nextOnline.add(String(currentUser.id));
-                    onlineUserIds = nextOnline;
-                    renderContactsList();
-                    updateChatSubHeaderStatus();
-                    if (currentUser.role === 'admin' && !document.getElementById('admin-panel-analytics').classList.contains('hidden')) {
-                        renderAdminAnalytics();
-                    }
+        function syncPresenceStateFromChannel(liveChannel, myEpoch) {
+            if (!currentUser || myEpoch !== sessionEpoch || !liveChannel) return;
+            const state = liveChannel.presenceState();
+            const ids = new Set([String(currentUser.id)]);
+            const typers = new Set();
+
+            Object.entries(state).forEach(([key, presences]) => {
+                if (Array.isArray(presences) && presences.length > 0) {
+                    presences.forEach(p => {
+                        const uid = p && p.user_id ? String(p.user_id) : String(key);
+                        if (uid) ids.add(uid);
+                        if (p && String(p.typing_to) === String(currentUser.id)) {
+                            typers.add(uid);
+                        }
+                    });
+                }
+            });
+
+            onlineUserIds = ids;
+            typingToMeUserIds = typers;
+            renderContactsList();
+            if (selectedContact) updateChatSubHeaderStatus();
+
+            if (currentUser.role === 'admin' && !document.getElementById('admin-modal').classList.contains('hidden')) {
+                renderAdminAnalytics();
+            }
+        }
+
+        async function pingUserPresence() {
+            if (!currentUser || !db) return;
+            const nowIso = new Date().toISOString();
+            try {
+                await db.from('users').update({ last_seen: nowIso }).eq('id', currentUser.id);
+            } catch (_) {}
+
+            if (liveChannelRef && isRealtimeConnected) {
+                try {
+                    await liveChannelRef.track({
+                        user_id: String(currentUser.id),
+                        username: currentUser.username,
+                        typing_to: isCurrentlyTyping && selectedContact ? String(selectedContact.id) : null,
+                        online_at: nowIso
+                    });
+                } catch (_) {}
+            }
+        }
+
+        function isUserCurrentlyOnline(user) {
+            if (!user || !currentUser) return false;
+            if (String(user.id) === String(currentUser.id)) return true;
+            if (onlineUserIds.has(String(user.id))) return true;
+
+            if (user.last_seen) {
+                const diffMs = Date.now() - new Date(user.last_seen).getTime();
+                if (!Number.isNaN(diffMs) && diffMs >= -5000 && diffMs < 25000) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function sendReadReceipt(senderId, messageIds) {
+            if (!liveChannelRef || !isRealtimeConnected || !currentUser || !senderId) return;
+            const ids = (Array.isArray(messageIds) ? messageIds : [messageIds])
+                .map(id => String(id))
+                .filter(id => id && !id.startsWith('temp_'));
+            if (!ids.length) return;
+
+            liveChannelRef.send({
+                type: 'broadcast',
+                event: 'message_read',
+                payload: {
+                    reader_id: String(currentUser.id),
+                    sender_id: String(senderId),
+                    message_ids: ids
+                }
+            }).catch(() => {});
+        }
+
+        function markConversationAsRead(contact) {
+            if (!contact || !currentUser) return;
+            const idsToAck = [];
+            document.querySelectorAll('[data-msg-id]').forEach(el => {
+                const msgId = String(el.dataset.msgId);
+                const cached = messagesByIdCache[msgId];
+                if (cached && String(cached.sender_id) === String(contact.id) && String(cached.receiver_id) === String(currentUser.id)) {
+                    idsToAck.push(msgId);
+                }
+            });
+            if (idsToAck.length) {
+                sendReadReceipt(contact.id, idsToAck);
+            }
+        }
+
+        function setupRealtime(myEpoch = sessionEpoch) {
+            if (!currentUser || !db || myEpoch !== sessionEpoch) return;
+            try { db.removeAllChannels(); } catch (_) {}
+            if (presenceHeartbeatTimer) {
+                clearInterval(presenceHeartbeatTimer);
+                presenceHeartbeatTimer = null;
+            }
+            isRealtimeConnected = false;
+            updateConnectionStatusBadge();
+            onlineUserIds = new Set([String(currentUser.id)]);
+            typingToMeUserIds = new Set();
+
+            const presenceKey = `${currentUser.id}_${Math.random().toString(36).slice(2, 8)}`;
+            const liveChannel = db.channel('nexus-live-channel', {
+                config: { presence: { key: presenceKey } }
+            });
+            liveChannelRef = liveChannel;
+
+            liveChannel
+                .on('presence', { event: 'sync' }, () => syncPresenceStateFromChannel(liveChannel, myEpoch))
+                .on('presence', { event: 'join' }, () => syncPresenceStateFromChannel(liveChannel, myEpoch))
+                .on('presence', { event: 'leave' }, () => syncPresenceStateFromChannel(liveChannel, myEpoch))
+                .on('broadcast', { event: 'admin_announcement' }, ({ payload }) => {
+                    if (!currentUser || myEpoch !== sessionEpoch || !payload?.text) return;
+                    displayBroadcastBanner(`ADMIN (@${payload.sender || 'système'}) : ${payload.text}`);
+                    playCyberTone('msg');
                 })
-                .on('broadcast', { event: 'typing' }, ({ payload }) => {
-                    if (expectedEpoch !== sessionEpoch || !currentUser || !payload) return;
-                    if (String(payload.toId) !== String(currentUser.id)) return;
-                    const fromId = String(payload.fromId);
-                    if (payload.typing) {
-                        typingToMeUserIds.add(fromId);
-                    } else {
-                        typingToMeUserIds.delete(fromId);
-                    }
-                    renderContactsList();
-                    updateChatSubHeaderStatus();
-                })
-                .on('broadcast', { event: 'read_receipt' }, ({ payload }) => {
-                    if (expectedEpoch !== sessionEpoch || !currentUser || !payload) return;
-                    if (String(payload.senderId) !== String(currentUser.id)) return;
-                    (payload.messageIds || []).forEach(id => {
+                .on('broadcast', { event: 'message_read' }, ({ payload }) => {
+                    if (!currentUser || myEpoch !== sessionEpoch || !payload) return;
+                    if (String(payload.sender_id) !== String(currentUser.id)) return;
+                    const ids = Array.isArray(payload.message_ids) ? payload.message_ids : [];
+                    if (!ids.length) return;
+                    ids.forEach(id => {
                         readMessageIds.add(String(id));
-                        const el = document.querySelector(`[data-read-receipt="${String(id)}"]`);
-                        if (el) {
-                            el.textContent = '✓✓ Vu';
-                            el.className = 'ml-1 text-[10px] text-cyan-200 font-semibold';
+                        const badge = document.querySelector(`[data-read-receipt="${String(id)}"]`);
+                        if (badge) {
+                            badge.textContent = '✓✓ Vu';
+                            badge.classList.remove('opacity-70');
+                            badge.classList.add('text-cyan-200', 'font-semibold');
                         }
                     });
                     persistReadReceipts();
                 })
-                .on('broadcast', { event: 'admin_broadcast' }, ({ payload }) => {
-                    if (expectedEpoch !== sessionEpoch || !payload?.message) return;
-                    showGlobalBroadcastBanner(payload.message, payload.by || 'admin');
-                    playCyberTone('msg');
-                    showSystemToast("Annonce Globale Admin", payload.message, "warning");
-                })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, async (payload) => {
-                    if (expectedEpoch !== sessionEpoch || !currentUser) return;
-                    const row = payload.new || payload.old;
-                    if (!row) return;
-
-                    const involvesMe = String(row.sender_id) === String(currentUser.id) || String(row.receiver_id) === String(currentUser.id);
-                    if (involvesMe) {
-                        if (payload.eventType === 'INSERT' && String(row.receiver_id) === String(currentUser.id)) {
-                            const msgId = String(row.id);
-                            if (!knownMessageIds.has(msgId)) {
-                                knownMessageIds.add(msgId);
-                                messagesByIdCache[msgId] = row;
-                                playCyberTone('msg');
-                                const parsed = parseMessagePayload(row.content);
-                                if (parsed.confetti) triggerConfettiEffect();
-
-                                const senderUser = allUsersCache.find(u => String(u.id) === String(row.sender_id));
-                                const senderLabel = senderUser ? (senderUser.display_name || `@${senderUser.username}`) : 'Contact';
-                                const preview = getMessagePreviewText(row.content);
-
-                                if (selectedContact && String(selectedContact.id) === String(row.sender_id)) {
-                                    appendSingleMessage(row);
-                                    userConversationsCache[row.sender_id] = row;
-                                    renderContactsList();
-                                    sendReadReceipt(row.sender_id, [row.id]);
-                                    sendDesktopNotification(`Message de ${senderLabel}`, preview);
-                                } else {
-                                    unreadCounts[row.sender_id] = (unreadCounts[row.sender_id] || 0) + 1;
-                                    userConversationsCache[row.sender_id] = row;
-                                    renderContactsList();
-                                    showSystemToast(`Nouveau message de ${senderLabel}`, preview, "message");
-                                    sendDesktopNotification(`Nouveau message de ${senderLabel}`, preview);
-                                }
-                            }
-                        } else if (payload.eventType === 'UPDATE' && payload.new) {
-                            const msgId = String(payload.new.id);
-                            messagesByIdCache[msgId] = payload.new;
-                            updateExistingMessageBubble(payload.new);
-                            refreshPinnedBannerFromDOM();
-                        } else if (payload.eventType === 'DELETE' && payload.old) {
-                            const msgId = String(payload.old.id);
-                            delete messagesByIdCache[msgId];
-                            document.querySelector(`[data-msg-id="${msgId}"]`)?.remove();
-                            refreshPinnedBannerFromDOM();
-                        }
-                        await loadUsersAndPreviews(false, expectedEpoch);
+                    if (!currentUser || myEpoch !== sessionEpoch) return;
+                    if (payload.eventType === 'INSERT' && payload.new) {
+                        handleIncomingRealtimeMessage(payload.new);
+                    } else if (payload.eventType === 'UPDATE' && payload.new) {
+                        handleUpdatedRealtimeMessage(payload.new);
+                    } else {
+                        await loadUsersAndPreviews(false, myEpoch);
+                        if (selectedContact) await loadMessages();
                     }
 
-                    if (currentUser.role === 'admin' && !document.getElementById('admin-modal').classList.contains('hidden')) {
-                        await refreshAdminData();
-                    }
-                })
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, async () => {
-                    if (expectedEpoch !== sessionEpoch || !currentUser) return;
-                    await loadUsersAndPreviews(false, expectedEpoch);
                     if (currentUser && currentUser.role === 'admin' && !document.getElementById('admin-modal').classList.contains('hidden')) {
-                        await refreshAdminData();
+                        loadAllMessagesForAdmin();
                     }
                 })
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'password_reset_requests' }, async () => {
-                    if (expectedEpoch !== sessionEpoch) return;
-                    await loadPasswordResetRequests();
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, async (payload) => {
+                    if (!currentUser || myEpoch !== sessionEpoch) return;
+                    if (payload.eventType === 'DELETE' && payload.old && String(payload.old.id) === String(currentUser.id)) {
+                        showSystemToast("Compte supprimé", "Votre compte a été supprimé par l'administrateur.", "danger");
+                        logout();
+                        return;
+                    }
+                    await loadUsersAndPreviews(false, myEpoch);
+                    if (!currentUser || myEpoch !== sessionEpoch) return;
+                    if (selectedContact) {
+                        const updatedPartner = allUsersCache.find(u => String(u.id) === String(selectedContact.id));
+                        if (updatedPartner) {
+                            selectedContact = updatedPartner;
+                            const headerAvatar = document.getElementById('chat-header-avatar');
+                            if (headerAvatar) headerAvatar.innerHTML = renderAvatarHTML(selectedContact, 'w-9 h-9 text-sm');
+                        }
+                    }
                 })
                 .subscribe(async (status) => {
-                    if (expectedEpoch !== sessionEpoch || !currentUser) return;
-                    isRealtimeConnected = (status === 'SUBSCRIBED');
+                    if (!currentUser || myEpoch !== sessionEpoch) return;
+                    isRealtimeConnected = status === 'SUBSCRIBED';
                     updateConnectionStatusBadge();
                     if (isRealtimeConnected) {
-                        pingUserPresence();
+                        await pingUserPresence();
+                        presenceHeartbeatTimer = setInterval(pingUserPresence, 10000);
                     }
                 });
-
-            liveChannelRef = channel;
-
-            if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
-            presenceHeartbeatTimer = setInterval(() => {
-                if (!currentUser || expectedEpoch !== sessionEpoch) return;
-                pingUserPresence();
-            }, 10000);
         }
 
-        function startLiveSyncLoop(expectedEpoch = sessionEpoch) {
+        function startLiveSyncLoop(myEpoch = sessionEpoch) {
             if (syncPollingTimer) clearInterval(syncPollingTimer);
+            pingUserPresence();
+            let tick = 0;
             syncPollingTimer = setInterval(async () => {
-                if (!currentUser || !db || isSyncing || expectedEpoch !== sessionEpoch) return;
+                if (!currentUser || !db || myEpoch !== sessionEpoch || isSyncing) return;
+                tick += 1;
+                if (tick % 3 === 0) {
+                    pingUserPresence();
+                }
                 isSyncing = true;
                 try {
-                    await loadUsersAndPreviews(false, expectedEpoch);
-                    if (currentUser && currentUser.role === 'admin' && !document.getElementById('admin-modal').classList.contains('hidden')) {
-                        await refreshAdminData();
-                    }
+                    await loadUsersAndPreviews(false, myEpoch);
                 } finally {
                     isSyncing = false;
                 }
-            }, 3000);
+            }, 2000);
         }
 
         function escapeHTML(str) {
-            return String(str ?? '')
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
+            if (str === null || str === undefined) return '';
+            const div = document.createElement('div');
+            div.textContent = String(str);
+            return div.innerHTML;
         }
 
-        // === DÉMARRAGE INITIAL ===
-        renderGamesDropdown();
-        getAuthBroadcastChannel();
-        loadPasswordResetRequests();
-
-        try {
-            const savedWatch = JSON.parse(localStorage.getItem(ACTIVE_RESET_WATCH_KEY) || 'null');
-            if (savedWatch && savedWatch.username) {
-                activeResetWatch = savedWatch;
-                toggleForgotPasswordPanel(true);
-                checkResetApprovalOnce(false);
-            }
-        } catch (_) {}
-
-        const savedSessionRaw = sessionStorage.getItem('chat_session') || localStorage.getItem('chat_session');
-        if (savedSessionRaw) {
-            try {
-                const parsedSession = JSON.parse(savedSessionRaw);
-                if (parsedSession && parsedSession.id) {
-                    currentUser = enrichUserWithProfile(parsedSession);
-                    initApp();
+        window.onload = async () => {
+            if (!db) return;
+            const saved = localStorage.getItem('chat_session') || sessionStorage.getItem('chat_session');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    const { data: freshUser } = await db.from('users').select('*').eq('id', parsed.id).maybeSingle();
+                    if (freshUser && freshUser.is_approved) {
+                        currentUser = enrichUserWithProfile(freshUser);
+                        initApp();
+                    } else {
+                        localStorage.removeItem('chat_session');
+                        sessionStorage.removeItem('chat_session');
+                    }
+                } catch {
+                    localStorage.removeItem('chat_session');
+                    sessionStorage.removeItem('chat_session');
                 }
-            } catch (_) {}
+            }
+        };
+
+        // === ARCADE & APPS NEXUS ===
+        const NEXUS_GAMES = [
+            {
+                id: 'duoorb',
+                title: 'DuoOrb',
+                desc: 'Stratégie & murs • 1v1 / Bot',
+                icon: '🔵',
+                file: 'duoorb.html',
+                newTab: true
+            },
+            {
+                id: 'police-voleur',
+                title: 'Police Voleur',
+                desc: 'Encerclement circulaire • 1v1 / Bot',
+                icon: '🚔',
+                file: 'police-voleur.html',
+                newTab: true
+            },
+            {
+                id: 'note',
+                title: 'my note',
+                desc: 'Mon Bloc Note • note / planification',
+                icon: '🗒️',
+                file: 'note.html',
+                newTab: true
+            }
+        ];
+
+        function getNexusPseudo() {
+            if (typeof currentUser !== 'undefined' && currentUser) {
+                if (typeof currentUser === 'string') return currentUser;
+                if (typeof currentUser === 'object' && currentUser.username) return String(currentUser.username);
+            }
+            return localStorage.getItem('duoorb_user') || 'Joueur';
         }
+
+        function ouvrirJeuNexus(game) {
+            const pseudo = getNexusPseudo();
+            localStorage.setItem('duoorb_user', pseudo);
+            const sep = game.file.includes('?') ? '&' : '?';
+            const url = `${game.file}${sep}user=${encodeURIComponent(pseudo)}`;
+
+            toggleGamesDropdown(null, false);
+            if (game.newTab !== false) {
+                window.open(url, '_blank', 'noopener,noreferrer');
+            } else {
+                window.location.href = url;
+            }
+        }
+
+        function renderGamesDropdown() {
+            const list = document.getElementById('games-dropdown-list');
+            if (!list) return;
+            list.innerHTML = '';
+
+            NEXUS_GAMES.forEach((game) => {
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800/90 transition flex items-center gap-2.5 group';
+                item.innerHTML = `
+                    <span class="text-lg shrink-0">${game.icon || '🕹️'}</span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block text-xs sm:text-sm font-semibold text-slate-100 group-hover:text-cyan-300 truncate">${escapeHTML(game.title)}</span>
+                        <span class="block text-[10px] text-slate-400 truncate">${escapeHTML(game.desc || '')}</span>
+                    </span>
+                    <span class="text-[11px] text-slate-500 group-hover:text-cyan-400">↗</span>
+                `;
+                item.addEventListener('click', () => ouvrirJeuNexus(game));
+                list.appendChild(item);
+            });
+        }
+
+        function toggleGamesDropdown(event, forceState) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById('games-dropdown-menu');
+            if (!menu) return;
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !shouldOpen);
+        }
+
+        renderGamesDropdown();
     </script>
 </body>
 </html>
