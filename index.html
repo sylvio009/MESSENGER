@@ -222,6 +222,7 @@
 
             <!-- CARTE D'ATTENTE D'APPROBATION ADMIN EN DIRECT -->
             <div id="pending-approval-card" class="hidden mb-4 p-4 rounded-xl bg-amber-500/10 border border-amber-500/40 space-y-2.5 animate-modal">
+                
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 text-amber-300 font-cyber text-xs font-bold">
                         <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
@@ -237,6 +238,18 @@
                     </button>
                 </div>
             </div>
+            <div id="reset-new-password-card" class="hidden mb-4 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/40 space-y-3">
+    <div class="text-xs font-cyber font-bold text-emerald-300">
+        ✓ RÉINITIALISATION AUTORISÉE — NOUVEAU MOT DE PASSE
+    </div>
+    <p id="reset-new-password-desc" class="text-xs text-slate-200"></p>
+    <input type="password" id="reset-new-password-input" placeholder="Nouveau mot de passe (min. 6 car.)" class="w-full px-3.5 py-2 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-emerald-400">
+    <input type="password" id="reset-new-password-confirm" placeholder="Confirmer le nouveau mot de passe" class="w-full px-3.5 py-2 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-emerald-400">
+    <p id="reset-new-password-error" class="hidden text-xs text-red-300"></p>
+    <button type="button" onclick="confirmNewResetPassword()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">
+        Enregistrer et écraser l'ancien mot de passe
+    </button>
+</div>
 
             <form id="auth-form" onsubmit="handleAuth(event)" class="space-y-4" novalidate>
                 <div>
@@ -795,6 +808,12 @@
 
             <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
                 <!-- ONGLET USERS -->
+                <div id="admin-reset-requests-box" class="hidden p-4 rounded-xl bg-amber-500/10 border border-amber-500/40 space-y-2.5">
+    <div class="text-xs font-cyber font-bold text-amber-300">
+        🔑 DEMANDES DE RÉINITIALISATION DE MOT DE PASSE
+    </div>
+    <div id="admin-reset-requests-list" class="space-y-2"></div>
+</div>
                 <div id="admin-panel-users" class="space-y-4">
                     <div class="flex flex-wrap justify-between items-center gap-2">
                         <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
@@ -4551,6 +4570,166 @@
         }
 
         renderGamesDropdown();
+        const RESET_REQUESTS_KEY = 'nexus_pwd_reset_requests';
+let activeResetUsername = null;
+let resetWatchTimer = null;
+
+function getResetRequests() {
+    try {
+        return JSON.parse(localStorage.getItem(RESET_REQUESTS_KEY) || '{}');
+    } catch {
+        return {};
+    }
+}
+
+function saveResetRequests(data) {
+    localStorage.setItem(RESET_REQUESTS_KEY, JSON.stringify(data));
+}
+
+function toggleForgotPasswordBox() {
+    const box = document.getElementById('forgot-password-box');
+    if (box) box.classList.toggle('hidden');
+}
+
+function submitPasswordResetRequest() {
+    const input = document.getElementById('reset-request-username');
+    const statusEl = document.getElementById('reset-request-status');
+    const username = (input?.value || '').trim().toLowerCase();
+    if (!username || !statusEl) return;
+
+    const requests = getResetRequests();
+    requests[username] = {
+        username,
+        status: 'pending',
+        requestedAt: new Date().toISOString()
+    };
+    saveResetRequests(requests);
+
+    statusEl.textContent = `Demande envoyée pour @${username}. En attente de l'autorisation de l'administrateur...`;
+    statusEl.className = 'text-xs text-amber-300';
+    statusEl.classList.remove('hidden');
+
+    startResetApprovalWatch(username);
+    if (typeof renderAdminResetRequests === 'function') {
+        renderAdminResetRequests();
+    }
+}
+
+function startResetApprovalWatch(username) {
+    activeResetUsername = username;
+    if (resetWatchTimer) clearInterval(resetWatchTimer);
+
+    const check = () => {
+        const req = getResetRequests()[username];
+        if (req && req.status === 'approved') {
+            clearInterval(resetWatchTimer);
+            resetWatchTimer = null;
+            const card = document.getElementById('reset-new-password-card');
+            const desc = document.getElementById('reset-new-password-desc');
+            if (card && desc) {
+                desc.textContent = `L'administrateur a autorisé la réinitialisation pour @${username}.`;
+                card.classList.remove('hidden');
+            }
+        }
+    };
+
+    check();
+    resetWatchTimer = setInterval(check, 2000);
+}
+
+async function confirmNewResetPassword() {
+    const errEl = document.getElementById('reset-new-password-error');
+    const p1 = document.getElementById('reset-new-password-input')?.value || '';
+    const p2 = document.getElementById('reset-new-password-confirm')?.value || '';
+
+    if (!activeResetUsername || !db) return;
+    if (p1.length < 6) {
+        if (errEl) {
+            errEl.textContent = 'Le mot de passe doit contenir au moins 6 caractères.';
+            errEl.classList.remove('hidden');
+        }
+        return;
+    }
+    if (p1 !== p2) {
+        if (errEl) {
+            errEl.textContent = 'Les deux mots de passe ne correspondent pas.';
+            errEl.classList.remove('hidden');
+        }
+        return;
+    }
+
+    const { error } = await db
+        .from('users')
+        .update({ password: p1 })
+        .eq('username', activeResetUsername);
+
+    if (error) {
+        if (errEl) {
+            errEl.textContent = 'Erreur mise à jour : ' + error.message;
+            errEl.classList.remove('hidden');
+        }
+        return;
+    }
+
+    const requests = getResetRequests();
+    delete requests[activeResetUsername];
+    saveResetRequests(requests);
+
+    document.getElementById('reset-new-password-card')?.classList.add('hidden');
+    document.getElementById('forgot-password-box')?.classList.add('hidden');
+    if (typeof showAlert === 'function') {
+        showAlert(`Mot de passe mis à jour pour @${activeResetUsername}. Vous pouvez vous connecter.`, false);
+    }
+    if (typeof renderAdminResetRequests === 'function') {
+        renderAdminResetRequests();
+    }
+    activeResetUsername = null;
+}
+
+function approvePasswordResetRequest(username) {
+    const requests = getResetRequests();
+    if (!requests[username]) return;
+    requests[username].status = 'approved';
+    saveResetRequests(requests);
+    renderAdminResetRequests();
+}
+
+function rejectPasswordResetRequest(username) {
+    const requests = getResetRequests();
+    delete requests[username];
+    saveResetRequests(requests);
+    renderAdminResetRequests();
+}
+
+function renderAdminResetRequests() {
+    const box = document.getElementById('admin-reset-requests-box');
+    const list = document.getElementById('admin-reset-requests-list');
+    if (!box || !list) return;
+
+    const pending = Object.values(getResetRequests()).filter(r => r.status === 'pending');
+    if (pending.length === 0) {
+        box.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+    }
+
+    box.classList.remove('hidden');
+    list.innerHTML = pending.map(r => `
+        <div class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 px-3 py-2 rounded-xl text-xs">
+            <span class="text-slate-200 font-semibold">@${escapeHTML(r.username)} <span class="text-amber-300 font-normal">demande une réinitialisation</span></span>
+            <div class="flex gap-1.5">
+                <button type="button" onclick="approvePasswordResetRequest('${escapeHTML(r.username)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Autoriser</button>
+                <button type="button" onclick="rejectPasswordResetRequest('${escapeHTML(r.username)}')" class="px-2.5 py-1 rounded-lg bg-red-600/80 hover:bg-red-600 text-white font-semibold">Refuser</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+setInterval(() => {
+    if (typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'admin') {
+        renderAdminResetRequests();
+    }
+}, 2000);
     </script>
 </body>
 </html>
