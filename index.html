@@ -272,29 +272,30 @@
 
                         </div>
                     </div>
-                    <div class="relative">
+                   <div class="relative">
                         <input type="password" id="auth-password" required autocomplete="current-password" onkeyup="checkCapsLock(event)" oninput="updateRegisterStrengthUI()" class="w-full pl-4 pr-11 py-2.5 bg-slate-900/70 border border-slate-700 text-slate-100 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 focus:outline-none text-base transition" placeholder="entrez votre mot de passe">
                         <button type="button" onclick="togglePasswordVisibility('auth-password', this)" title="Afficher / masquer le mot de passe" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-cyan-300 text-sm px-1">
                             👁️
                         </button>
                     </div>
-   
                 </div>
-                         <button type="button" onclick="toggleForgotPasswordBox()" class="text-xs text-cyan-400 hover:text-cyan-300 underline">
-        Mot de passe oublié ?
-    </button>
-</div>
 
-<div id="forgot-password-box" class="hidden p-3.5 rounded-xl bg-slate-900/75 border border-cyan-500/40 space-y-2.5">
-    <p class="text-xs text-slate-300">Entrez votre identifiant pour envoyer une demande à l'administrateur :</p>
-    <div class="flex gap-2">
-        <input type="text" id="reset-request-username" placeholder="Votre identifiant" class="flex-1 px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-slate-100 focus:outline-none focus:border-cyan-500">
-        <button type="button" onclick="submitPasswordResetRequest()" class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shrink-0">
-            Envoyer
-        </button>
-    </div>
-    <p id="reset-request-status" class="hidden text-xs"></p>
-</div>
+                <div class="flex justify-end -mt-2">
+                    <button type="button" onclick="toggleForgotPasswordBox()" class="text-xs text-cyan-400 hover:text-cyan-300 underline">
+                        Mot de passe oublié ?
+                    </button>
+                </div>
+
+                <div id="forgot-password-box" class="hidden p-3.5 rounded-xl bg-slate-900/75 border border-cyan-500/40 space-y-2.5">
+                    <p class="text-xs text-slate-300">Entrez votre identifiant pour envoyer une demande à l'administrateur :</p>
+                    <div class="flex gap-2">
+                        <input type="text" id="reset-request-username" placeholder="Votre identifiant" class="flex-1 px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-slate-100 focus:outline-none focus:border-cyan-500">
+                        <button type="button" id="btn-send-reset-request" onclick="submitPasswordResetRequest()" class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shrink-0">
+                            Envoyer
+                        </button>
+                    </div>
+                    <p id="reset-request-status" class="hidden text-xs"></p>
+                </div>
                 <!-- CHAMPS SUPPLÉMENTAIRES CONFORMES POUR L'INSCRIPTION -->
                 <div id="register-only-fields" class="hidden space-y-3.5 pt-1">
                     <div class="space-y-1.5 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
@@ -4570,47 +4571,83 @@
         }
 
         renderGamesDropdown();
-        const RESET_REQUESTS_KEY = 'nexus_pwd_reset_requests';
+     const RESET_TABLE = 'password_reset_requests';
 let activeResetUsername = null;
 let resetWatchTimer = null;
-
-function getResetRequests() {
-    try {
-        return JSON.parse(localStorage.getItem(RESET_REQUESTS_KEY) || '{}');
-    } catch {
-        return {};
-    }
-}
-
-function saveResetRequests(data) {
-    localStorage.setItem(RESET_REQUESTS_KEY, JSON.stringify(data));
-}
+let notifiedResetUsernames = new Set();
 
 function toggleForgotPasswordBox() {
     const box = document.getElementById('forgot-password-box');
-    if (box) box.classList.toggle('hidden');
+    if (!box) return;
+    box.classList.toggle('hidden');
+    if (!box.classList.contains('hidden')) {
+        const authUser = document.getElementById('auth-username')?.value.trim().toLowerCase() || '';
+        const resetInput = document.getElementById('reset-request-username');
+        if (resetInput && authUser && !resetInput.value) {
+            resetInput.value = authUser;
+        }
+        resetInput?.focus();
+    }
 }
 
-function submitPasswordResetRequest() {
+async function submitPasswordResetRequest() {
     const input = document.getElementById('reset-request-username');
+    const btn = document.getElementById('btn-send-reset-request');
     const statusEl = document.getElementById('reset-request-status');
     const username = (input?.value || '').trim().toLowerCase();
-    if (!username || !statusEl) return;
 
-    const requests = getResetRequests();
-    requests[username] = {
-        username,
-        status: 'pending',
-        requestedAt: new Date().toISOString()
-    };
-    saveResetRequests(requests);
+    if (!statusEl) return;
+    if (!db) {
+        statusEl.textContent = "Base de données Supabase non initialisée.";
+        statusEl.className = "text-xs text-red-400";
+        statusEl.classList.remove('hidden');
+        return;
+    }
+    if (!username) {
+        statusEl.textContent = "Veuillez saisir votre identifiant.";
+        statusEl.className = "text-xs text-amber-300";
+        statusEl.classList.remove('hidden');
+        return;
+    }
 
-    statusEl.textContent = `Demande envoyée pour @${username}. En attente de l'autorisation de l'administrateur...`;
-    statusEl.className = 'text-xs text-amber-300';
+    if (btn) btn.disabled = true;
+    statusEl.textContent = "Vérification du compte et envoi à l'administrateur...";
+    statusEl.className = "text-xs text-cyan-300";
     statusEl.classList.remove('hidden');
 
+    const { data: targetUser, error: userErr } = await db
+        .from('users')
+        .select('id, username')
+        .eq('username', username)
+        .maybeSingle();
+
+    if (userErr || !targetUser) {
+        if (btn) btn.disabled = false;
+        statusEl.textContent = `Aucun compte trouvé avec l'identifiant @${username}.`;
+        statusEl.className = "text-xs text-red-400";
+        return;
+    }
+
+    const { error: reqErr } = await db
+        .from(RESET_TABLE)
+        .upsert(
+            [{ username, status: 'pending', created_at: new Date().toISOString() }],
+            { onConflict: 'username' }
+        );
+
+    if (btn) btn.disabled = false;
+
+    if (reqErr) {
+        statusEl.textContent = "Erreur lors de l'envoi : " + reqErr.message;
+        statusEl.className = "text-xs text-red-400";
+        return;
+    }
+
+    statusEl.textContent = `Demande envoyée pour @${username}. En attente de l'autorisation de l'administrateur...`;
+    statusEl.className = "text-xs text-amber-300";
+
     startResetApprovalWatch(username);
-    if (typeof renderAdminResetRequests === 'function') {
+    if (typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'admin') {
         renderAdminResetRequests();
     }
 }
@@ -4619,15 +4656,21 @@ function startResetApprovalWatch(username) {
     activeResetUsername = username;
     if (resetWatchTimer) clearInterval(resetWatchTimer);
 
-    const check = () => {
-        const req = getResetRequests()[username];
+    const check = async () => {
+        if (!db || !activeResetUsername) return;
+        const { data: req } = await db
+            .from(RESET_TABLE)
+            .select('username, status')
+            .eq('username', activeResetUsername)
+            .maybeSingle();
+
         if (req && req.status === 'approved') {
             clearInterval(resetWatchTimer);
             resetWatchTimer = null;
             const card = document.getElementById('reset-new-password-card');
             const desc = document.getElementById('reset-new-password-desc');
             if (card && desc) {
-                desc.textContent = `L'administrateur a autorisé la réinitialisation pour @${username}.`;
+                desc.textContent = `L'administrateur a autorisé la réinitialisation pour @${activeResetUsername}.`;
                 card.classList.remove('hidden');
             }
         }
@@ -4671,50 +4714,81 @@ async function confirmNewResetPassword() {
         return;
     }
 
-    const requests = getResetRequests();
-    delete requests[activeResetUsername];
-    saveResetRequests(requests);
+    await db.from(RESET_TABLE).delete().eq('username', activeResetUsername);
 
+    if (errEl) errEl.classList.add('hidden');
+    document.getElementById('reset-new-password-input').value = '';
+    document.getElementById('reset-new-password-confirm').value = '';
+    document.getElementById('reset-request-username').value = '';
+    document.getElementById('reset-request-status')?.classList.add('hidden');
     document.getElementById('reset-new-password-card')?.classList.add('hidden');
     document.getElementById('forgot-password-box')?.classList.add('hidden');
+
     if (typeof showAlert === 'function') {
         showAlert(`Mot de passe mis à jour pour @${activeResetUsername}. Vous pouvez vous connecter.`, false);
     }
-    if (typeof renderAdminResetRequests === 'function') {
+    if (typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'admin') {
         renderAdminResetRequests();
     }
     activeResetUsername = null;
 }
 
-function approvePasswordResetRequest(username) {
-    const requests = getResetRequests();
-    if (!requests[username]) return;
-    requests[username].status = 'approved';
-    saveResetRequests(requests);
+async function approvePasswordResetRequest(username) {
+    if (!db) return;
+    await db.from(RESET_TABLE).update({ status: 'approved' }).eq('username', username);
+    if (typeof logAdminEvent === 'function') {
+        logAdminEvent('RESET_MDP_AUTORISE', `Changement de mot de passe autorisé pour @${username}`);
+    }
     renderAdminResetRequests();
 }
 
-function rejectPasswordResetRequest(username) {
-    const requests = getResetRequests();
-    delete requests[username];
-    saveResetRequests(requests);
+async function rejectPasswordResetRequest(username) {
+    if (!db) return;
+    await db.from(RESET_TABLE).delete().eq('username', username);
+    if (typeof logAdminEvent === 'function') {
+        logAdminEvent('RESET_MDP_REFUSE', `Demande refusée pour @${username}`);
+    }
     renderAdminResetRequests();
 }
 
-function renderAdminResetRequests() {
+async function renderAdminResetRequests() {
     const box = document.getElementById('admin-reset-requests-box');
     const list = document.getElementById('admin-reset-requests-list');
-    if (!box || !list) return;
+    if (!box || !list || !db) return;
 
-    const pending = Object.values(getResetRequests()).filter(r => r.status === 'pending');
-    if (pending.length === 0) {
+    if (typeof currentUser === 'undefined' || !currentUser || currentUser.role !== 'admin') {
+        box.classList.add('hidden');
+        return;
+    }
+
+    const { data: pendingRows, error } = await db
+        .from(RESET_TABLE)
+        .select('username, status, created_at')
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false });
+
+    if (error || !pendingRows || pendingRows.length === 0) {
         box.classList.add('hidden');
         list.innerHTML = '';
         return;
     }
 
+    pendingRows.forEach(r => {
+        if (!notifiedResetUsernames.has(r.username)) {
+            notifiedResetUsernames.add(r.username);
+            if (typeof playCyberTone === 'function') playCyberTone('msg');
+            if (typeof showSystemToast === 'function') {
+                showSystemToast(
+                    "Demande mot de passe oublié",
+                    `@${r.username} demande l'autorisation de changer son mot de passe.`,
+                    "warning"
+                );
+            }
+        }
+    });
+
     box.classList.remove('hidden');
-    list.innerHTML = pending.map(r => `
+    list.innerHTML = pendingRows.map(r => `
         <div class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 px-3 py-2 rounded-xl text-xs">
             <span class="text-slate-200 font-semibold">@${escapeHTML(r.username)} <span class="text-amber-300 font-normal">demande une réinitialisation</span></span>
             <div class="flex gap-1.5">
