@@ -1,0 +1,2297 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Académie Noesis — Sciences, Informatique &amp; Pensée Analytique</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. DESIGN SYSTEM & THÈMES (CLAIR IVOIRE / SOMBRE OBSIDIENNE)
+    ========================================================================= */
+    :root {
+      --bg: #FAF9F6;
+      --bg-elevated: #FFFFFF;
+      --bg-subtle: #F2F0EA;
+      --bg-inset: #E8E5DC;
+      --ink: #0F172A;
+      --ink-secondary: #475569;
+      --ink-muted: #64748B;
+      --border: rgba(15, 23, 42, 0.11);
+      --border-strong: rgba(15, 23, 42, 0.22);
+
+      --indigo: #4F46E5;
+      --indigo-soft: rgba(79, 70, 229, 0.10);
+      --cyan: #0891B2;
+      --cyan-soft: rgba(6, 182, 212, 0.11);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.11);
+      --amber: #D97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --rose: #E11D48;
+      --rose-soft: rgba(225, 29, 72, 0.10);
+
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --sidebar-w: 272px;
+      --topbar-h: 64px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 10px 30px -10px rgba(15, 23, 42, 0.12);
+      --transition: 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0B1120;
+      --bg-elevated: #111827;
+      --bg-subtle: #161F33;
+      --bg-inset: #1E293B;
+      --ink: #F1F5F9;
+      --ink-secondary: #94A3B8;
+      --ink-muted: #64748B;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+
+      --indigo: #818CF8;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --cyan: #22D3EE;
+      --cyan-soft: rgba(6, 182, 212, 0.15);
+      --emerald: #34D399;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --amber: #FBBF24;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --rose: #FB7185;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 16px 36px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Reset & Base */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    a { color: var(--indigo); text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    code, pre { font-family: var(--font-mono); }
+
+    /* Typographie éditoriale */
+    .serif { font-family: var(--font-serif); }
+    .mono { font-family: var(--font-mono); }
+    h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -0.02em; }
+    .page-title { font-family: var(--font-serif); font-size: clamp(1.9rem, 3.2vw, 2.65rem); font-weight: 700; letter-spacing: -0.025em; }
+    .section-heading { font-family: var(--font-serif); font-size: 1.48rem; font-weight: 700; margin: 28px 0 12px; }
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--indigo);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Notation Mathématique Native HTML/CSS */
+    .math {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.04em;
+      white-space: nowrap;
+    }
+    .math-block {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--indigo);
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      overflow-x: auto;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.1;
+      margin: 0 3px;
+      font-style: normal;
+      font-size: 0.92em;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.4px solid currentColor;
+      padding: 0 4px 2px;
+    }
+    .frac > span:last-child {
+      padding: 2px 4px 0;
+    }
+    .sqrt {
+      display: inline-flex;
+      align-items: center;
+      font-style: normal;
+    }
+    .sqrt-rad {
+      border-top: 1.4px solid currentColor;
+      padding: 0 3px;
+      margin-left: 1px;
+    }
+    .var-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 0.92rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .var-table th, .var-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .var-table th { background: var(--bg-subtle); font-weight: 700; width: 110px; }
+
+    /* =========================================================================
+       2. LAYOUT PRINCIPAL (SIDEBAR + TOPBAR + CONTENT)
+    ========================================================================= */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg-elevated);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition);
+    }
+
+    .sidebar-brand {
+      height: var(--topbar-h);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+    }
+    .brand-mark svg { width: 30px; height: 30px; flex-shrink: 0; }
+    .brand-sub { font-size: 0.68rem; font-weight: 600; color: var(--ink-muted); letter-spacing: 0.04em; text-transform: uppercase; display: block; line-height: 1; }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-group-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--ink-muted);
+      padding: 14px 12px 6px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      text-align: left;
+      transition: background var(--transition), color var(--transition);
+    }
+    .nav-item:hover { background: var(--bg-subtle); color: var(--ink); }
+    .nav-item.active { background: var(--indigo-soft); color: var(--indigo); }
+    .nav-item .nav-dot {
+      width: 8px; height: 8px; border-radius: 50%; margin-left: auto;
+      background: var(--border-strong);
+    }
+    .nav-item.active .nav-dot { background: var(--indigo); }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 0.8rem;
+    }
+    .progress-mini-head { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 6px; }
+    .progress-bar { height: 7px; background: var(--bg-inset); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--indigo), var(--cyan)); border-radius: 999px; transition: width 0.4s ease; }
+
+    .main-wrap {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: var(--topbar-h);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; flex: 1; max-width: 520px; }
+    .mobile-menu-btn {
+      display: none;
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      align-items: center; justify-content: center;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+    }
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 14px 0 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .search-input:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px var(--indigo-soft); }
+    .search-icon {
+      position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+      color: var(--ink-muted); pointer-events: none;
+    }
+    .search-results {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0; right: 0;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      max-height: 360px;
+      overflow-y: auto;
+      z-index: 80;
+      padding: 6px;
+    }
+    .search-results.open { display: block; }
+    .search-item {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+      font-size: 0.86rem;
+    }
+    .search-item:hover { background: var(--bg-subtle); }
+    .search-badge {
+      font-size: 0.68rem; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; background: var(--bg-inset); color: var(--ink-secondary);
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .profile-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .profile-pill:hover { border-color: var(--indigo); }
+    .profile-avatar {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--indigo); color: #fff;
+      font-size: 0.72rem; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .icon-btn:hover { border-color: var(--indigo); background: var(--bg-subtle); }
+
+    .content {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 28px 64px;
+    }
+
+    .view { display: none; animation: fadeIn 0.28s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================================
+       3. COMPOSANTS ÉDITORIAUX (CARTES, HERO, BOUTONS, ONGLETS, ACCORDÉONS)
+    ========================================================================= */
+    .hero-banner {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      min-height: 290px;
+      display: flex;
+      align-items: flex-end;
+      background: #0F172A;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-md);
+    }
+    .hero-banner img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.42;
+    }
+    .hero-overlay {
+      position: relative;
+      z-index: 2;
+      padding: 36px;
+      background: linear-gradient(180deg, transparent 0%, rgba(11, 17, 32, 0.88) 70%);
+      width: 100%;
+      color: #F8FAFC;
+    }
+    .hero-overlay h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+      margin: 8px 0 10px;
+      color: #FFFFFF;
+    }
+    .hero-overlay p { max-width: 680px; color: #CBD5E1; font-size: 1rem; margin-bottom: 20px; }
+
+    .pillar-header {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      min-height: 170px;
+      display: flex;
+      align-items: flex-end;
+      background: #0F172A;
+      margin-bottom: 22px;
+    }
+    .pillar-header img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.35;
+    }
+    .pillar-header-content {
+      position: relative; z-index: 2; padding: 24px 28px; width: 100%;
+      background: linear-gradient(90deg, rgba(11,17,32,0.92), rgba(11,17,32,0.45));
+      color: #FFFFFF;
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px;
+    }
+
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-hover { transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition); cursor: pointer; }
+    .card-hover:hover { transform: translateY(-2px); border-color: var(--indigo); box-shadow: var(--shadow-md); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+    .media-thumb {
+      width: 100%; height: 138px; object-fit: cover;
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      background: var(--bg-subtle);
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 10px;
+      font-size: 0.88rem; font-weight: 700;
+      transition: transform 0.14s ease, opacity 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--indigo); color: #FFFFFF; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary { background: var(--bg-elevated); border: 1px solid var(--border-strong); color: var(--ink); }
+    .btn-secondary:hover { border-color: var(--indigo); background: var(--bg-subtle); }
+    .btn-emerald { background: var(--emerald); color: #FFFFFF; }
+    .btn-sm { padding: 7px 12px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-light { background: rgba(255,255,255,0.14); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.28); }
+    .btn-light:hover { background: rgba(255,255,255,0.24); }
+
+    .tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+    }
+    .tag-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .tag-cyan { background: var(--cyan-soft); color: var(--cyan); }
+    .tag-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .tag-amber { background: var(--amber-soft); color: var(--amber); }
+    .tag-rose { background: var(--rose-soft); color: var(--rose); }
+
+    /* Onglets internes */
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      padding: 8px 15px; border-radius: 9px;
+      font-size: 0.88rem; font-weight: 700;
+      color: var(--ink-secondary);
+      transition: all var(--transition);
+    }
+    .tab-btn:hover { background: var(--bg-subtle); color: var(--ink); }
+    .tab-btn.active { background: var(--indigo); color: #FFFFFF; }
+    .tab-pane { display: none; animation: fadeIn 0.22s ease; }
+    .tab-pane.active { display: block; }
+
+    /* Accordéons */
+    .accordion { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; margin-bottom: 12px; background: var(--bg-elevated); }
+    .accordion-head {
+      width: 100%; padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      font-weight: 700; font-size: 0.96rem; text-align: left;
+    }
+    .accordion-head:hover { background: var(--bg-subtle); }
+    .accordion-body { display: none; padding: 0 18px 18px; border-top: 1px solid var(--border); font-size: 0.94rem; color: var(--ink-secondary); }
+    .accordion.open .accordion-body { display: block; padding-top: 14px; }
+    .accordion.open .acc-chevron { transform: rotate(180deg); }
+    .acc-chevron { transition: transform 0.2s ease; font-size: 0.85rem; color: var(--ink-muted); }
+
+    /* Laboratoires Interactifs */
+    .lab-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      margin: 20px 0;
+    }
+    .lab-title {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .lab-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px; }
+    .field { display: flex; flex-direction: column; gap: 5px; font-size: 0.8rem; font-weight: 700; color: var(--ink-secondary); }
+    .field input, .field select, textarea.draft-area {
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-size: 0.9rem;
+      font-weight: 600;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, textarea.draft-area:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px var(--indigo-soft);
+    }
+    textarea.draft-area { width: 100%; min-height: 92px; resize: vertical; font-weight: 400; line-height: 1.5; }
+
+    canvas.graph-canvas {
+      width: 100%;
+      height: 290px;
+      display: block;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .bit-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      margin: 12px 0;
+    }
+    .bit-cell {
+      padding: 10px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      text-align: center;
+      font-family: var(--font-mono);
+      cursor: pointer;
+    }
+    .bit-cell.on { background: var(--indigo); color: #FFFFFF; border-color: var(--indigo); }
+    .bit-weight { font-size: 0.65rem; opacity: 0.72; display: block; }
+    .bit-val { font-size: 1.15rem; font-weight: 800; }
+
+    .array-bars {
+      display: flex; align-items: flex-end; justify-content: center; gap: 8px;
+      height: 180px; padding: 14px;
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+    }
+    .arr-bar {
+      flex: 1; max-width: 44px;
+      background: var(--indigo); color: #fff;
+      border-radius: 6px 6px 0 0;
+      display: flex; align-items: flex-end; justify-content: center;
+      padding-bottom: 6px; font-family: var(--font-mono); font-size: 0.82rem; font-weight: 700;
+      transition: height 0.25s ease, background 0.2s ease;
+    }
+    .arr-bar.active { background: var(--amber); }
+    .arr-bar.sorted { background: var(--emerald); }
+
+    /* Tables de données & Comparatif */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-elevated); }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    table.data-table th, table.data-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.data-table th { background: var(--bg-subtle); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-secondary); }
+    table.data-table tr:last-child td { border-bottom: none; }
+
+    /* Modales */
+    .modal-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(2, 6, 23, 0.62);
+      backdrop-filter: blur(5px);
+      z-index: 120;
+      align-items: center; justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      max-width: 780px; width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 26px;
+      box-shadow: var(--shadow-md);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+
+    /* Quiz / Examen */
+    .exam-option {
+      width: 100%; padding: 13px 16px; margin-bottom: 10px;
+      border-radius: 10px; border: 1.5px solid var(--border-strong);
+      background: var(--bg); text-align: left; font-size: 0.94rem; font-weight: 500;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .exam-option:hover { border-color: var(--indigo); background: var(--bg-subtle); }
+    .exam-option.selected { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo); font-weight: 700; }
+    .conf-btn {
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-strong);
+      font-size: 0.8rem; font-weight: 700; background: var(--bg);
+    }
+    .conf-btn.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 22px; right: 22px;
+      background: #0F172A; color: #F8FAFC;
+      padding: 11px 18px; border-radius: 10px;
+      font-size: 0.86rem; font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0; pointer-events: none; transform: translateY(10px);
+      transition: all 0.25s ease; z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 820px) {
+      .sidebar { transform: translateX(-100%); box-shadow: var(--shadow-md); }
+      .sidebar.open { transform: translateX(0); }
+      .main-wrap { margin-left: 0; }
+      .mobile-menu-btn { display: inline-flex; }
+      .content { padding: 20px 16px 56px; }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .bit-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    /* Impression PDF propre */
+    @media print {
+      .sidebar, .topbar, .no-print, .toast, .modal-backdrop { display: none !important; }
+      .main-wrap { margin-left: 0 !important; }
+      body { background: #FFFFFF !important; color: #0F172A !important; }
+      .card, .lab-box { box-shadow: none !important; border: 1px solid #CBD5E1 !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- =====================================================================
+         NAVIGATION LATÉRALE
+    ====================================================================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark" onclick="navigate('home')">
+          <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect width="40" height="40" rx="10" fill="#4F46E5"/>
+            <path d="M11 29L20 11L29 29" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M14.5 22.5H25.5" stroke="#22D3EE" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="20" cy="11" r="2.2" fill="#FBBF24"/>
+          </svg>
+          <div>
+            <span>Académie Noesis</span>
+            <span class="brand-sub">Institut Analytique</span>
+          </div>
+        </div>
+        <button class="icon-btn no-print" style="display:none; width:32px; height:32px;" id="close-sidebar-btn" onclick="toggleSidebar(false)">✕</button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <div class="nav-group-label">Général</div>
+        <button class="nav-item active" data-view="home" onclick="navigate('home')">
+          <span>🏛️</span> Aperçu Général <span class="nav-dot"></span>
+        </button>
+
+        <div class="nav-group-label">Piliers Académiques</div>
+        <button class="nav-item" data-view="math" onclick="navigate('math')">
+          <span>∑</span> Mathématiques <span class="nav-dot"></span>
+        </button>
+        <button class="nav-item" data-view="cs" onclick="navigate('cs')">
+          <span>⌘</span> Informatique Globale <span class="nav-dot"></span>
+        </button>
+        <button class="nav-item" data-view="thinking" onclick="navigate('thinking')">
+          <span>◈</span> Réflexion &amp; Exercices <span class="nav-dot"></span>
+        </button>
+
+        <div class="nav-group-label">Ressources &amp; Suivi</div>
+        <button class="nav-item" data-view="docs" onclick="navigate('docs')">
+          <span>📄</span> Documentation (12) <span class="nav-dot"></span>
+        </button>
+        <button class="nav-item" data-view="eval" onclick="navigate('eval')">
+          <span>📊</span> Évaluations &amp; Profils <span class="nav-dot"></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="progress-mini-head">
+          <span>Progression globale</span>
+          <span id="sidebar-pct">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="sidebar-progress-fill" style="width:0%;"></div></div>
+        <div style="margin-top:8px; color:var(--ink-muted); font-size:0.75rem;" id="sidebar-user-label">Profil : —</div>
+      </div>
+    </aside>
+
+    <!-- =====================================================================
+         ZONE PRINCIPALE
+    ====================================================================== -->
+    <div class="main-wrap">
+      <header class="topbar no-print">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" onclick="toggleSidebar(true)" aria-label="Ouvrir le menu">☰</button>
+          <div class="search-box">
+            <span class="search-icon">⌕</span>
+            <input type="text" class="search-input" id="global-search" placeholder="Rechercher un cours, théorème, algorithme, polycopié..." autocomplete="off" />
+            <div class="search-results" id="search-results"></div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="profile-pill" onclick="openProfileModal()" title="Gérer ou changer de profil utilisateur">
+            <span class="profile-avatar" id="topbar-avatar">N</span>
+            <span id="topbar-username">Profil</span>
+            <span style="font-size:0.7rem; color:var(--ink-muted);">▾</span>
+          </button>
+          <button class="icon-btn" id="theme-btn" onclick="toggleTheme()" title="Basculer thème clair / sombre">🌙</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- =================================================================
+             VUE 1 : ACCUEIL / APERÇU GÉNÉRAL
+        ================================================================== -->
+        <section id="view-home" class="view active">
+          <div class="hero-banner">
+            <img
+              src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1400&q=80"
+              alt="Bibliothèque universitaire"
+              onerror="this.onerror=null; this.src=makeFallbackSVG('Académie Noesis','Savoir · Rigueur · Méthode','#1e1b4b','#4f46e5');"
+            />
+            <div class="hero-overlay">
+              <span class="eyebrow" style="color:#A5B4FC;">Institut d'Apprentissage Structuré</span>
+              <h1>Académie Noesis</h1>
+              <p>Plateforme dédiée à la maîtrise rigoureuse des mathématiques, de l'informatique fondamentale et des techniques de réflexion analytique. Cours complets, démonstrations, laboratoires interactifs, polycopiés téléchargeables et évaluations multi-utilisateurs.</p>
+              <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                <button class="btn btn-primary" onclick="startExam('diagnostic')">Passer le Test de Positionnement</button>
+                <button class="btn btn-light" onclick="navigate('docs')">Consulter les 12 Polycopiés</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-4" style="margin-bottom:26px;" id="home-kpis"></div>
+
+          <div class="section-heading" style="margin-top:8px;">Les Trois Piliers Académiques</div>
+          <div class="grid-3">
+            <div class="card card-hover" onclick="navigate('math')">
+              <img class="media-thumb"
+                src="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=800&q=80"
+                alt="Mathématiques et géométrie"
+                onerror="this.onerror=null; this.src=makeFallbackSVG('Mathématiques','Analyse · Probabilités · Théorèmes','#312e81','#06b6d4');"
+              />
+              <span class="tag tag-indigo">Pôle I</span>
+              <h3 style="margin:10px 0 6px;">Mathématiques</h3>
+              <p style="font-size:0.88rem; color:var(--ink-secondary); margin-bottom:14px;">Équations du 1er/2e degré, systèmes linéaires, probabilités (Bayes, Binomiale, Normale), étude de fonctions et 8 théorèmes démontrés.</p>
+              <span style="font-size:0.84rem; font-weight:700; color:var(--indigo);">Ouvrir le pôle →</span>
+            </div>
+
+            <div class="card card-hover" onclick="navigate('cs')">
+              <img class="media-thumb"
+                src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80"
+                alt="Circuits électroniques et informatique"
+                onerror="this.onerror=null; this.src=makeFallbackSVG('Informatique Globale','Architecture · Algo · Réseaux · IA','#0f172a','#0891b2');"
+              />
+              <span class="tag tag-cyan">Pôle II</span>
+              <h3 style="margin:10px 0 6px;">Informatique Globale</h3>
+              <p style="font-size:0.88rem; color:var(--ink-secondary); margin-bottom:14px;">Von Neumann, binaire &amp; complément à deux, complexité Big-O, démonstrateur de tris, OSI/TCP-IP, SQL, cryptographie et bases de l'IA.</p>
+              <span style="font-size:0.84rem; font-weight:700; color:var(--cyan);">Ouvrir le pôle →</span>
+            </div>
+
+            <div class="card card-hover" onclick="navigate('thinking')">
+              <img class="media-thumb"
+                src="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=800&q=80"
+                alt="Carnet de notes et réflexion analytique"
+                onerror="this.onerror=null; this.src=makeFallbackSVG('Pensée Analytique','Modèles mentaux · Biais · Exercices','#064e3b','#059669');"
+              />
+              <span class="tag tag-emerald">Pôle III</span>
+              <h3 style="margin:10px 0 6px;">Réflexion &amp; Exercices</h3>
+              <p style="font-size:0.88rem; color:var(--ink-secondary); margin-bottom:14px;">Premiers principes, Pólya, catalogue de biais cognitifs, courbe d'Ebbinghaus et 12 exercices analytiques structurés avec corrigés.</p>
+              <span style="font-size:0.84rem; font-weight:700; color:var(--emerald);">Ouvrir le pôle →</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             VUE 2 : PÔLE 1 — MATHÉMATIQUES
+        ================================================================== -->
+        <section id="view-math" class="view">
+          <div class="pillar-header">
+            <img
+              src="https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=1400&q=80"
+              alt="Tableau mathématique"
+              onerror="this.onerror=null; this.src=makeFallbackSVG('Pôle Mathématiques','Équations · Probabilités · Analyse','#1e1b4b','#4f46e5');"
+            />
+            <div class="pillar-header-content">
+              <div>
+                <span class="eyebrow" style="color:#A5B4FC;">Pôle I · Sciences Formelles</span>
+                <h1 style="font-family:var(--font-serif); font-size:2rem; color:#fff;">Mathématiques</h1>
+              </div>
+              <button class="btn btn-light btn-sm" onclick="downloadDoc('math_equations')">⬇ Fiche Synthèse</button>
+            </div>
+          </div>
+
+          <div class="tabs" data-tabgroup="math">
+            <button class="tab-btn active" data-tab="math-eq">Équations &amp; Systèmes</button>
+            <button class="tab-btn" data-tab="math-prob">Calculs des Probabilités</button>
+            <button class="tab-btn" data-tab="math-func">Courbes &amp; Étude de Fonctions</button>
+            <button class="tab-btn" data-tab="math-thm">Théorèmes Fondamentaux (8)</button>
+          </div>
+
+          <!-- ONGLET : ÉQUATIONS & SYSTÈMES -->
+          <div class="tab-pane active" id="math-eq">
+            <div class="card" style="margin-bottom:18px;">
+              <h2 class="section-heading" style="margin-top:0;">1. Équations du second degré</h2>
+              <p>Pour résoudre <span class="math">a·x² + b·x + c = 0</span> avec <span class="math">a ≠ 0</span>, on calcule le discriminant :</p>
+              <div class="math-block">Δ = b² − 4ac &nbsp;&nbsp;|&nbsp;&nbsp; Forme canonique : a(x − α)² + β &nbsp;avec&nbsp; α = −<span class="frac"><span>b</span><span>2a</span></span>, β = −<span class="frac"><span>Δ</span><span>4a</span></span></div>
+              <ul style="padding-left:20px; color:var(--ink-secondary); font-size:0.94rem;">
+                <li><strong>Si Δ &gt; 0 :</strong> deux racines réelles distinctes <span class="math">x₁ = (−b − √Δ)/(2a)</span> et <span class="math">x₂ = (−b + √Δ)/(2a)</span>. Factorisation : <span class="math">a(x − x₁)(x − x₂)</span>.</li>
+                <li><strong>Si Δ = 0 :</strong> une racine réelle double <span class="math">x₀ = −b/(2a)</span>. Factorisation : <span class="math">a(x − x₀)²</span>.</li>
+                <li><strong>Si Δ &lt; 0 :</strong> aucune racine réelle ; deux racines complexes conjuguées <span class="math">z = (−b ± i√|Δ|)/(2a)</span>.</li>
+              </ul>
+              <h3 style="margin:18px 0 8px;">Systèmes linéaires 2×2 &amp; Exponentielle / Logarithme</h3>
+              <p style="font-size:0.93rem; color:var(--ink-secondary);">Un système <span class="math">{ ax + by = e ; cx + dy = f }</span> admet une unique solution si son déterminant <span class="math">D = ad − bc ≠ 0</span> (pivot de Gauss ou formules de Cramer). Pour les équations transcendantes : <span class="math">e<sup>x</sup> = k ⇔ x = ln(k)</span> pour tout <span class="math">k &gt; 0</span>.</p>
+            </div>
+
+            <div class="lab-box">
+              <div class="lab-title">
+                <div>
+                  <span class="tag tag-indigo">Laboratoire Interactif</span>
+                  <h3 style="margin-top:4px;">Solveur Analytique du Second Degré</h3>
+                </div>
+                <span style="font-size:0.8rem; color:var(--ink-muted);">Étapes complètes + courbe Canvas</span>
+              </div>
+              <div class="lab-controls">
+                <label class="field">Coefficient a <input type="number" id="quad-a" value="1" step="0.5" style="width:90px;" /></label>
+                <label class="field">Coefficient b <input type="number" id="quad-b" value="-2" step="0.5" style="width:90px;" /></label>
+                <label class="field">Coefficient c <input type="number" id="quad-c" value="-3" step="0.5" style="width:90px;" /></label>
+                <button class="btn btn-primary" onclick="solveQuadratic()">Résoudre &amp; Tracer</button>
+              </div>
+              <div class="grid-2" style="align-items:start;">
+                <div id="quad-steps" style="font-size:0.92rem; background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px; padding:14px;"></div>
+                <canvas id="quad-canvas" class="graph-canvas" width="520" height="290"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- ONGLET : PROBABILITÉS -->
+          <div class="tab-pane" id="math-prob">
+            <div class="card" style="margin-bottom:18px;">
+              <h2 class="section-heading" style="margin-top:0;">Axiomes, Bayes &amp; Lois Usuelles</h2>
+              <div class="grid-2">
+                <div>
+                  <p style="font-size:0.93rem;"><strong>Axiomes de Kolmogorov :</strong> <span class="math">P(A) ∈ [0,1]</span>, <span class="math">P(Ω) = 1</span>, et additivité pour des événements disjoints.</p>
+                  <div class="math-block">P(A | B) = <span class="frac"><span>P(B | A) · P(A)</span><span>P(B)</span></span> &nbsp;<span style="font-size:0.85rem;">(Bayes)</span></div>
+                  <p style="font-size:0.9rem; color:var(--ink-secondary);"><strong>Loi Binomiale B(n, p) :</strong> <span class="math">P(X = k) = C(n,k)·p<sup>k</sup>·(1−p)<sup>n−k</sup></span>, <span class="math">E[X] = np</span>, <span class="math">Var(X) = np(1−p)</span>.</p>
+                </div>
+                <div>
+                  <p style="font-size:0.93rem;"><strong>Loi Normale N(μ, σ²) :</strong> densité en cloche centrée sur la moyenne <span class="math">μ</span> d'écart-type <span class="math">σ</span>.</p>
+                  <div class="math-block">f(x) = <span class="frac"><span>1</span><span>σ<span class="sqrt">√<span class="sqrt-rad">2π</span></span></span></span> · e<sup>−(x−μ)² / (2σ²)</sup></div>
+                  <p style="font-size:0.9rem; color:var(--ink-secondary);">Règle empirique : 68,3 % dans [μ−σ, μ+σ], 95,4 % dans [μ−2σ, μ+2σ], 99,7 % dans [μ−3σ, μ+3σ].</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="lab-box">
+              <div class="lab-title">
+                <div>
+                  <span class="tag tag-cyan">Laboratoire Interactif</span>
+                  <h3 style="margin-top:4px;">Visualiseur de la Loi Normale N(μ, σ²)</h3>
+                </div>
+                <span id="normal-result" class="tag tag-emerald" style="font-size:0.86rem;">P = 0.6827 (68.27%)</span>
+              </div>
+              <div class="lab-controls">
+                <label class="field">Moyenne μ <input type="number" id="norm-mu" value="0" step="0.5" style="width:80px;" /></label>
+                <label class="field">Écart-type σ <input type="number" id="norm-sigma" value="1" min="0.2" step="0.2" style="width:80px;" /></label>
+                <label class="field">Borne a <input type="number" id="norm-a" value="-1" step="0.5" style="width:80px;" /></label>
+                <label class="field">Borne b <input type="number" id="norm-b" value="1" step="0.5" style="width:80px;" /></label>
+                <button class="btn btn-primary" onclick="drawNormal()">Calculer l'aire</button>
+              </div>
+              <canvas id="norm-canvas" class="graph-canvas" width="900" height="270"></canvas>
+            </div>
+
+            <div class="grid-2">
+              <div class="lab-box" style="margin:0;">
+                <h3 style="margin-bottom:10px;">Loi Binomiale B(n, p)</h3>
+                <div class="lab-controls">
+                  <label class="field">n <input type="number" id="bin-n" value="12" min="1" max="30" style="width:70px;" /></label>
+                  <label class="field">p <input type="number" id="bin-p" value="0.4" min="0.05" max="0.95" step="0.05" style="width:75px;" /></label>
+                  <button class="btn btn-secondary btn-sm" onclick="drawBinomial()">Tracer</button>
+                </div>
+                <canvas id="bin-canvas" class="graph-canvas" style="height:210px;" width="460" height="210"></canvas>
+              </div>
+
+              <div class="lab-box" style="margin:0;">
+                <h3 style="margin-bottom:10px;">Simulateur de Bayes (Test médical)</h3>
+                <div class="lab-controls">
+                  <label class="field">Prévalence (%) <input type="number" id="bay-prev" value="1" min="0.1" max="90" step="0.5" style="width:85px;" /></label>
+                  <label class="field">Sensibilité (%) <input type="number" id="bay-sens" value="95" min="1" max="100" style="width:85px;" /></label>
+                  <label class="field">Faux positif (%) <input type="number" id="bay-fp" value="5" min="0.1" max="100" step="0.5" style="width:85px;" /></label>
+                  <button class="btn btn-secondary btn-sm" onclick="calcBayes()">Calculer</button>
+                </div>
+                <div id="bayes-out" style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px; padding:14px; font-size:0.9rem;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ONGLET : COURBES & ÉTUDE DE FONCTIONS -->
+          <div class="tab-pane" id="math-func">
+            <div class="card" style="margin-bottom:18px;">
+              <h2 class="section-heading" style="margin-top:0;">Méthodologie d'Étude de Fonction</h2>
+              <p style="font-size:0.93rem; color:var(--ink-secondary); margin-bottom:12px;">
+                1. <strong>Domaine de définition D<sub>f</sub></strong> · 2. <strong>Parité &amp; périodicité</strong> · 3. <strong>Limites &amp; asymptotes</strong> (horizontale, verticale, oblique) · 4. <strong>Dérivée f′(x) &amp; signe</strong> · 5. <strong>Tableau de variations</strong> · 6. <strong>Convexité (f″) &amp; tangente</strong> <span class="math">y = f′(a)(x − a) + f(a)</span>.
+              </p>
+              <table class="var-table">
+                <thead>
+                  <tr><th>x</th><td>−∞</td><td>−1</td><td>0</td><td>1</td><td>+∞</td></tr>
+                </thead>
+                <tbody>
+                  <tr><th>f′(x) = 3x²−3</th><td>+</td><td>0</td><td>−</td><td>0</td><td>+</td></tr>
+                  <tr><th>Variations de f</th><td>−∞ ↗</td><td><strong>2</strong> (max)</td><td>↘ 0 ↘</td><td><strong>−2</strong> (min)</td><td>↗ +∞</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="lab-box">
+              <div class="lab-title">
+                <div>
+                  <span class="tag tag-indigo">Traceur Haute Résolution</span>
+                  <h3 style="margin-top:4px;">Courbe, Dérivée &amp; Tangente Dynamique</h3>
+                </div>
+                <span class="mono" id="func-readout" style="font-size:0.84rem; color:var(--indigo); font-weight:700;">x = 0 | f(x) = 0 | f'(x) = -3</span>
+              </div>
+              <div class="lab-controls">
+                <label class="field" style="flex:1; min-width:200px;">Expression f(x) (ex: x^3 - 3*x)
+                  <input type="text" id="func-expr" value="x^3 - 3*x" />
+                </label>
+                <label class="field">Préréglages
+                  <select id="func-preset" onchange="applyFuncPreset(this.value)">
+                    <option value="x^3 - 3*x">x³ − 3x</option>
+                    <option value="sin(x)/x">sin(x) / x</option>
+                    <option value="exp(-x^2)">e^(−x²)</option>
+                    <option value="ln(x)">ln(x)</option>
+                    <option value="1/x">1 / x</option>
+                    <option value="0.2*x^2 - 2">0.2x² − 2</option>
+                  </select>
+                </label>
+                <button class="btn btn-primary" onclick="drawFunction()">Tracer</button>
+              </div>
+              <canvas id="func-canvas" class="graph-canvas" style="height:310px; cursor:crosshair;" width="920" height="310"></canvas>
+              <p style="font-size:0.8rem; color:var(--ink-muted); margin-top:8px;">Déplacez votre curseur sur la courbe pour visualiser en temps réel <span class="math">x</span>, <span class="math">f(x)</span>, <span class="math">f′(x)</span> et la droite tangente.</p>
+            </div>
+          </div>
+
+          <!-- ONGLET : 8 THÉORÈMES -->
+          <div class="tab-pane" id="math-thm">
+            <div id="theorems-list"></div>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             VUE 3 : PÔLE 2 — INFORMATIQUE GLOBALE
+        ================================================================== -->
+        <section id="view-cs" class="view">
+          <div class="pillar-header">
+            <img
+              src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1400&q=80"
+              alt="Serveurs et fibre optique"
+              onerror="this.onerror=null; this.src=makeFallbackSVG('Informatique Globale','Architecture · Algorithmique · Réseaux · IA','#0f172a','#0891b2');"
+            />
+            <div class="pillar-header-content">
+              <div>
+                <span class="eyebrow" style="color:#67E8F9;">Pôle II · Sciences du Numérique</span>
+                <h1 style="font-family:var(--font-serif); font-size:2rem; color:#fff;">Informatique Globale</h1>
+              </div>
+              <button class="btn btn-light btn-sm" onclick="downloadDoc('cs_algo')">⬇ Fiche Synthèse</button>
+            </div>
+          </div>
+
+          <div class="tabs" data-tabgroup="cs">
+            <button class="tab-btn active" data-tab="cs-arch">Architecture &amp; Binaire</button>
+            <button class="tab-btn" data-tab="cs-algo">Algorithmique &amp; Big-O</button>
+            <button class="tab-btn" data-tab="cs-net">Systèmes &amp; Réseaux</button>
+            <button class="tab-btn" data-tab="cs-db">SQL, Sécurité &amp; IA</button>
+          </div>
+
+          <!-- Architecture & Binaire -->
+          <div class="tab-pane active" id="cs-arch">
+            <div class="card" style="margin-bottom:18px;">
+              <h2 class="section-heading" style="margin-top:0;">Modèle de Von Neumann &amp; Hiérarchie Mémoire</h2>
+              <div class="grid-2" style="align-items:center;">
+                <p style="font-size:0.93rem; color:var(--ink-secondary);">
+                  Un ordinateur moderne sépare le <strong>CPU</strong> (Unité Arithmétique et Logique ALU, Unité de Contrôle, registres) de la <strong>Mémoire principale</strong> (RAM) qui stocke à la fois les données et les instructions. La hiérarchie mémoire exploite la localité : <em>Registres (&lt;1 ns) → Cache L1/L2/L3 → RAM (~100 ns) → SSD (~100 μs)</em>.
+                </p>
+                <svg viewBox="0 0 380 140" style="width:100%; background:var(--bg-subtle); border-radius:10px; border:1px solid var(--border); padding:8px;">
+                  <rect x="16" y="20" width="145" height="100" rx="8" fill="rgba(79,70,229,0.12)" stroke="#4F46E5" stroke-width="2"/>
+                  <text x="88" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">CPU</text>
+                  <rect x="28" y="52" width="121" height="24" rx="4" fill="#4F46E5"/><text x="88" y="68" text-anchor="middle" font-size="10" fill="#fff">Unité de Contrôle</text>
+                  <rect x="28" y="84" width="121" height="24" rx="4" fill="#0891B2"/><text x="88" y="100" text-anchor="middle" font-size="10" fill="#fff">ALU + Registres</text>
+                  <line x1="161" y1="70" x2="219" y2="70" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
+                  <text x="190" y="62" text-anchor="middle" font-size="9" fill="currentColor">Bus</text>
+                  <rect x="219" y="28" width="140" height="84" rx="8" fill="rgba(5,150,105,0.12)" stroke="#059669" stroke-width="2"/>
+                  <text x="289" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Mémoire (RAM)</text>
+                  <text x="289" y="78" text-anchor="middle" font-size="10" fill="currentColor">Instructions + Données</text>
+                  <text x="289" y="96" text-anchor="middle" font-size="9" fill="#059669">E/S (Disque, Réseau)</text>
+                </svg>
+              </div>
+            </div>
+
+            <div class="lab-box">
+              <div class="lab-title">
+                <div>
+                  <span class="tag tag-cyan">Laboratoire Interactif</span>
+                  <h3 style="margin-top:4px;">Convertisseur Multi-Bases &amp; Visualisation 8 bits (Octet)</h3>
+                </div>
+                <span class="mono" id="twos-comp-label" style="font-size:0.82rem; color:var(--ink-secondary);">Complément à 2 : 42</span>
+              </div>
+              <div class="lab-controls">
+                <label class="field">Décimal (0–255) <input type="number" id="conv-dec" value="42" min="0" max="255" oninput="updateFromDec()" style="width:110px;" /></label>
+                <label class="field">Binaire (Base 2) <input type="text" id="conv-bin" value="00101010" readonly style="width:130px;" class="mono" /></label>
+                <label class="field">Octal (Base 8) <input type="text" id="conv-oct" value="52" readonly style="width:90px;" class="mono" /></label>
+                <label class="field">Hexadécimal (Base 16) <input type="text" id="conv-hex" value="2A" readonly style="width:90px;" class="mono" /></label>
+              </div>
+              <p style="font-size:0.8rem; color:var(--ink-muted);">Cliquez sur chaque bit pour inverser sa valeur (0 ↔ 1) :</p>
+              <div class="bit-grid" id="bit-grid"></div>
+            </div>
+          </div>
+
+          <!-- Algorithmique & Big-O -->
+          <div class="tab-pane" id="cs-algo">
+            <div class="card" style="margin-bottom:18px;">
+              <h2 class="section-heading" style="margin-top:0;">Complexité Asymptotique (Notation Grand-O)</h2>
+              <p style="font-size:0.93rem; color:var(--ink-secondary); margin-bottom:12px;">
+                La notation Big-O mesure la croissance du nombre d'opérations en fonction de la taille <span class="math">n</span> des données :
+                <strong>O(1)</strong> accès tableau &lt; <strong>O(log n)</strong> dichotomie &lt; <strong>O(n)</strong> parcours &lt; <strong>O(n log n)</strong> tri fusion &lt; <strong>O(n²)</strong> tri par insertion &lt; <strong>O(2ⁿ)</strong> force brute.
+              </p>
+              <canvas id="bigo-canvas" class="graph-canvas" style="height:220px;" width="860" height="220"></canvas>
+            </div>
+
+            <div class="lab-box">
+              <div class="lab-title">
+                <div>
+                  <span class="tag tag-indigo">Démonstrateur Pas-à-Pas</span>
+                  <h3 style="margin-top:4px;">Tri par Insertion &amp; Invariant de Boucle</h3>
+                </div>
+                <span class="mono" id="sort-stats" style="font-size:0.82rem; font-weight:700; color:var(--indigo);">Comparaisons : 0</span>
+              </div>
+              <div class="lab-controls">
+                <button class="btn btn-primary btn-sm" onclick="sortStep()">Étape suivante →</button>
+                <button class="btn btn-secondary btn-sm" onclick="sortReset()">Nouveau tableau</button>
+              </div>
+              <div class="array-bars" id="sort-bars"></div>
+              <p id="sort-explain" style="margin-top:12px; font-size:0.88rem; color:var(--ink-secondary);">Cliquez sur « Étape suivante » pour observer comment chaque élément est inséré dans le sous-tableau déjà trié (invariant de boucle).</p>
+            </div>
+          </div>
+
+          <!-- Systèmes & Réseaux -->
+          <div class="tab-pane" id="cs-net">
+            <div class="card">
+              <h2 class="section-heading" style="margin-top:0;">Cycle d'une Requête Web (Cliquez sur chaque étape)</h2>
+              <div class="grid-4" style="margin:14px 0;">
+                <button class="card card-hover" style="padding:14px; text-align:center;" onclick="showNetStep(0)"><span class="tag tag-indigo">1. DNS</span><div style="font-weight:700; margin-top:6px;">Résolution</div></button>
+                <button class="card card-hover" style="padding:14px; text-align:center;" onclick="showNetStep(1)"><span class="tag tag-cyan">2. TCP</span><div style="font-weight:700; margin-top:6px;">3-Way Handshake</div></button>
+                <button class="card card-hover" style="padding:14px; text-align:center;" onclick="showNetStep(2)"><span class="tag tag-emerald">3. TLS</span><div style="font-weight:700; margin-top:6px;">Chiffrement</div></button>
+                <button class="card card-hover" style="padding:14px; text-align:center;" onclick="showNetStep(3)"><span class="tag tag-amber">4. HTTP</span><div style="font-weight:700; margin-top:6px;">Requête / Réponse</div></button>
+              </div>
+              <div id="net-detail" style="background:var(--bg-subtle); border:1px solid var(--border); border-left:3px solid var(--cyan); border-radius:10px; padding:16px; font-size:0.93rem;"></div>
+              <p style="font-size:0.9rem; color:var(--ink-secondary); margin-top:16px;"><strong>Systèmes d'exploitation :</strong> un <em>processus</em> possède son propre espace mémoire isolé, tandis que les <em>threads</em> d'un même processus partagent la mémoire vive (ce qui impose des mécanismes de synchronisation comme les mutex/sémaphores).</p>
+            </div>
+          </div>
+
+          <!-- SQL, Sécurité & IA -->
+          <div class="tab-pane" id="cs-db">
+            <div class="grid-2">
+              <div class="card">
+                <span class="tag tag-indigo">Bases de Données</span>
+                <h3 style="margin:8px 0;">SQL &amp; Normalisation (1NF → 3NF)</h3>
+                <p style="font-size:0.9rem; color:var(--ink-secondary);">La normalisation élimine les redondances : <strong>1NF</strong> (valeurs atomiques), <strong>2NF</strong> (dépendance complète à la clé primaire), <strong>3NF</strong> (aucune dépendance transitive).</p>
+                <pre style="background:var(--bg-subtle); padding:12px; border-radius:8px; font-size:0.8rem; margin-top:10px; overflow-x:auto;">SELECT u.nom, COUNT(e.id) AS nb
+FROM utilisateurs u
+LEFT JOIN evaluations e ON e.user_id = u.id
+GROUP BY u.id;</pre>
+              </div>
+              <div class="card">
+                <span class="tag tag-rose">Cybersécurité</span>
+                <h3 style="margin:8px 0;">Cryptographie &amp; OWASP</h3>
+                <ul style="padding-left:18px; font-size:0.9rem; color:var(--ink-secondary);">
+                  <li><strong>Symétrique (AES) :</strong> même clé pour chiffrer et déchiffrer (rapide).</li>
+                  <li><strong>Asymétrique (RSA) :</strong> paire clé publique / clé privée (échange sécurisé).</li>
+                  <li><strong>Hachage (SHA-256) :</strong> empreinte à sens unique pour intégrité et mots de passe.</li>
+                  <li><strong>OWASP :</strong> requêtes préparées contre SQLi, échappement HTML contre XSS, jetons contre CSRF.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="card" style="margin-top:18px;">
+              <span class="tag tag-emerald">Intelligence Artificielle</span>
+              <h3 style="margin:8px 0;">Fondamentaux du Machine Learning &amp; Transformers</h3>
+              <p style="font-size:0.92rem; color:var(--ink-secondary);">L'apprentissage supervisé minimise une fonction de perte <span class="math">L(θ)</span> par <strong>descente de gradient</strong> : <span class="math">θ ← θ − η · ∇L(θ)</span>. Le <strong>compromis biais-variance</strong> équilibre sous-apprentissage (modèle trop simple) et surapprentissage (mémorisation du bruit). Les architectures <strong>Transformer</strong> reposent sur le mécanisme d'<em>auto-attention</em> permettant de pondérer simultanément les relations entre tous les mots (tokens) d'une séquence.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             VUE 4 : PÔLE 3 — RÉFLEXION & EXERCICES ANALYTIQUES
+        ================================================================== -->
+        <section id="view-thinking" class="view">
+          <div class="pillar-header">
+            <img
+              src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1400&q=80"
+              alt="Bureau d'étude et carnet"
+              onerror="this.onerror=null; this.src=makeFallbackSVG('Pensée Analytique','Modèles Mentaux · Biais · Cahier d’Exercices','#064e3b','#059669');"
+            />
+            <div class="pillar-header-content">
+              <div>
+                <span class="eyebrow" style="color:#6EE7B7;">Pôle III · Méthodologie Cognitive</span>
+                <h1 style="font-family:var(--font-serif); font-size:2rem; color:#fff;">Réflexion &amp; Exercices</h1>
+              </div>
+              <button class="btn btn-light btn-sm" onclick="downloadDoc('think_models')">⬇ Fiche Synthèse</button>
+            </div>
+          </div>
+
+          <div class="tabs" data-tabgroup="thinking">
+            <button class="tab-btn active" data-tab="th-models">Modèles Mentaux &amp; Méthodes</button>
+            <button class="tab-btn" data-tab="th-bias">Biais Cognitifs &amp; Sophismes</button>
+            <button class="tab-btn" data-tab="th-learn">Sciences de l'Apprentissage</button>
+            <button class="tab-btn" data-tab="th-ex">Cahier d'Exercices (12)</button>
+          </div>
+
+          <div class="tab-pane active" id="th-models">
+            <div class="grid-2">
+              <div class="card"><h3>Déduction, Induction &amp; Abduction</h3><p style="font-size:0.9rem; color:var(--ink-secondary); margin-top:6px;">La <strong>déduction</strong> garantit la conclusion à partir de prémisses vraies (mathématiques). L'<strong>induction</strong> généralise à partir d'observations répétées. L'<strong>abduction</strong> infère l'hypothèse explicative la plus plausible (diagnostic médical, enquête).</p></div>
+              <div class="card"><h3>Premiers Principes</h3><p style="font-size:0.9rem; color:var(--ink-secondary); margin-top:6px;">Décomposer un problème jusqu'à ses vérités fondamentales indiscutables (lois physiques, contraintes mathématiques) puis reconstruire une solution sans s'enfermer dans l'analogie ou la convention.</p></div>
+              <div class="card"><h3>Méthode de Pólya (4 étapes)</h3><p style="font-size:0.9rem; color:var(--ink-secondary); margin-top:6px;">1. <strong>Comprendre</strong> l'énoncé et les inconnues. 2. <strong>Élaborer un plan</strong> (cas simples, analogie, travail à l'envers). 3. <strong>Exécuter</strong> avec rigueur. 4. <strong>Vérifier</strong> et généraliser le résultat.</p></div>
+              <div class="card"><h3>Rasoir d'Ockham &amp; 5 Pourquoi</h3><p style="font-size:0.9rem; color:var(--ink-secondary); margin-top:6px;">À pouvoir explicatif égal, privilégier l'hypothèse la plus simple. La méthode des <strong>5 Pourquoi</strong> remonte la chaîne causale d'un dysfonctionnement jusqu'à sa cause racine.</p></div>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="th-bias">
+            <div class="grid-2" id="biases-grid"></div>
+          </div>
+
+          <div class="tab-pane" id="th-learn">
+            <div class="card">
+              <h2 class="section-heading" style="margin-top:0;">Courbe d'Oubli d'Ebbinghaus &amp; Répétition Espacée</h2>
+              <p style="font-size:0.92rem; color:var(--ink-secondary); margin-bottom:14px;">Sans révision, la rétention chute rapidement. Le <strong>rappel actif</strong> (se tester sans regarder le cours) et la <strong>répétition espacée</strong> (J+1, J+3, J+7, J+21) consolident durablement la mémoire à long terme. La <strong>méthode Feynman</strong> consiste à expliquer un concept avec des mots simples pour repérer instantanément ses zones d'ombre.</p>
+              <svg viewBox="0 0 640 200" style="width:100%; background:var(--bg-subtle); border:1px solid var(--border); border-radius:12px;">
+                <line x1="50" y1="165" x2="610" y2="165" stroke="currentColor" stroke-opacity="0.3"/>
+                <line x1="50" y1="25" x2="50" y2="165" stroke="currentColor" stroke-opacity="0.3"/>
+                <path d="M50 30 Q140 120 260 142 T600 156" fill="none" stroke="#E11D48" stroke-width="2.5" stroke-dasharray="5 4"/>
+                <path d="M50 30 Q110 85 160 105 L160 32 Q250 75 330 92 L330 30 Q460 55 600 68" fill="none" stroke="#059669" stroke-width="3"/>
+                <text x="420" y="148" font-size="11" fill="#E11D48" font-weight="700">Sans révision</text>
+                <text x="430" y="48" font-size="11" fill="#059669" font-weight="700">Avec répétition espacée</text>
+                <text x="58" y="38" font-size="10" fill="currentColor">100%</text>
+                <text x="560" y="182" font-size="10" fill="currentColor">Temps (jours)</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="th-ex">
+            <p style="font-size:0.92rem; color:var(--ink-secondary); margin-bottom:16px;">Rédigez votre raisonnement dans chaque zone de brouillon : vos notes et auto-évaluations sont enregistrées automatiquement dans le profil de l'utilisateur actif.</p>
+            <div id="exercises-list"></div>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             VUE 5 : BIBLIOTHÈQUE & DOCUMENTATION TÉLÉCHARGEABLE
+        ================================================================== -->
+        <section id="view-docs" class="view">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:20px;">
+            <div>
+              <span class="eyebrow">Ressources Académiques</span>
+              <h1 class="page-title">Bibliothèque &amp; Documentation</h1>
+              <p style="color:var(--ink-secondary); font-size:0.94rem;">12 polycopiés structurés téléchargeables hors-ligne en HTML autonome, Markdown (.md), Texte (.txt) ou PDF (impression).</p>
+            </div>
+            <div class="tabs" style="border:none; margin:0; padding:0;" id="doc-filters">
+              <button class="tab-btn active" onclick="filterDocs('all', this)">Tous</button>
+              <button class="tab-btn" onclick="filterDocs('Mathématiques', this)">Maths</button>
+              <button class="tab-btn" onclick="filterDocs('Informatique', this)">Info</button>
+              <button class="tab-btn" onclick="filterDocs('Réflexion', this)">Réflexion</button>
+            </div>
+          </div>
+          <div class="grid-3" id="docs-grid"></div>
+        </section>
+
+        <!-- =================================================================
+             VUE 6 : ÉVALUATIONS & ESPACE FORMATEUR
+        ================================================================== -->
+        <section id="view-eval" class="view">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:18px;">
+            <div>
+              <span class="eyebrow">Évaluation &amp; Suivi</span>
+              <h1 class="page-title">Centre d'Évaluation</h1>
+              <p style="color:var(--ink-secondary); font-size:0.94rem;">Testez vos connaissances, mesurez votre calibration cognitive et comparez les résultats entre utilisateurs.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="downloadBulletin()">⬇ Bulletin de l'utilisateur</button>
+          </div>
+
+          <div class="tabs" data-tabgroup="eval">
+            <button class="tab-btn active" data-tab="eval-take">Passer une Évaluation</button>
+            <button class="tab-btn" data-tab="eval-dash">Mon Tableau de Bord</button>
+            <button class="tab-btn" data-tab="eval-trainer">Vue Formateur / Tous les Utilisateurs</button>
+          </div>
+
+          <!-- Passer une évaluation -->
+          <div class="tab-pane active" id="eval-take">
+            <div id="exam-selector" class="grid-2">
+              <div class="card card-hover" onclick="startExam('diagnostic')">
+                <span class="tag tag-amber">Transversal · 12 questions</span>
+                <h3 style="margin:10px 0 6px;">Test de Positionnement Global</h3>
+                <p style="font-size:0.88rem; color:var(--ink-secondary); margin-bottom:14px;">Évalue votre niveau initial sur les trois piliers (Mathématiques, Informatique, Réflexion Critique).</p>
+                <span class="btn btn-primary btn-sm">Démarrer l'épreuve</span>
+              </div>
+              <div class="card card-hover" onclick="startExam('math')">
+                <span class="tag tag-indigo">Pôle I · 12 questions</span>
+                <h3 style="margin:10px 0 6px;">Examen de Mathématiques</h3>
+                <p style="font-size:0.88rem; color:var(--ink-secondary); margin-bottom:14px;">Équations, discriminant, probabilités, loi normale, dérivées et théorèmes fondamentaux.</p>
+                <span class="btn btn-primary btn-sm">Démarrer l'épreuve</span>
+              </div>
+              <div class="card card-hover" onclick="startExam('cs')">
+                <span class="tag tag-cyan">Pôle II · 12 questions</span>
+                <h3 style="margin:10px 0 6px;">Examen d'Informatique Globale</h3>
+                <p style="font-size:0.88rem; color:var(--ink-secondary); margin-bottom:14px;">Binaire, Von Neumann, Big-O, réseaux TCP/IP, SQL, sécurité et fondamentaux de l'IA.</p>
+                <span class="btn btn-primary btn-sm">Démarrer l'épreuve</span>
+              </div>
+              <div class="card card-hover" onclick="startExam('thinking')">
+                <span class="tag tag-emerald">Pôle III · 12 questions</span>
+                <h3 style="margin:10px 0 6px;">Examen de Réflexion Critique</h3>
+                <p style="font-size:0.88rem; color:var(--ink-secondary); margin-bottom:14px;">Logique formelle, biais cognitifs, sophismes, bayésianisme et méthodes d'apprentissage.</p>
+                <span class="btn btn-primary btn-sm">Démarrer l'épreuve</span>
+              </div>
+            </div>
+            <div id="exam-runner" style="display:none;"></div>
+          </div>
+
+          <!-- Tableau de bord personnel -->
+          <div class="tab-pane" id="eval-dash">
+            <div class="grid-2" style="align-items:start;">
+              <div class="card">
+                <h3 style="margin-bottom:12px;">Radar de Maîtrise (6 axes)</h3>
+                <div id="radar-container" style="display:flex; justify-content:center;"></div>
+              </div>
+              <div class="card">
+                <h3 style="margin-bottom:12px;">Synthèse &amp; Recommandations</h3>
+                <div id="personal-summary"></div>
+              </div>
+            </div>
+            <div class="card" style="margin-top:18px;">
+              <h3 style="margin-bottom:12px;">Historique des Évaluations</h3>
+              <div class="table-wrap" id="personal-history"></div>
+            </div>
+          </div>
+
+          <!-- Vue Formateur -->
+          <div class="tab-pane" id="eval-trainer">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <p style="font-size:0.9rem; color:var(--ink-secondary);">Comparatif de tous les apprenants enregistrés dans ce navigateur.</p>
+              <button class="btn btn-emerald btn-sm" onclick="exportCSV()">⬇ Exporter en CSV</button>
+            </div>
+            <div class="table-wrap" id="trainer-table"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODALE PROFIL UTILISATEUR -->
+  <div class="modal-backdrop" id="profile-modal">
+    <div class="modal-card" style="max-width:520px;">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">Gestion Multi-Utilisateurs</span>
+          <h2>Profils d'Apprenants</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal('profile-modal')">✕</button>
+      </div>
+      <div id="profiles-list" style="margin-bottom:18px;"></div>
+      <div style="border-top:1px solid var(--border); padding-top:16px;">
+        <h3 style="font-size:0.98rem; margin-bottom:10px;">Créer un nouveau profil</h3>
+        <div class="lab-controls" style="margin-bottom:10px;">
+          <label class="field" style="flex:1;">Nom complet <input type="text" id="new-user-name" placeholder="Ex: Sarah Andria" /></label>
+          <label class="field">Niveau
+            <select id="new-user-level">
+              <option>Lycée</option>
+              <option selected>Université</option>
+              <option>Autodidacte</option>
+              <option>Professionnel</option>
+            </select>
+          </label>
+        </div>
+        <button class="btn btn-primary" onclick="createProfile()">Ajouter &amp; Activer le profil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE APERÇU DOCUMENT -->
+  <div class="modal-backdrop" id="doc-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow" id="doc-modal-cat">Documentation</span>
+          <h2 id="doc-modal-title" style="font-family:var(--font-serif);">Titre</h2>
+        </div>
+        <button class="icon-btn" onclick="closeModal('doc-modal')">✕</button>
+      </div>
+      <div id="doc-modal-body" style="font-size:0.94rem; line-height:1.68; color:var(--ink-secondary); margin-bottom:18px;"></div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; border-top:1px solid var(--border); padding-top:14px;">
+        <button class="btn btn-primary btn-sm" id="doc-dl-html">⬇ HTML autonome</button>
+        <button class="btn btn-secondary btn-sm" id="doc-dl-md">⬇ Markdown (.md)</button>
+        <button class="btn btn-secondary btn-sm" id="doc-dl-txt">⬇ Texte (.txt)</button>
+        <button class="btn btn-secondary btn-sm" onclick="window.print()">🖨 Imprimer / PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================================================
+       A. UTILITAIRE FALLBACK SVG POUR PHOTOS
+    ========================================================================= */
+    function makeFallbackSVG(title, sub, c1, c2) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+        <rect width="800" height="400" fill="url(#g)"/>
+        <circle cx="680" cy="90" r="140" fill="rgba(255,255,255,0.08)"/>
+        <circle cx="120" cy="340" r="110" fill="rgba(255,255,255,0.06)"/>
+        <text x="56" y="210" font-family="Georgia,serif" font-size="40" font-weight="700" fill="#ffffff">${title}</text>
+        <text x="56" y="250" font-family="Arial,sans-serif" font-size="18" fill="rgba(255,255,255,0.82)">${sub}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    /* =========================================================================
+       B. DONNÉES ACADÉMIQUES (THÉORÈMES, BIAIS, EXERCICES, DOCS, EXAMENS)
+    ========================================================================= */
+    const THEOREMS = [
+      { title: "Théorème de Pythagore", tag: "Géométrie", stmt: "Dans un triangle ABC rectangle en A, le carré de l'hypoténuse est égal à la somme des carrés des deux autres côtés : BC² = AB² + AC².", hyp: "Triangle ABC rectangle en A.", proof: "En disposant 4 triangles rectangles identiques dans un carré de côté (b + c), l'aire totale (b + c)² égale 4×(bc/2) + a², d'où b² + 2bc + c² = 2bc + a², soit a² = b² + c².", counter: "Dans un triangle non rectangle (ex. équilatéral de côté 1), 1² + 1² = 2 ≠ 1²." },
+      { title: "Théorème de Thalès", tag: "Géométrie", stmt: "Si deux droites parallèles (MN) et (BC) coupent deux droites sécantes en A, alors AM/AB = AN/AC = MN/BC.", hyp: "Alignement de A,M,B et A,N,C ; parallélisme (MN) // (BC).", proof: "Par homothétie de centre A et de rapport k = AM/AB, le point B a pour image M et C a pour image N, ce qui conserve les rapports de longueurs.", counter: "Sans parallélisme de (MN) et (BC), les rapports diffèrent." },
+      { title: "Théorème des Valeurs Intermédiaires (TVI)", tag: "Analyse", stmt: "Si f est continue sur [a, b], alors pour tout réel k compris entre f(a) et f(b), il existe au moins un c ∈ [a, b] tel que f(c) = k.", hyp: "f continue sur le segment fermé [a, b].", proof: "Preuve par dichotomie : on construit deux suites adjacentes (aₙ) et (bₙ) encadrant k avec f(aₙ) ≤ k ≤ f(bₙ). Leur limite commune c vérifie f(c) = k par continuité.", counter: "La fonction signe (discontinue en 0) passe de −1 à +1 sans jamais valoir 0." },
+      { title: "Théorème des Accroissements Finis (TAF)", tag: "Analyse", stmt: "Si f est continue sur [a, b] et dérivable sur ]a, b[, alors il existe c ∈ ]a, b[ tel que f′(c) = (f(b) − f(a)) / (b − a).", hyp: "Continuité sur [a, b] et dérivabilité sur ]a, b[.", proof: "On applique le théorème de Rolle à la fonction auxiliaire g(x) = f(x) − f(a) − [(f(b)−f(a))/(b−a)]·(x−a), qui vérifie g(a)=g(b)=0.", counter: "f(x) = |x| sur [−1, 1] n'est pas dérivable en 0 : aucune tangente n'est horizontale." },
+      { title: "Théorème de Bayes", tag: "Probabilités", stmt: "Pour deux événements A et B avec P(B) > 0 : P(A|B) = [P(B|A) · P(A)] / P(B).", hyp: "P(B) > 0.", proof: "Par définition des probabilités conditionnelles, P(A∩B) = P(A|B)P(B) = P(B|A)P(A). Il suffit de diviser par P(B).", counter: "Inapplicable si P(B) = 0." },
+      { title: "Théorème Central Limite (TCL)", tag: "Probabilités", stmt: "La moyenne empirique d'un grand échantillon de n variables i.i.d. de moyenne μ et variance σ² converge en loi vers une loi normale N(μ, σ²/n).", hyp: "Indépendance, même loi, espérance et variance finies.", proof: "Via les fonctions caractéristiques φ(t) : le développement limité d'ordre 2 donne (1 − t²/(2n) + o(1/n))ⁿ → e^(−t²/2), caractéristique de N(0,1).", counter: "La loi de Cauchy (sans espérance ni variance finie) n'obéit pas au TCL." },
+      { title: "Théorème Fondamental de l'Analyse", tag: "Analyse", stmt: "Si f est continue sur [a, b] et F(x) = ∫ₐˣ f(t)dt, alors F est dérivable et F′(x) = f(x).", hyp: "f continue sur [a, b].", proof: "Le taux d'accroissement (F(x+h)−F(x))/h = (1/h)∫ₓˣ⁺ʰ f(t)dt est compris entre min f et max f sur [x, x+h], qui tendent tous deux vers f(x) quand h→0.", counter: "Si f présente un saut en x₀, F n'est pas dérivable en x₀." },
+      { title: "Inégalité de Cauchy-Schwarz", tag: "Algèbre", stmt: "Pour deux vecteurs u et v d'un espace euclidien : |⟨u, v⟩| ≤ ‖u‖ · ‖v‖.", hyp: "Produit scalaire défini positif.", proof: "Le polynôme P(t) = ‖u + tv‖² = ‖v‖²t² + 2⟨u,v⟩t + ‖u‖² est toujours ≥ 0, donc son discriminant Δ = 4⟨u,v⟩² − 4‖u‖²‖v‖² ≤ 0.", counter: "L'inégalité peut échouer pour une forme bilinéaire non définie positive." }
+    ];
+
+    const BIASES = [
+      { name: "Biais de confirmation", mech: "Chercher uniquement les preuves qui confirment sa croyance initiale.", fix: "Formuler activement la meilleure hypothèse contraire (acier d'homme)." },
+      { name: "Biais du survivant", mech: "N'observer que les réussites visibles en ignorant les échecs disparus.", fix: "Reconstituer l'échantillon complet avant de conclure." },
+      { name: "Biais d'ancrage", mech: "Rester excessivement influencé par le premier chiffre entendu.", fix: "Estimer la valeur de manière indépendante avant de regarder la référence." },
+      { name: "Coût irrécupérable", mech: "Poursuivre un projet perdant à cause des efforts déjà investis.", fix: "Ne raisonner qu'à partir des coûts et bénéfices futurs." },
+      { name: "Faux dilemme (sophisme)", mech: "Présenter uniquement deux options extrêmes alors qu'il en existe d'autres.", fix: "Lister au moins une troisième alternative nuancée." },
+      { name: "Corrélation ≠ Causalité", mech: "Supposer que deux phénomènes évoluant ensemble sont cause l'un de l'autre.", fix: "Rechercher un facteur de confusion caché." },
+      { name: "Homme de paille", mech: "Caricaturer l'argument adverse pour le réfuter plus facilement.", fix: "Reformuler la thèse adverse avec l'accord de son auteur." },
+      { name: "Biais de disponibilité", mech: "Surestimer la probabilité d'un événement mémorable ou récent.", fix: "Consulter les fréquences statistiques de base (base rates)." }
+    ];
+
+    const EXERCISES = [
+      { id: "ex1", cat: "Logique formelle", prompt: "Si « P ⇒ Q » est vraie et que Q est fausse, que pouvez-vous déduire sur P ? Justifiez avec la contraposée.", answer: "P est nécessairement fausse (Modus Tollens). En effet, la contraposée de (P ⇒ Q) est (¬Q ⇒ ¬P)." },
+      { id: "ex2", cat: "Syllogisme", prompt: "Évaluez la validité : « Tous les algorithmes de tri rapides sont complexes. Le tri fusion est un algorithme de tri rapide. Donc le tri fusion est complexe. »", answer: "Le raisonnement est formellement valide (Modus Ponens sur un universel), bien que la vérité de la conclusion dépende de la vérité des prémisses." },
+      { id: "ex3", cat: "Estimation de Fermi", prompt: "Estimez par étapes l'ordre de grandeur du nombre de litres d'eau bus chaque jour par l'ensemble de la population d'une ville d'un million d'habitants.", answer: "1 000 000 habitants × ~2 L/jour ≈ 2 000 000 L/jour (2 000 m³/jour), soit l'ordre de grandeur de 10⁶ litres." },
+      { id: "ex4", cat: "Bayes", prompt: "Une maladie touche 1 personne sur 1 000. Un test a 100 % de sensibilité mais 5 % de faux positifs. Si une personne est positive, quelle est la probabilité approximative qu'elle soit réellement malade ?", answer: "Sur 1 000 personnes : 1 vrai positif et ~50 faux positifs. Donc P(malade|+) = 1 / 51 ≈ 1,96 %." },
+      { id: "ex5", cat: "Premiers Principes", prompt: "Décomposez le coût d'un cours en ligne en ses composants irréductibles pour réduire le coût par apprenant d'un facteur 10.", answer: "Séparer coût fixe (création du contenu, plateforme) et coût marginal (hébergement, support). L'automatisation du suivi et la mutualisation font tendre le coût marginal vers zéro." },
+      { id: "ex6", cat: "Biais & Sophismes", prompt: "Identifiez le sophisme : « Depuis que la ville a installé des bancs publics, les ventes de glaces ont doublé. Les bancs font acheter des glaces. »", answer: "Confusion corrélation/causalité : un facteur de confusion (l'arrivée de l'été / la chaleur) explique simultanément l'usage des bancs et la vente de glaces." },
+      { id: "ex7", cat: "Logique formelle", prompt: "Quelle est la négation logique de : « ∀x ∈ ℝ, x² ≥ 0 » ?", answer: "∃x ∈ ℝ tel que x² < 0 (proposition fausse dans ℝ)." },
+      { id: "ex8", cat: "Algorithmique", prompt: "Combien de comparaisons au maximum effectue une recherche dichotomique dans un tableau trié de 1 024 éléments ?", answer: "log₂(1024) = 10 comparaisons au maximum (contre 1 024 pour une recherche linéaire)." },
+      { id: "ex9", cat: "Probabilités", prompt: "Vous lancez deux dés équilibrés. Quelle est la probabilité d'obtenir une somme égale à 7 ?", answer: "6 cas favorables ((1,6),(2,5),(3,4),(4,3),(5,2),(6,1)) sur 36 possibles : 6/36 = 1/6 ≈ 16,67 %." },
+      { id: "ex10", cat: "Analyse", prompt: "Une fonction dérivable vérifie f′(x) = 0 pour tout x ∈ [a, b]. Que pouvez-vous affirmer sur f ?", answer: "Par le théorème des accroissements finis, f est constante sur [a, b]." },
+      { id: "ex11", cat: "Sécurité Informatique", prompt: "Pourquoi ne doit-on jamais stocker les mots de passe en clair ni avec un simple MD5 sans sel ?", answer: "En cas de fuite, les mots de passe sont exposés ou retrouvés instantanément par tables arc-en-ciel. Il faut utiliser un hachage lent et salé (Argon2, bcrypt)." },
+      { id: "ex12", cat: "Métacognition", prompt: "Expliquez en 3 lignes pourquoi la relecture passive d'un cours donne l'illusion de compétence.", answer: "La fluidité de lecture est confondue avec la maîtrise. Sans rappel actif (récupération en mémoire), les connexions synaptiques ne sont pas renforcées." }
+    ];
+
+    const DOCS = [
+      { id: "math_equations", cat: "Mathématiques", title: "Polycopié 1 — Équations & Systèmes", desc: "1er/2e degré, discriminant Δ, forme canonique, pivot de Gauss, exp/ln.", body: "<h3>1. Trinôme du second degré</h3><p>Pour ax² + bx + c = 0 (a ≠ 0), le discriminant Δ = b² − 4ac détermine la nature des racines : 2 réelles si Δ > 0, 1 double si Δ = 0, 2 complexes conjuguées si Δ < 0.</p><h3>2. Forme canonique</h3><p>a(x − α)² + β avec α = −b/(2a) et β = −Δ/(4a).</p><h3>3. Systèmes 2×2</h3><p>Le déterminant D = ad − bc garantit l'unicité de la solution lorsque D ≠ 0.</p>" },
+      { id: "math_prob", cat: "Mathématiques", title: "Polycopié 2 — Probabilités & Lois", desc: "Axiomes, Bayes, Bernoulli, Binomiale, Poisson, Normale N(μ,σ²).", body: "<h3>1. Théorème de Bayes</h3><p>P(A|B) = P(B|A)P(A)/P(B). Essentiel pour éviter l'oubli du taux de base.</p><h3>2. Lois discrètes et continues</h3><p>Binomiale B(n,p) : E = np, Var = np(1−p). Normale N(μ,σ²) : 68,3 % dans [μ−σ, μ+σ], 95,4 % dans [μ−2σ, μ+2σ].</p>" },
+      { id: "math_func", cat: "Mathématiques", title: "Polycopié 3 — Étude de Fonctions", desc: "Domaine, limites, asymptotes, dérivées, convexité et tangentes.", body: "<h3>Plan type</h3><p>1) Domaine et parité. 2) Limites aux bornes et asymptotes. 3) Dérivée f′ et signe. 4) Tableau de variations. 5) Tangente en a : y = f′(a)(x − a) + f(a).</p>" },
+      { id: "math_thm", cat: "Mathématiques", title: "Polycopié 4 — Les 8 Théorèmes Clés", desc: "Pythagore, Thalès, TVI, TAF, Bayes, TCL, TFA et Cauchy-Schwarz.", body: "<h3>Recueil formel</h3><p>Chaque théorème repose sur des hypothèses précises (continuité, dérivabilité, indépendance). Vérifier les hypothèses est indispensable avant d'appliquer la conclusion.</p>" },
+      { id: "cs_arch", cat: "Informatique", title: "Polycopié 5 — Architecture & Binaire", desc: "Von Neumann, ALU, registres, hiérarchie mémoire et complément à deux.", body: "<h3>Représentation binaire</h3><p>Un octet regroupe 8 bits (0 à 255 en non signé, −128 à +127 en complément à deux). L'hexadécimal condense 4 bits par symbole.</p>" },
+      { id: "cs_algo", cat: "Informatique", title: "Polycopié 6 — Algorithmique & Big-O", desc: "Complexités, structures de données, tris et recherche dichotomique.", body: "<h3>Complexités usuelles</h3><p>O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(2ⁿ). Le tri fusion garantit O(n log n) dans le pire cas.</p>" },
+      { id: "cs_net", cat: "Informatique", title: "Polycopié 7 — Systèmes & Réseaux", desc: "Processus, threads, modèle OSI/TCP-IP, DNS, TLS et HTTP.", body: "<h3>Cycle HTTP/HTTPS</h3><p>Résolution DNS → Poignée de main TCP (SYN, SYN-ACK, ACK) → Négociation TLS → Échange HTTP chiffré.</p>" },
+      { id: "cs_db", cat: "Informatique", title: "Polycopié 8 — SQL, Sécurité & IA", desc: "Normalisation 1NF-3NF, AES/RSA/SHA-256, OWASP et Transformers.", body: "<h3>Synthèse</h3><p>Normalisez vos bases relationnelles, utilisez des requêtes préparées (SQLi) et le hachage Argon2/bcrypt. En IA, la descente de gradient ajuste les poids pour minimiser l'erreur.</p>" },
+      { id: "think_models", cat: "Réflexion", title: "Polycopié 9 — Modèles Mentaux", desc: "Premiers principes, Pólya, 5 Pourquoi, pensée systémique et Ockham.", body: "<h3>Méthodes analytiques</h3><p>Raisonner par premiers principes évite les raisonnements par analogie paresseux. La méthode de Pólya structure toute résolution de problème complexe.</p>" },
+      { id: "think_bias", cat: "Réflexion", title: "Polycopié 10 — Biais & Sophismes", desc: "Catalogue de 8 biais cognitifs majeurs et stratégies de neutralisation.", body: "<h3>Hygiène épistémique</h3><p>Identifier le biais de confirmation, l'ancrage, le survivant et les faux dilemmes permet de prendre des décisions plus fiables.</p>" },
+      { id: "think_learn", cat: "Réflexion", title: "Polycopié 11 — Sciences de l'Apprentissage", desc: "Rappel actif, répétition espacée, Ebbinghaus et méthode Feynman.", body: "<h3>Mémorisation durable</h3><p>Privilégiez le rappel actif à la relecture passive et planifiez des révisions espacées à J+1, J+3, J+7 et J+21.</p>" },
+      { id: "ex_book", cat: "Réflexion", title: "Polycopié 12 — Cahier d'Exercices Corrigés", desc: "Compilation des 12 exercices analytiques et leurs solutions détaillées.", body: "<h3>Corrigés complets</h3>" + EXERCISES.map((e, i) => `<p><strong>${i+1}. [${e.cat}]</strong> ${e.prompt}<br/><em>Corrigé :</em> ${e.answer}</p>`).join("") }
+    ];
+
+    const EXAM_BANKS = {
+      math: [
+        { axis: "Équations", q: "Quel est le discriminant Δ de 2x² − 4x + 2 = 0 ?", opts: ["0", "8", "16", "-8"], ans: 0, exp: "Δ = (−4)² − 4(2)(2) = 16 − 16 = 0 (une racine double x₀ = 1)." },
+        { axis: "Équations", q: "Si a = 1, b = -5, c = 6, quelles sont les racines de x² − 5x + 6 = 0 ?", opts: ["1 et 6", "2 et 3", "-2 et -3", "Aucune"], ans: 1, exp: "Δ = 25 − 24 = 1 ; x₁ = (5−1)/2 = 2 et x₂ = (5+1)/2 = 3." },
+        { axis: "Équations", q: "Pour quelle condition un système linéaire 2×2 admet-il une solution unique ?", opts: ["ad − bc = 0", "ad − bc ≠ 0", "a + d = 0", "b = c"], ans: 1, exp: "Le déterminant D = ad − bc doit être non nul." },
+        { axis: "Probabilités", q: "Dans une loi binomiale B(10, 0.3), que vaut l'espérance E[X] ?", opts: ["3", "2.1", "7", "0.3"], ans: 0, exp: "E[X] = n·p = 10 × 0,3 = 3." },
+        { axis: "Probabilités", q: "Pour une loi normale N(μ, σ²), quelle part des valeurs se situe dans [μ − σ, μ + σ] ?", opts: ["50 %", "68,3 %", "95,4 %", "99,7 %"], ans: 1, exp: "La règle empirique donne environ 68,3 % dans un écart-type autour de la moyenne." },
+        { axis: "Probabilités", q: "Le théorème de Bayes permet de calculer :", opts: ["P(A|B) à partir de P(B|A)", "La variance d'une constante", "La dérivée de ln(x)", "Le déterminant"], ans: 0, exp: "P(A|B) = P(B|A)P(A)/P(B)." },
+        { axis: "Fonctions", q: "Quelle est la dérivée de f(x) = x³ − 3x ?", opts: ["3x² − 3", "x² − 3", "3x − 3", "3x²"], ans: 0, exp: "La dérivée de x³ est 3x² et celle de −3x est −3." },
+        { axis: "Fonctions", q: "L'équation de la tangente en x = a est :", opts: ["y = f(a)x + f'(a)", "y = f'(a)(x − a) + f(a)", "y = f'(x) + a", "y = (x−a)/f'(a)"], ans: 1, exp: "La pente vaut f'(a) et la droite passe par (a, f(a))." },
+        { axis: "Fonctions", q: "Quelle est la limite de sin(x)/x lorsque x tend vers 0 ?", opts: ["0", "1", "∞", "Non définie"], ans: 1, exp: "C'est une limite usuelle fondamentale : lim_{x→0} sin(x)/x = 1." },
+        { axis: "Fonctions", q: "Le TVI exige avant tout que la fonction f soit :", opts: ["Périodique", "Continue sur [a, b]", "Positive", "Paire"], ans: 1, exp: "La continuité sur le segment fermé [a, b] est l'hypothèse indispensable." },
+        { axis: "Fonctions", q: "Si f est dérivable et f′(x) = 0 partout sur [a, b], alors f est :", opts: ["Croissante", "Constante", "Nulle", "Convexe"], ans: 1, exp: "Conséquence directe du théorème des accroissements finis." },
+        { axis: "Équations", q: "Que vaut ln(e³) ?", opts: ["e", "3", "3e", "1"], ans: 1, exp: "Les fonctions ln et exp sont réciproques l'une de l'autre." }
+      ],
+      cs: [
+        { axis: "Archi & Algo", q: "Quelle est la valeur décimale du nombre binaire 1010 ?", opts: ["8", "10", "12", "14"], ans: 1, exp: "1×8 + 0×4 + 1×2 + 0×1 = 10." },
+        { axis: "Archi & Algo", q: "Dans un octet signé (complément à 2), quelle est la plage de valeurs ?", opts: ["0 à 255", "-128 à +127", "-255 à +255", "-64 à +63"], ans: 1, exp: "8 bits permettent 256 valeurs, de −2⁷ (−128) à 2⁷−1 (+127)." },
+        { axis: "Archi & Algo", q: "Quelle est la complexité temporelle d'une recherche dichotomique ?", opts: ["O(1)", "O(log n)", "O(n)", "O(n²)"], ans: 1, exp: "L'espace de recherche est divisé par 2 à chaque étape." },
+        { axis: "Archi & Algo", q: "Quel est le pire cas de complexité du tri fusion (Merge Sort) ?", opts: ["O(n)", "O(n log n)", "O(n²)", "O(2ⁿ)"], ans: 1, exp: "Le tri fusion garantit O(n log n) dans tous les cas." },
+        { axis: "Archi & Algo", q: "Dans le modèle de Von Neumann, où sont stockées les instructions ?", opts: ["Uniquement dans l'ALU", "Dans la même mémoire que les données", "Uniquement dans le navigateur", "Sur le GPU"], ans: 1, exp: "C'est le principe fondamental de l'architecture à programme enregistré." },
+        { axis: "Réseaux & IA", q: "À quoi sert le protocole DNS ?", opts: ["Chiffrer les mots de passe", "Traduire un nom de domaine en adresse IP", "Compresser les images", "Créer une base SQL"], ans: 1, exp: "DNS est l'annuaire distribué d'Internet." },
+        { axis: "Réseaux & IA", q: "Quelle séquence décrit le 3-Way Handshake TCP ?", opts: ["GET, POST, OK", "SYN, SYN-ACK, ACK", "DNS, TLS, HTTP", "REQ, RES, END"], ans: 1, exp: "La connexion TCP s'établit en 3 paquets : SYN, SYN-ACK, ACK." },
+        { axis: "Réseaux & IA", q: "Quelle est la différence clé entre processus et thread ?", opts: ["Les threads d'un processus partagent la même mémoire", "Un processus est plus léger", "Un thread a son propre disque", "Aucune"], ans: 0, exp: "Les threads partagent l'espace d'adressage de leur processus parent." },
+        { axis: "Réseaux & IA", q: "Quel algorithme est une fonction de hachage cryptographique à sens unique ?", opts: ["AES", "SHA-256", "HTTP", "JSON"], ans: 1, exp: "SHA-256 produit une empreinte fixe de 256 bits." },
+        { axis: "Réseaux & IA", q: "Quelle mesure protège directement contre l'injection SQL ?", opts: ["Utiliser des requêtes préparées", "Passer en mode sombre", "Compresser le CSS", "Changer de police"], ans: 0, exp: "Les requêtes paramétrées séparent le code SQL des données utilisateur." },
+        { axis: "Réseaux & IA", q: "En apprentissage automatique, le surapprentissage (overfitting) signifie :", opts: ["Le modèle mémorise le bruit d'entraînement et généralise mal", "Le modèle est trop simple", "La base de données est vide", "Le CPU est lent"], ans: 0, exp: "Haute performance sur l'entraînement, mais faible sur des données inédites." },
+        { axis: "Réseaux & IA", q: "Sur quel mécanisme repose l'architecture Transformer ?", opts: ["L'auto-attention", "Le tri à bulles", "Le DNS", "Le pivot de Gauss"], ans: 0, exp: "L'auto-attention pondère les relations entre tous les tokens d'une séquence." }
+      ],
+      thinking: [
+        { axis: "Réflexion", q: "Si P ⇒ Q est vraie et Q est fausse, alors :", opts: ["P est vraie", "P est fausse", "Rien n'est déductible", "Q est vraie"], ans: 1, exp: "C'est le Modus Tollens (contraposée : ¬Q ⇒ ¬P)." },
+        { axis: "Réflexion", q: "Quel biais consiste à ne regarder que les exemples de réussite visibles ?", opts: ["Biais d'ancrage", "Biais du survivant", "Homme de paille", "Faux dilemme"], ans: 1, exp: "Les échecs ayant disparu de l'échantillon faussent la perception." },
+        { axis: "Réflexion", q: "Le rasoir d'Ockham recommande de :", opts: ["Multiplier les hypothèses", "Privilégier l'hypothèse la plus simple à pouvoir explicatif égal", "Ignorer les données", "Tout rejeter"], ans: 1, exp: "Principe de parcimonie scientifique." },
+        { axis: "Réflexion", q: "Quelle méthode consiste à se tester activement sans regarder le cours ?", opts: ["Relecture passive", "Rappel actif", "Surlignage intensif", "Copie mécanique"], ans: 1, exp: "Le rappel actif maximise la consolidation mémorielle." },
+        { axis: "Réflexion", q: "Quelle est la négation de « Tous les cygnes sont blancs » ?", opts: ["Aucun cygne n'est blanc", "Il existe au moins un cygne non blanc", "Tous les cygnes sont noirs", "Deux cygnes sont blancs"], ans: 1, exp: "La négation de ∀x P(x) est ∃x ¬P(x)." },
+        { axis: "Réflexion", q: "Dans la méthode de Pólya, quelle est la 1re étape ?", opts: ["Calculer vite", "Comprendre l'énoncé et les inconnues", "Deviner la réponse", "Conclure"], ans: 1, exp: "Comprendre → Planifier → Exécuter → Vérifier." },
+        { axis: "Réflexion", q: "Poursuivre un projet déficitaire uniquement à cause de l'argent déjà dépensé illustre :", opts: ["Le coût irrécupérable", "Le TCL", "Le théorème de Thalès", "La méthode Feynman"], ans: 0, exp: "Les décisions rationnelles ne considèrent que les coûts et bénéfices futurs." },
+        { axis: "Réflexion", q: "La pensée par Premiers Principes consiste à :", opts: ["Copier la solution la plus populaire", "Décomposer jusqu'aux vérités fondamentales et reconstruire", "Éviter les mathématiques", "Utiliser un seul exemple"], ans: 1, exp: "Elle s'oppose au raisonnement par simple analogie." },
+        { axis: "Réflexion", q: "La courbe d'oubli d'Ebbinghaus montre que :", opts: ["On oublie vite sans révision, mais les révisions espacées stabilisent la mémoire", "La mémoire est infaillible", "Lire une fois suffit toujours", "Dormir efface tout"], ans: 0, exp: "D'où l'intérêt de la répétition espacée." },
+        { axis: "Réflexion", q: "Caricaturer l'argument de son interlocuteur pour mieux le réfuter est :", opts: ["Un homme de paille", "Une déduction valide", "Un théorème", "Une estimation de Fermi"], ans: 0, exp: "Sophisme très fréquent dans les débats." },
+        { axis: "Réflexion", q: "À quoi sert une estimation de Fermi ?", opts: ["Calculer à 12 décimales près", "Obtenir rapidement un ordre de grandeur raisonnable", "Tracer une parabole", "Coder en SQL"], ans: 1, exp: "Indispensable pour détecter les erreurs grossières." },
+        { axis: "Réflexion", q: "Observer que deux variables montent ensemble prouve-t-il que l'une cause l'autre ?", opts: ["Oui toujours", "Non, corrélation n'implique pas causalité", "Uniquement le lundi", "Oui si n > 10"], ans: 1, exp: "Un facteur de confusion ou une coïncidence peuvent expliquer la corrélation." }
+      ]
+    };
+
+    /* =========================================================================
+       C. GESTION MULTI-UTILISATEURS & LOCALSTORAGE
+    ========================================================================= */
+    const STORE_KEY = "academie_noesis_v1";
+    const DEFAULT_STORE = {
+      theme: "light",
+      activeUserId: "u_demo1",
+      users: [
+        {
+          id: "u_demo1",
+          name: "User",
+          level: "Université",
+          isExample: true,
+          drafts: { ex1: "Par contraposée : ¬Q ⇒ ¬P." },
+          selfCheck: { ex1: true, ex2: true },
+          exams: [
+            { id: "e1", type: "diagnostic", date: "12/12/2026", score20: 15.5, pct: 78, confCal: 82, axes: { "Équations": 80, "Probabilités": 75, "Fonctions": 75, "Archi & Algo": 82, "Réseaux & IA": 70, "Réflexion": 85 } }
+          ]
+        },
+        {
+          id: "u_demo2",
+          name: "User2",
+          level: "Autodidacte",
+          isExample: true,
+          drafts: {},
+          selfCheck: { ex3: true },
+          exams: [
+            { id: "e2", type: "diagnostic", date: "14/12/2026", score20: 13.0, pct: 65, confCal: 70, axes: { "Équations": 65, "Probabilités": 55, "Fonctions": 60, "Archi & Algo": 80, "Réseaux & IA": 75, "Réflexion": 65 } }
+          ]
+        }
+      ]
+    };
+
+    let store = loadStore();
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STORE));
+        const parsed = JSON.parse(raw);
+        if (!parsed.users || !parsed.users.length) return JSON.parse(JSON.stringify(DEFAULT_STORE));
+        return parsed;
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_STORE));
+      }
+    }
+    function saveStore() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {}
+    }
+    function activeUser() {
+      return store.users.find(u => u.id === store.activeUserId) || store.users[0];
+    }
+
+    /* =========================================================================
+       D. NAVIGATION, THÈME & RECHERCHE
+    ========================================================================= */
+    function toggleTheme() {
+      store.theme = store.theme === "dark" ? "light" : "dark";
+      saveStore();
+      applyTheme();
+      drawAllVisibleCanvases();
+    }
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", store.theme);
+      document.getElementById("theme-btn").textContent = store.theme === "dark" ? "☀️" : "🌙";
+    }
+    function toggleSidebar(open) {
+      document.getElementById("sidebar").classList.toggle("open", open);
+    }
+
+    function navigate(viewId) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + viewId).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n.dataset.view === viewId));
+      toggleSidebar(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (viewId === "math") { solveQuadratic(); drawNormal(); drawBinomial(); calcBayes(); drawFunction(); }
+      if (viewId === "cs") { drawBigO(); }
+      if (viewId === "eval") { renderEvalDashboard(); renderTrainerTable(); }
+    }
+
+    function initTabs() {
+      document.querySelectorAll(".tabs[data-tabgroup]").forEach(group => {
+        const btns = group.querySelectorAll(".tab-btn");
+        btns.forEach(btn => {
+          btn.addEventListener("click", () => {
+            btns.forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            const parent = group.parentElement;
+            parent.querySelectorAll(":scope > .tab-pane").forEach(p => p.classList.remove("active"));
+            const target = document.getElementById(btn.dataset.tab);
+            if (target) target.classList.add("active");
+            drawAllVisibleCanvases();
+          });
+        });
+      });
+    }
+
+    function drawAllVisibleCanvases() {
+      try { solveQuadratic(); drawNormal(); drawBinomial(); drawFunction(); drawBigO(); } catch {}
+    }
+
+    /* Recherche instantanée */
+    const SEARCH_INDEX = [
+      ...THEOREMS.map(t => ({ label: t.title, cat: "Théorème", view: "math" })),
+      ...BIASES.map(b => ({ label: b.name, cat: "Biais", view: "thinking" })),
+      ...DOCS.map(d => ({ label: d.title, cat: "Documentation", view: "docs" })),
+      { label: "Solveur équations second degré", cat: "Labo Maths", view: "math" },
+      { label: "Loi Normale & Bayes", cat: "Labo Maths", view: "math" },
+      { label: "Traceur de fonctions", cat: "Labo Maths", view: "math" },
+      { label: "Convertisseur Binaire / Hexa", cat: "Labo Info", view: "cs" },
+      { label: "Tri par insertion pas-à-pas", cat: "Labo Info", view: "cs" },
+      { label: "Test de Positionnement", cat: "Évaluation", view: "eval" }
+    ];
+
+    document.getElementById("global-search").addEventListener("input", e => {
+      const q = e.target.value.trim().toLowerCase();
+      const box = document.getElementById("search-results");
+      if (!q) { box.classList.remove("open"); return; }
+      const hits = SEARCH_INDEX.filter(i => i.label.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q)).slice(0, 8);
+      if (!hits.length) {
+        box.innerHTML = `<div style="padding:10px; font-size:0.84rem; color:var(--ink-muted);">Aucun résultat pour « ${q} »</div>`;
+      } else {
+        box.innerHTML = hits.map(h => `<button class="search-item" onclick="navigate('${h.view}'); document.getElementById('search-results').classList.remove('open');"><span>${h.label}</span><span class="search-badge">${h.cat}</span></button>`).join("");
+      }
+      box.classList.add("open");
+    });
+
+    /* =========================================================================
+       E. LABORATOIRES MATHÉMATIQUES
+    ========================================================================= */
+    function isDark() { return document.documentElement.getAttribute("data-theme") === "dark"; }
+
+    function solveQuadratic() {
+      const a = parseFloat(document.getElementById("quad-a").value) || 0;
+      const b = parseFloat(document.getElementById("quad-b").value) || 0;
+      const c = parseFloat(document.getElementById("quad-c").value) || 0;
+      const out = document.getElementById("quad-steps");
+
+      if (a === 0) {
+        out.innerHTML = `<strong>Cas linéaire (a = 0) :</strong> ${b}x + ${c} = 0` + (b !== 0 ? ` ⇒ <strong>x = ${(-c/b).toFixed(3)}</strong>` : " (équation dégénérée).");
+        return;
+      }
+      const delta = b*b - 4*a*c;
+      const alpha = -b / (2*a);
+      const beta = -delta / (4*a);
+      let rootsHtml = "";
+      if (delta > 0) {
+        const x1 = (-b - Math.sqrt(delta)) / (2*a);
+        const x2 = (-b + Math.sqrt(delta)) / (2*a);
+        rootsHtml = `<div style="color:var(--emerald); font-weight:700;">Δ > 0 : deux racines réelles</div>x₁ = <strong>${x1.toFixed(3)}</strong> &nbsp;|&nbsp; x₂ = <strong>${x2.toFixed(3)}</strong>`;
+      } else if (Math.abs(delta) < 1e-12) {
+        rootsHtml = `<div style="color:var(--amber); font-weight:700;">Δ = 0 : racine réelle double</div>x₀ = <strong>${alpha.toFixed(3)}</strong>`;
+      } else {
+        const im = Math.sqrt(Math.abs(delta)) / (2*a);
+        rootsHtml = `<div style="color:var(--rose); font-weight:700;">Δ < 0 : deux racines complexes conjuguées</div>z₁ = ${alpha.toFixed(2)} − ${Math.abs(im).toFixed(2)}i &nbsp;|&nbsp; z₂ = ${alpha.toFixed(2)} + ${Math.abs(im).toFixed(2)}i`;
+      }
+      out.innerHTML = `<div><strong>Δ</strong> = b² − 4ac = ${delta.toFixed(3)}</div>
+        <div style="margin:6px 0;"><strong>Sommet :</strong> S(${alpha.toFixed(2)} ; ${beta.toFixed(2)})</div>
+        <div style="margin-bottom:8px;"><strong>Forme canonique :</strong> ${a}(x − (${alpha.toFixed(2)}))² + (${beta.toFixed(2)})</div>
+        ${rootsHtml}`;
+
+      const cv = document.getElementById("quad-canvas");
+      const ctx = cv.getContext("2d");
+      const W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H);
+      const xMin = alpha - 6, xMax = alpha + 6;
+      const yMin = beta - 6, yMax = beta + 10;
+      const sx = x => (x - xMin) / (xMax - xMin) * W;
+      const sy = y => H - (y - yMin) / (yMax - yMin) * H;
+      ctx.strokeStyle = isDark() ? "rgba(148,163,184,0.35)" : "rgba(15,23,42,0.22)";
+      ctx.lineWidth = 1;
+      if (yMin < 0 && yMax > 0) { ctx.beginPath(); ctx.moveTo(0, sy(0)); ctx.lineTo(W, sy(0)); ctx.stroke(); }
+      if (xMin < 0 && xMax > 0) { ctx.beginPath(); ctx.moveTo(sx(0), 0); ctx.lineTo(sx(0), H); ctx.stroke(); }
+      ctx.strokeStyle = "#4F46E5"; ctx.lineWidth = 2.6; ctx.beginPath();
+      for (let i = 0; i <= 240; i++) {
+        const x = xMin + (i / 240) * (xMax - xMin);
+        const y = a*x*x + b*x + c;
+        if (i === 0) ctx.moveTo(sx(x), sy(y)); else ctx.lineTo(sx(x), sy(y));
+      }
+      ctx.stroke();
+      ctx.fillStyle = "#D97706"; ctx.beginPath(); ctx.arc(sx(alpha), sy(beta), 5, 0, Math.PI*2); ctx.fill();
+    }
+
+    function erf(x) {
+      const sign = x < 0 ? -1 : 1;
+      x = Math.abs(x);
+      const t = 1 / (1 + 0.3275911 * x);
+      const y = 1 - (((((1.061405429*t - 1.453152027)*t) + 1.421413741)*t - 0.284496736)*t + 0.254829592)*t * Math.exp(-x*x);
+      return sign * y;
+    }
+    function normalCDF(x, mu, sigma) { return 0.5 * (1 + erf((x - mu) / (sigma * Math.SQRT2))); }
+    function normalPDF(x, mu, sigma) { return (1 / (sigma * Math.sqrt(2*Math.PI))) * Math.exp(-0.5 * ((x-mu)/sigma)**2); }
+
+    function drawNormal() {
+      const mu = parseFloat(document.getElementById("norm-mu").value) || 0;
+      const sigma = Math.max(0.1, parseFloat(document.getElementById("norm-sigma").value) || 1);
+      let a = parseFloat(document.getElementById("norm-a").value);
+      let b = parseFloat(document.getElementById("norm-b").value);
+      if (isNaN(a)) a = mu - sigma;
+      if (isNaN(b)) b = mu + sigma;
+      if (a > b) [a, b] = [b, a];
+      const p = normalCDF(b, mu, sigma) - normalCDF(a, mu, sigma);
+      document.getElementById("normal-result").textContent = `P(${a} ≤ X ≤ ${b}) = ${p.toFixed(4)} (${(p*100).toFixed(2)}%)`;
+
+      const cv = document.getElementById("norm-canvas");
+      const ctx = cv.getContext("2d");
+      const W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H);
+      const xMin = mu - 4*sigma, xMax = mu + 4*sigma;
+      const yMax = normalPDF(mu, mu, sigma) * 1.18;
+      const sx = x => (x - xMin) / (xMax - xMin) * W;
+      const sy = y => H - 24 - (y / yMax) * (H - 42);
+
+      ctx.fillStyle = "rgba(79,70,229,0.28)";
+      ctx.beginPath(); ctx.moveTo(sx(Math.max(a, xMin)), sy(0));
+      for (let i = 0; i <= 140; i++) {
+        const x = Math.max(a, xMin) + (i / 140) * (Math.min(b, xMax) - Math.max(a, xMin));
+        ctx.lineTo(sx(x), sy(normalPDF(x, mu, sigma)));
+      }
+      ctx.lineTo(sx(Math.min(b, xMax)), sy(0)); ctx.closePath(); ctx.fill();
+
+      ctx.strokeStyle = "#4F46E5"; ctx.lineWidth = 2.6; ctx.beginPath();
+      for (let i = 0; i <= 240; i++) {
+        const x = xMin + (i/240)*(xMax - xMin);
+        if (i === 0) ctx.moveTo(sx(x), sy(normalPDF(x, mu, sigma)));
+        else ctx.lineTo(sx(x), sy(normalPDF(x, mu, sigma)));
+      }
+      ctx.stroke();
+      ctx.strokeStyle = isDark() ? "rgba(148,163,184,0.35)" : "rgba(15,23,42,0.2)";
+      ctx.beginPath(); ctx.moveTo(0, sy(0)); ctx.lineTo(W, sy(0)); ctx.stroke();
+    }
+
+    function comb(n, k) {
+      if (k < 0 || k > n) return 0;
+      let r = 1;
+      for (let i = 1; i <= k; i++) r = r * (n - k + i) / i;
+      return r;
+    }
+    function drawBinomial() {
+      const n = Math.min(30, Math.max(1, parseInt(document.getElementById("bin-n").value) || 12));
+      const p = Math.min(0.95, Math.max(0.05, parseFloat(document.getElementById("bin-p").value) || 0.4));
+      const probs = [];
+      for (let k = 0; k <= n; k++) probs.push(comb(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k));
+      const maxP = Math.max(...probs, 0.01);
+      const cv = document.getElementById("bin-canvas");
+      const ctx = cv.getContext("2d");
+      const W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H);
+      const bw = W / (n + 2);
+      probs.forEach((pr, k) => {
+        const h = (pr / maxP) * (H - 36);
+        ctx.fillStyle = "#0891B2";
+        ctx.fillRect((k + 0.6) * bw, H - 22 - h, Math.max(4, bw * 0.72), h);
+      });
+    }
+
+    function calcBayes() {
+      const prev = (parseFloat(document.getElementById("bay-prev").value) || 1) / 100;
+      const sens = (parseFloat(document.getElementById("bay-sens").value) || 95) / 100;
+      const fp = (parseFloat(document.getElementById("bay-fp").value) || 5) / 100;
+      const pPos = sens * prev + fp * (1 - prev);
+      const post = pPos > 0 ? (sens * prev) / pPos : 0;
+      document.getElementById("bayes-out").innerHTML = `
+        <div><strong>P(Test +)</strong> = ${(pPos*100).toFixed(2)} %</div>
+        <div style="font-size:1.15rem; font-weight:800; color:var(--indigo); margin-top:6px;">P(Malade | Test +) = ${(post*100).toFixed(2)} %</div>
+        <div style="font-size:0.82rem; color:var(--ink-muted); margin-top:4px;">Lorsque la prévalence est faible, les faux positifs dominent souvent le résultat.</div>`;
+    }
+
+    /* Traceur de fonctions sécurisé (sans eval brut sur du code arbitraire) */
+    let currentFuncFn = x => x*x*x - 3*x;
+    function compileExpr(raw) {
+      const cleaned = raw.replace(/\^/g, "**").replace(/\bln\(/g, "Math.log(").replace(/\bexp\(/g, "Math.exp(").replace(/\bsin\(/g, "Math.sin(").replace(/\bcos\(/g, "Math.cos(").replace(/\btan\(/g, "Math.tan(").replace(/\bsqrt\(/g, "Math.sqrt(").replace(/\babs\(/g, "Math.abs(").replace(/\bpi\b/gi, "Math.PI");
+      if (/[^0-9xX+\-*/()., \tMathlogexpsincostanqrtabsPI]/.test(cleaned)) {
+        throw new Error("Caractères non autorisés");
+      }
+      return new Function("x", `"use strict"; return (${cleaned});`);
+    }
+    function applyFuncPreset(val) {
+      document.getElementById("func-expr").value = val;
+      drawFunction();
+    }
+    function drawFunction(hoverX = null) {
+      const expr = document.getElementById("func-expr").value || "x^3 - 3*x";
+      try { currentFuncFn = compileExpr(expr); } catch { showToast("Expression invalide"); return; }
+      const cv = document.getElementById("func-canvas");
+      const ctx = cv.getContext("2d");
+      const W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H);
+      const xMin = -6, xMax = 6, yMin = -5, yMax = 5;
+      const sx = x => (x - xMin)/(xMax - xMin)*W;
+      const sy = y => H - (y - yMin)/(yMax - yMin)*H;
+      ctx.strokeStyle = isDark() ? "rgba(148,163,184,0.3)" : "rgba(15,23,42,0.18)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, sy(0)); ctx.lineTo(W, sy(0)); ctx.moveTo(sx(0), 0); ctx.lineTo(sx(0), H); ctx.stroke();
+
+      ctx.strokeStyle = "#4F46E5"; ctx.lineWidth = 2.6; ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= 400; i++) {
+        const x = xMin + (i/400)*(xMax - xMin);
+        let y = NaN;
+        try { y = currentFuncFn(x); } catch {}
+        if (!isFinite(y) || Math.abs(y) > 50) { started = false; continue; }
+        if (!started) { ctx.moveTo(sx(x), sy(y)); started = true; } else ctx.lineTo(sx(x), sy(y));
+      }
+      ctx.stroke();
+
+      if (hoverX !== null) {
+        const y0 = currentFuncFn(hoverX);
+        const h = 1e-4;
+        const slope = (currentFuncFn(hoverX + h) - currentFuncFn(hoverX - h)) / (2*h);
+        if (isFinite(y0) && isFinite(slope)) {
+          ctx.strokeStyle = "#D97706"; ctx.lineWidth = 1.8; ctx.setLineDash([6,4]);
+          ctx.beginPath();
+          ctx.moveTo(sx(xMin), sy(y0 + slope*(xMin - hoverX)));
+          ctx.lineTo(sx(xMax), sy(y0 + slope*(xMax - hoverX)));
+          ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = "#D97706"; ctx.beginPath(); ctx.arc(sx(hoverX), sy(y0), 5, 0, Math.PI*2); ctx.fill();
+          document.getElementById("func-readout").textContent = `x = ${hoverX.toFixed(2)} | f(x) = ${y0.toFixed(2)} | f'(x) = ${slope.toFixed(2)}`;
+        }
+      }
+    }
+    document.getElementById("func-canvas").addEventListener("mousemove", e => {
+      const rect = e.target.getBoundingClientRect();
+      const x = -6 + ((e.clientX - rect.left) / rect.width) * 12;
+      drawFunction(x);
+    });
+
+    /* =========================================================================
+       F. LABORATOIRES INFORMATIQUE
+    ========================================================================= */
+    let currentByte = 42;
+    function renderByte() {
+      const val = Math.max(0, Math.min(255, currentByte));
+      document.getElementById("conv-dec").value = val;
+      const bin = val.toString(2).padStart(8, "0");
+      document.getElementById("conv-bin").value = bin;
+      document.getElementById("conv-oct").value = val.toString(8);
+      document.getElementById("conv-hex").value = val.toString(16).toUpperCase();
+      const signed = val > 127 ? val - 256 : val;
+      document.getElementById("twos-comp-label").textContent = `Complément à 2 : ${signed}`;
+      const grid = document.getElementById("bit-grid");
+      grid.innerHTML = "";
+      for (let i = 0; i < 8; i++) {
+        const bit = bin[i] === "1";
+        const weight = 1 << (7 - i);
+        const btn = document.createElement("button");
+        btn.className = "bit-cell" + (bit ? " on" : "");
+        btn.innerHTML = `<span class="bit-weight">${weight}</span><span class="bit-val">${bit ? 1 : 0}</span>`;
+        btn.onclick = () => { currentByte ^= weight; renderByte(); };
+        grid.appendChild(btn);
+      }
+    }
+    function updateFromDec() {
+      currentByte = parseInt(document.getElementById("conv-dec").value) || 0;
+      renderByte();
+    }
+
+    function drawBigO() {
+      const cv = document.getElementById("bigo-canvas");
+      const ctx = cv.getContext("2d");
+      const W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H);
+      const curves = [
+        { label: "O(log n)", fn: n => Math.log2(n + 1), color: "#059669" },
+        { label: "O(n)", fn: n => n / 3, color: "#0891B2" },
+        { label: "O(n log n)", fn: n => n * Math.log2(n + 1) / 10, color: "#4F46E5" },
+        { label: "O(n²)", fn: n => (n*n) / 35, color: "#E11D48" }
+      ];
+      curves.forEach(c => {
+        ctx.strokeStyle = c.color; ctx.lineWidth = 2.4; ctx.beginPath();
+        for (let i = 1; i <= 30; i++) {
+          const x = (i / 30) * (W - 90) + 20;
+          const y = H - 20 - Math.min(H - 36, c.fn(i) * 6.5);
+          if (i === 1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.fillStyle = c.color; ctx.font = "700 11px sans-serif";
+        const ly = H - 20 - Math.min(H - 36, c.fn(30) * 6.5);
+        ctx.fillText(c.label, W - 64, ly + 4);
+      });
+    }
+
+    let sortArr = [38, 12, 54, 9, 44, 21, 31];
+    let sortI = 1, sortComps = 0;
+    function renderSortBars(activeIdx = -1) {
+      const wrap = document.getElementById("sort-bars");
+      const maxV = Math.max(...sortArr);
+      wrap.innerHTML = sortArr.map((v, i) => {
+        const cls = i === activeIdx ? "active" : (i < sortI ? "sorted" : "");
+        return `<div class="arr-bar ${cls}" style="height:${Math.max(22, (v/maxV)*145)}px;">${v}</div>`;
+      }).join("");
+      document.getElementById("sort-stats").textContent = `Comparaisons : ${sortComps}`;
+    }
+    function sortStep() {
+      if (sortI >= sortArr.length) {
+        document.getElementById("sort-explain").textContent = "Tableau entièrement trié !";
+        renderSortBars(-1);
+        return;
+      }
+      const key = sortArr[sortI];
+      let j = sortI - 1;
+      while (j >= 0 && sortArr[j] > key) {
+        sortComps++;
+        sortArr[j + 1] = sortArr[j];
+        j--;
+      }
+      sortComps++;
+      sortArr[j + 1] = key;
+      document.getElementById("sort-explain").textContent = `Étape ${sortI} : insertion de ${key} à l'indice ${j + 1}. Le préfixe [0..${sortI}] reste trié.`;
+      sortI++;
+      renderSortBars(j + 1);
+    }
+    function sortReset() {
+      sortArr = Array.from({ length: 7 }, () => 8 + Math.floor(Math.random() * 60));
+      sortI = 1; sortComps = 0;
+      document.getElementById("sort-explain").textContent = "Nouveau tableau généré. Cliquez sur « Étape suivante ».";
+      renderSortBars(-1);
+    }
+
+    const NET_STEPS = [
+      "<strong>1. Résolution DNS :</strong> Le navigateur interroge un résolveur DNS pour traduire le nom de domaine en adresse IP (IPv4 ou IPv6).",
+      "<strong>2. Poignée de main TCP :</strong> Établissement d'une connexion fiable via 3 paquets : <code>SYN</code> → <code>SYN-ACK</code> → <code>ACK</code>.",
+      "<strong>3. Négociation TLS :</strong> Authentification du serveur par certificat X.509 et échange sécurisé d'une clé de session symétrique.",
+      "<strong>4. Échange HTTP/HTTPS :</strong> Envoi de la requête (<code>GET /page</code>) et réception de la réponse chiffrée (ex. <code>200 OK</code>)."
+    ];
+    function showNetStep(i) { document.getElementById("net-detail").innerHTML = NET_STEPS[i]; }
+
+    /* =========================================================================
+       G. RENDU DES LISTES (THÉORÈMES, BIAIS, EXERCICES, DOCS)
+    ========================================================================= */
+    function renderTheorems() {
+      document.getElementById("theorems-list").innerHTML = THEOREMS.map(t => `
+        <div class="accordion">
+          <button class="accordion-head" onclick="this.parentElement.classList.toggle('open')">
+            <span><span class="tag tag-indigo" style="margin-right:8px;">${t.tag}</span>${t.title}</span>
+            <span class="acc-chevron">▾</span>
+          </button>
+          <div class="accordion-body">
+            <p><strong>Énoncé :</strong> ${t.stmt}</p>
+            <p style="margin-top:8px;"><strong>Hypothèses :</strong> ${t.hyp}</p>
+            <p style="margin-top:8px;"><strong>Esquisse de démonstration :</strong> ${t.proof}</p>
+            <p style="margin-top:8px; color:var(--rose);"><strong>Contre-exemple si hypothèse levée :</strong> ${t.counter}</p>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderBiases() {
+      document.getElementById("biases-grid").innerHTML = BIASES.map(b => `
+        <div class="card">
+          <span class="tag tag-amber">Biais / Sophisme</span>
+          <h3 style="margin:8px 0 6px;">${b.name}</h3>
+          <p style="font-size:0.88rem; color:var(--ink-secondary);"><strong>Mécanisme :</strong> ${b.mech}</p>
+          <p style="font-size:0.88rem; color:var(--emerald); margin-top:6px;"><strong>Parade :</strong> ${b.fix}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderExercises() {
+      const u = activeUser();
+      document.getElementById("exercises-list").innerHTML = EXERCISES.map((ex, i) => {
+        const draft = (u.drafts && u.drafts[ex.id]) || "";
+        const checked = (u.selfCheck && u.selfCheck[ex.id]) ? "checked" : "";
+        return `<div class="card" style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <span class="tag tag-emerald">Exercice ${i+1} · ${ex.cat}</span>
+            <label style="font-size:0.8rem; font-weight:700; display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" ${checked} onchange="toggleExCheck('${ex.id}', this.checked)" /> Maîtrisé
+            </label>
+          </div>
+          <p style="font-weight:600; margin-bottom:10px;">${ex.prompt}</p>
+          <textarea class="draft-area" placeholder="Votre raisonnement / brouillon..." oninput="saveExDraft('${ex.id}', this.value)">${draft}</textarea>
+          <div class="accordion" style="margin-top:12px; margin-bottom:0;">
+            <button class="accordion-head" style="padding:10px 14px; font-size:0.86rem;" onclick="this.parentElement.classList.toggle('open')">
+              <span>Afficher le corrigé détaillé</span><span class="acc-chevron">▾</span>
+            </button>
+            <div class="accordion-body">${ex.answer}</div>
+          </div>
+        </div>`;
+      }).join("");
+    }
+    function saveExDraft(id, val) {
+      const u = activeUser();
+      if (!u.drafts) u.drafts = {};
+      u.drafts[id] = val;
+      saveStore();
+    }
+    function toggleExCheck(id, val) {
+      const u = activeUser();
+      if (!u.selfCheck) u.selfCheck = {};
+      u.selfCheck[id] = val;
+      saveStore();
+      updateSidebarUser();
+    }
+
+    function renderDocs(filter = "all") {
+      const list = filter === "all" ? DOCS : DOCS.filter(d => d.cat === filter);
+      document.getElementById("docs-grid").innerHTML = list.map(d => `
+        <div class="card" style="display:flex; flex-direction:column;">
+          <span class="tag ${d.cat==='Mathématiques'?'tag-indigo':d.cat==='Informatique'?'tag-cyan':'tag-emerald'}" style="align-self:flex-start;">${d.cat}</span>
+          <h3 style="margin:10px 0 6px; font-size:1.05rem;">${d.title}</h3>
+          <p style="font-size:0.86rem; color:var(--ink-secondary); flex:1; margin-bottom:14px;">${d.desc}</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="previewDoc('${d.id}')">Aperçu</button>
+            <button class="btn btn-primary btn-sm" onclick="downloadDoc('${d.id}','html')">⬇ HTML</button>
+          </div>
+        </div>
+      `).join("");
+    }
+    function filterDocs(cat, btn) {
+      document.querySelectorAll("#doc-filters .tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderDocs(cat);
+    }
+
+    function previewDoc(id) {
+      const d = DOCS.find(x => x.id === id);
+      if (!d) return;
+      document.getElementById("doc-modal-cat").textContent = d.cat;
+      document.getElementById("doc-modal-title").textContent = d.title;
+      document.getElementById("doc-modal-body").innerHTML = d.body;
+      document.getElementById("doc-dl-html").onclick = () => downloadDoc(id, "html");
+      document.getElementById("doc-dl-md").onclick = () => downloadDoc(id, "md");
+      document.getElementById("doc-dl-txt").onclick = () => downloadDoc(id, "txt");
+      document.getElementById("doc-modal").classList.add("open");
+    }
+
+    function triggerDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Téléchargement : ${filename}`);
+    }
+    function downloadDoc(id, fmt = "html") {
+      const d = DOCS.find(x => x.id === id);
+      if (!d) return;
+      if (fmt === "html") {
+        const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${d.title}</title><style>body{font-family:Georgia,serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.7;color:#0f172a;}h1{border-bottom:2px solid #4f46e5;padding-bottom:8px;}</style></head><body><p style="color:#4f46e5;font-family:sans-serif;font-weight:700;">Académie Noesis · ${d.cat}</p><h1>${d.title}</h1>${d.body}</body></html>`;
+        triggerDownload(`${d.id}.html`, html, "text/html;charset=utf-8");
+      } else if (fmt === "md") {
+        const md = `# ${d.title}\n\nCatégorie : ${d.cat}\n\n${d.desc}\n\n${d.body.replace(/<[^>]+>/g, "\n").replace(/\n+/g, "\n")}`;
+        triggerDownload(`${d.id}.md`, md, "text/markdown;charset=utf-8");
+      } else {
+        const txt = `${d.title}\n${"=".repeat(d.title.length)}\n\n${d.body.replace(/<[^>]+>/g, "\n").replace(/\n+/g, "\n")}`;
+        triggerDownload(`${d.id}.txt`, txt, "text/plain;charset=utf-8");
+      }
+    }
+
+    /* =========================================================================
+       H. MOTEUR D'ÉVALUATION, RADAR SVG & COMPARATIF FORMATEUR
+    ========================================================================= */
+    let activeExam = null;
+    function startExam(type) {
+      let pool = [];
+      if (type === "diagnostic") {
+        pool = [
+          ...EXAM_BANKS.math.slice(0, 4),
+          ...EXAM_BANKS.cs.slice(0, 4),
+          ...EXAM_BANKS.thinking.slice(0, 4)
+        ];
+      } else {
+        pool = [...EXAM_BANKS[type]];
+      }
+      activeExam = {
+        type,
+        questions: pool,
+        idx: 0,
+        answers: Array(pool.length).fill(null),
+        conf: Array(pool.length).fill("Moyenne")
+      };
+      navigate("eval");
+      document.getElementById("exam-selector").style.display = "none";
+      document.getElementById("exam-runner").style.display = "block";
+      renderExamQuestion();
+    }
+
+    function renderExamQuestion() {
+      const ex = activeExam;
+      const q = ex.questions[ex.idx];
+      const pct = ((ex.idx + 1) / ex.questions.length) * 100;
+      const el = document.getElementById("exam-runner");
+      el.innerHTML = `<div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span class="tag tag-indigo">${q.axis}</span>
+          <span class="mono" style="font-size:0.84rem; font-weight:700;">Question ${ex.idx+1} / ${ex.questions.length}</span>
+        </div>
+        <div class="progress-bar" style="margin-bottom:18px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <h3 style="font-size:1.15rem; margin-bottom:16px;">${q.q}</h3>
+        ${q.opts.map((o, i) => `<button class="exam-option ${ex.answers[ex.idx]===i?'selected':''}" onclick="selectExamOpt(${i})"><span class="mono" style="font-weight:800;">${String.fromCharCode(65+i)}</span><span>${o}</span></button>`).join("")}
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
+          <div style="display:flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:700; color:var(--ink-secondary);">
+            Confiance :
+            ${["Faible","Moyenne","Élevée"].map(c => `<button class="conf-btn ${ex.conf[ex.idx]===c?'active':''}" onclick="activeExam.conf[${ex.idx}]='${c}'; renderExamQuestion();">${c}</button>`).join("")}
+          </div>
+          <div style="display:flex; gap:8px;">
+            ${ex.idx > 0 ? `<button class="btn btn-secondary btn-sm" onclick="activeExam.idx--; renderExamQuestion();">← Précédent</button>` : ""}
+            ${ex.idx < ex.questions.length - 1
+              ? `<button class="btn btn-primary btn-sm" onclick="activeExam.idx++; renderExamQuestion();">Suivant →</button>`
+              : `<button class="btn btn-emerald btn-sm" onclick="submitExam()">Soumettre la copie</button>`}
+          </div>
+        </div>
+      </div>`;
+    }
+    function selectExamOpt(i) { activeExam.answers[activeExam.idx] = i; renderExamQuestion(); }
+
+    function submitExam() {
+      const ex = activeExam;
+      let correct = 0, calScore = 0;
+      const axisStats = {};
+      ex.questions.forEach((q, i) => {
+        const ok = ex.answers[i] === q.ans;
+        if (ok) correct++;
+        if (!axisStats[q.axis]) axisStats[q.axis] = { ok: 0, tot: 0 };
+        axisStats[q.axis].tot++; if (ok) axisStats[q.axis].ok++;
+        const c = ex.conf[i];
+        if ((ok && c === "Élevée") || (!ok && c === "Faible")) calScore += 1;
+        else if (c === "Moyenne") calScore += 0.6;
+      });
+      const pct = Math.round((correct / ex.questions.length) * 100);
+      const score20 = Math.round((correct / ex.questions.length) * 200) / 10;
+      const mention = score20 >= 16 ? "Très Bien" : score20 >= 14 ? "Bien" : score20 >= 12 ? "Assez Bien" : score20 >= 10 ? "Passable" : "Insuffisant";
+      const axes = {};
+      Object.keys(axisStats).forEach(k => axes[k] = Math.round((axisStats[k].ok / axisStats[k].tot) * 100));
+      const u = activeUser();
+      if (!u.exams) u.exams = [];
+      u.exams.unshift({
+        id: "ex_" + Date.now(),
+        type: ex.type,
+        date: new Date().toLocaleDateString("fr-FR"),
+        score20, pct,
+        confCal: Math.round((calScore / ex.questions.length) * 100),
+        axes
+      });
+      saveStore();
+      updateSidebarUser();
+
+      document.getElementById("exam-runner").innerHTML = `<div class="card">
+        <span class="tag tag-emerald">Correction complétée · Mention ${mention}</span>
+        <h2 style="font-family:var(--font-serif); margin:8px 0;">Résultat : ${score20} / 20 (${pct}%)</h2>
+        <p style="font-size:0.9rem; color:var(--ink-secondary); margin-bottom:16px;">Indice de calibration métacognitive : <strong>${Math.round((calScore/ex.questions.length)*100)}%</strong>.</p>
+        ${ex.questions.map((q, i) => {
+          const ok = ex.answers[i] === q.ans;
+          return `<div style="padding:12px; border-radius:10px; border:1px solid var(--border); background:${ok?'var(--emerald-soft)':'var(--rose-soft)'}; margin-bottom:8px; font-size:0.88rem;">
+            <strong>${ok?'✅':'❌'} Q${i+1}. ${q.q}</strong><br/>
+            <span>Réponse attendue : <em>${q.opts[q.ans]}</em> — ${q.exp}</span>
+          </div>`;
+        }).join("")}
+        <div style="margin-top:14px;"><button class="btn btn-primary" onclick="document.getElementById('exam-runner').style.display='none'; document.getElementById('exam-selector').style.display='grid'; renderEvalDashboard(); renderTrainerTable();">Retour aux évaluations</button></div>
+      </div>`;
+    }
+
+    function renderRadarSVG(axesMap) {
+      const labels = ["Équations", "Probabilités", "Fonctions", "Archi & Algo", "Réseaux & IA", "Réflexion"];
+      const vals = labels.map(l => (axesMap[l] != null ? axesMap[l] : 0) / 100);
+      const cx = 140, cy = 135, r = 90;
+      const pt = (i, k) => {
+        const ang = -Math.PI/2 + i * (2*Math.PI / 6);
+        return [cx + Math.cos(ang)*r*k, cy + Math.sin(ang)*r*k];
+      };
+      let rings = "";
+      [0.33, 0.66, 1].forEach(k => {
+        const d = labels.map((_, i) => pt(i, k).join(",")).join(" ");
+        rings += `<polygon points="${d}" fill="none" stroke="currentColor" stroke-opacity="0.16" />`;
+      });
+      const poly = vals.map((v, i) => pt(i, Math.max(0.08, v)).join(",")).join(" ");
+      const txt = labels.map((l, i) => {
+        const [x, y] = pt(i, 1.24);
+        return `<text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">${l}</text>`;
+      }).join("");
+      return `<svg viewBox="0 0 280 270" width="280" height="270">${rings}<polygon points="${poly}" fill="rgba(79,70,229,0.28)" stroke="#4F46E5" stroke-width="2.5"/>${txt}</svg>`;
+    }
+
+    function renderEvalDashboard() {
+      const u = activeUser();
+      const axesAgg = {};
+      (u.exams || []).forEach(e => {
+        Object.entries(e.axes || {}).forEach(([k, v]) => {
+          axesAgg[k] = axesAgg[k] == null ? v : Math.round((axesAgg[k] + v) / 2);
+        });
+      });
+      document.getElementById("radar-container").innerHTML = renderRadarSVG(axesAgg);
+      const avg = (u.exams && u.exams.length) ? (u.exams.reduce((a, b) => a + b.score20, 0) / u.exams.length).toFixed(1) : "—";
+      document.getElementById("personal-summary").innerHTML = `
+        <p style="margin-bottom:8px;"><strong>Apprenant :</strong> ${u.name} (${u.level})</p>
+        <p style="margin-bottom:8px;"><strong>Évaluations passées :</strong> ${(u.exams||[]).length}</p>
+        <p style="margin-bottom:8px;"><strong>Moyenne générale :</strong> <span style="color:var(--indigo); font-weight:800;">${avg} / 20</span></p>
+        <p style="font-size:0.86rem; color:var(--ink-secondary);">Complétez les 3 examens de pôle pour affiner votre profil sur les 6 axes du radar.</p>`;
+      const hist = u.exams || [];
+      document.getElementById("personal-history").innerHTML = hist.length
+        ? `<table class="data-table"><thead><tr><th>Date</th><th>Épreuve</th><th>Note /20</th><th>%</th><th>Calibration</th></tr></thead><tbody>` +
+          hist.map(e => `<tr><td>${e.date}</td><td>${e.type}</td><td><strong>${e.score20}</strong></td><td>${e.pct}%</td><td>${e.confCal}%</td></tr>`).join("") +
+          `</tbody></table>`
+        : `<div style="padding:18px; color:var(--ink-muted); font-size:0.9rem;">Aucune évaluation passée pour ce profil.</div>`;
+    }
+
+    function renderTrainerTable() {
+      const rows = store.users.map(u => {
+        const nb = (u.exams || []).length;
+        const avg = nb ? (u.exams.reduce((a, b) => a + b.score20, 0) / nb).toFixed(1) : "—";
+        const exDone = Object.values(u.selfCheck || {}).filter(Boolean).length;
+        return `<tr><td><strong>${u.name}</strong> ${u.isExample?'<span class="tag tag-amber">Exemple</span>':''}</td><td>${u.level}</td><td>${nb}</td><td>${avg}/20</td><td>${exDone}/${EXERCISES.length}</td></tr>`;
+      }).join("");
+      document.getElementById("trainer-table").innerHTML = `<table class="data-table"><thead><tr><th>Apprenant</th><th>Niveau</th><th>Évaluations</th><th>Moyenne</th><th>Exercices</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    function exportCSV() {
+      let csv = "Nom,Niveau,NbEvaluations,MoyenneSur20\n";
+      store.users.forEach(u => {
+        const nb = (u.exams || []).length;
+        const avg = nb ? (u.exams.reduce((a, b) => a + b.score20, 0) / nb).toFixed(1) : "";
+        csv += `"${u.name}","${u.level}",${nb},${avg}\n`;
+      });
+      triggerDownload("noesis_evaluations.csv", csv, "text/csv;charset=utf-8");
+    }
+
+    function downloadBulletin() {
+      const u = activeUser();
+      const nb = (u.exams || []).length;
+      const avg = nb ? (u.exams.reduce((a, b) => a + b.score20, 0) / nb).toFixed(1) : "N/A";
+      const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Bulletin — ${u.name}</title><style>body{font-family:Georgia,serif;max-width:720px;margin:40px auto;padding:30px;border:2px solid #0f172a;}</style></head><body><h1>Académie Noesis — Bulletin d'Évaluation</h1><p><strong>Apprenant :</strong> ${u.name} (${u.level})</p><p><strong>Date :</strong> ${new Date().toLocaleDateString("fr-FR")}</p><p><strong>Moyenne générale :</strong> ${avg} / 20 (${nb} évaluation(s))</p></body></html>`;
+      triggerDownload(`bulletin_${u.name.replace(/\s+/g, "_")}.html`, html, "text/html;charset=utf-8");
+    }
+
+    /* Profils */
+    function openProfileModal() {
+      renderProfilesList();
+      document.getElementById("profile-modal").classList.add("open");
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function renderProfilesList() {
+      document.getElementById("profiles-list").innerHTML = store.users.map(u => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border:1px solid var(--border); border-radius:10px; margin-bottom:8px; background:${u.id===store.activeUserId?'var(--indigo-soft)':'var(--bg)'};">
+          <div><strong>${u.name}</strong> <span style="font-size:0.78rem; color:var(--ink-muted);">· ${u.level}</span></div>
+          <div style="display:flex; gap:6px;">
+            ${u.id===store.activeUserId ? '<span class="tag tag-indigo">Actif</span>' : `<button class="btn btn-secondary btn-sm" onclick="switchProfile('${u.id}')">Activer</button>`}
+          </div>
+        </div>
+      `).join("");
+    }
+    function switchProfile(id) {
+      store.activeUserId = id;
+      saveStore();
+      updateSidebarUser();
+      renderProfilesList();
+      renderExercises();
+      renderEvalDashboard();
+      renderHomeKPIs();
+      showToast(`Profil actif : ${activeUser().name}`);
+    }
+    function createProfile() {
+      const name = document.getElementById("new-user-name").value.trim();
+      const level = document.getElementById("new-user-level").value;
+      if (!name) { showToast("Veuillez saisir un nom complet."); return; }
+      const id = "u_" + Date.now();
+      store.users.push({ id, name, level, isExample: false, drafts: {}, selfCheck: {}, exams: [] });
+      store.activeUserId = id;
+      document.getElementById("new-user-name").value = "";
+      saveStore();
+      switchProfile(id);
+    }
+
+    function updateSidebarUser() {
+      const u = activeUser();
+      document.getElementById("topbar-username").textContent = u.name;
+      document.getElementById("topbar-avatar").textContent = u.name.charAt(0).toUpperCase();
+      document.getElementById("sidebar-user-label").textContent = `Profil : ${u.name} (${u.level})`;
+      const exDone = Object.values(u.selfCheck || {}).filter(Boolean).length;
+      const pct = Math.min(100, Math.round(((exDone / EXERCISES.length) * 50) + (Math.min(2, (u.exams||[]).length) / 2) * 50));
+      document.getElementById("sidebar-pct").textContent = `${pct}%`;
+      document.getElementById("sidebar-progress-fill").style.width = `${pct}%`;
+    }
+
+    function renderHomeKPIs() {
+      const u = activeUser();
+      const nb = (u.exams || []).length;
+      const avg = nb ? (u.exams.reduce((a, b) => a + b.score20, 0) / nb).toFixed(1) + "/20" : "—";
+      const exDone = Object.values(u.selfCheck || {}).filter(Boolean).length;
+      document.getElementById("home-kpis").innerHTML = `
+        <div class="card"><div style="font-size:0.75rem; font-weight:700; color:var(--ink-muted); text-transform:uppercase;">Apprenant Actif</div><div style="font-size:1.25rem; font-weight:800; margin-top:4px;">${u.name}</div></div>
+        <div class="card"><div style="font-size:0.75rem; font-weight:700; color:var(--ink-muted); text-transform:uppercase;">Moyenne Générale</div><div style="font-size:1.35rem; font-weight:800; color:var(--indigo); margin-top:4px;">${avg}</div></div>
+        <div class="card"><div style="font-size:0.75rem; font-weight:700; color:var(--ink-muted); text-transform:uppercase;">Exercices Maîtrisés</div><div style="font-size:1.35rem; font-weight:800; color:var(--emerald); margin-top:4px;">${exDone} / ${EXERCISES.length}</div></div>
+        <div class="card"><div style="font-size:0.75rem; font-weight:700; color:var(--ink-muted); text-transform:uppercase;">Polycopiés Dispo.</div><div style="font-size:1.35rem; font-weight:800; color:var(--cyan); margin-top:4px;">${DOCS.length} fiches</div></div>
+      `;
+    }
+
+    /* =========================================================================
+       INITIALISATION
+    ========================================================================= */
+    applyTheme();
+    initTabs();
+    renderTheorems();
+    renderBiases();
+    renderExercises();
+    renderDocs("all");
+    renderByte();
+    renderSortBars(-1);
+    showNetStep(0);
+    updateSidebarUser();
+    renderHomeKPIs();
+    solveQuadratic();
+    drawNormal();
+    drawBinomial();
+    calcBayes();
+    drawFunction();
+    drawBigO();
+  </script>
+</body>
+</html>
