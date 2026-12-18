@@ -445,21 +445,39 @@
             }
         }
 
-        async function ensureLocalMedia() {
-            if (localStream) return localStream;
-            localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-            document.getElementById('local-video').srcObject = localStream;
-            return localStream;
-        }
+       async function ensureLocalMedia() {
+    if (localStream) return localStream;
+    try {
+        localStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true },
+            video: {
+                width: { ideal: 1280 },
+                height: { ideal: 720 },
+                frameRate: { ideal: 30, max: 30 },
+                facingMode: 'user'
+            }
+        });
+    } catch {
+        localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    }
+    const localVideo = document.getElementById('local-video');
+    localVideo.srcObject = localStream;
+    return localStream;
+}
 
         function createPeerConnection(remoteUserId) {
             const pc = new RTCPeerConnection(RTC_CONFIG);
             localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
 
             pc.ontrack = (ev) => {
-                document.getElementById('remote-video').srcObject = ev.streams[0];
-                document.getElementById('call-placeholder').classList.add('hidden');
-            };
+    const remoteVideo = document.getElementById('remote-video');
+    const stream = (ev.streams && ev.streams[0]) || new MediaStream([ev.track]);
+    if (remoteVideo.srcObject !== stream) {
+        remoteVideo.srcObject = stream;
+    }
+    remoteVideo.play().catch(() => {});
+    document.getElementById('call-placeholder').classList.add('hidden');
+};
 
             pc.onicecandidate = (ev) => {
                 if (ev.candidate) {
