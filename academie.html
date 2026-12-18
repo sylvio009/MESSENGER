@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Académie Noesis — Sciences, Informatique &amp; Pensée Analytique</title>
+  <title>Académie Nexus — Sciences, Informatique &amp; Pensée Analytique</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -699,7 +699,7 @@
             <circle cx="20" cy="11" r="2.2" fill="#FBBF24"/>
           </svg>
           <div>
-            <span>Académie Noesis</span>
+            <span>Nexus Académie</span>
             <span class="brand-sub">Institut Analytique</span>
           </div>
         </div>
@@ -775,11 +775,11 @@
             <img
               src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1400&q=80"
               alt="Bibliothèque universitaire"
-              onerror="this.onerror=null; this.src=makeFallbackSVG('Académie Noesis','Savoir · Rigueur · Méthode','#1e1b4b','#4f46e5');"
+              onerror="this.onerror=null; this.src=makeFallbackSVG('Académie Nexus','Savoir · Rigueur · Méthode','#1e1b4b','#4f46e5');"
             />
             <div class="hero-overlay">
               <span class="eyebrow" style="color:#A5B4FC;">Institut d'Apprentissage Structuré</span>
-              <h1>Académie Noesis</h1>
+              <h1>Nexus Académie</h1>
               <p>Plateforme dédiée à la maîtrise rigoureuse des mathématiques, de l'informatique fondamentale et des techniques de réflexion analytique. Cours complets, démonstrations, laboratoires interactifs, polycopiés téléchargeables et évaluations multi-utilisateurs.</p>
               <div style="display:flex; flex-wrap:wrap; gap:10px;">
                 <button class="btn btn-primary" onclick="startExam('diagnostic')">Passer le Test de Positionnement</button>
@@ -2024,7 +2024,7 @@ GROUP BY u.id;</pre>
       const d = DOCS.find(x => x.id === id);
       if (!d) return;
       if (fmt === "html") {
-        const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${d.title}</title><style>body{font-family:Georgia,serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.7;color:#0f172a;}h1{border-bottom:2px solid #4f46e5;padding-bottom:8px;}</style></head><body><p style="color:#4f46e5;font-family:sans-serif;font-weight:700;">Académie Noesis · ${d.cat}</p><h1>${d.title}</h1>${d.body}</body></html>`;
+        const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${d.title}</title><style>body{font-family:Georgia,serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.7;color:#0f172a;}h1{border-bottom:2px solid #4f46e5;padding-bottom:8px;}</style></head><body><p style="color:#4f46e5;font-family:sans-serif;font-weight:700;">Nexus Académie · ${d.cat}</p><h1>${d.title}</h1>${d.body}</body></html>`;
         triggerDownload(`${d.id}.html`, html, "text/html;charset=utf-8");
       } else if (fmt === "md") {
         const md = `# ${d.title}\n\nCatégorie : ${d.cat}\n\n${d.desc}\n\n${d.body.replace(/<[^>]+>/g, "\n").replace(/\n+/g, "\n")}`;
@@ -2199,14 +2199,14 @@ GROUP BY u.id;</pre>
         const avg = nb ? (u.exams.reduce((a, b) => a + b.score20, 0) / nb).toFixed(1) : "";
         csv += `"${u.name}","${u.level}",${nb},${avg}\n`;
       });
-      triggerDownload("noesis_evaluations.csv", csv, "text/csv;charset=utf-8");
+      triggerDownload("nexus_evaluations.csv", csv, "text/csv;charset=utf-8");
     }
 
     function downloadBulletin() {
       const u = activeUser();
       const nb = (u.exams || []).length;
       const avg = nb ? (u.exams.reduce((a, b) => a + b.score20, 0) / nb).toFixed(1) : "N/A";
-      const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Bulletin — ${u.name}</title><style>body{font-family:Georgia,serif;max-width:720px;margin:40px auto;padding:30px;border:2px solid #0f172a;}</style></head><body><h1>Académie Noesis — Bulletin d'Évaluation</h1><p><strong>Apprenant :</strong> ${u.name} (${u.level})</p><p><strong>Date :</strong> ${new Date().toLocaleDateString("fr-FR")}</p><p><strong>Moyenne générale :</strong> ${avg} / 20 (${nb} évaluation(s))</p></body></html>`;
+      const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Bulletin — ${u.name}</title><style>body{font-family:Georgia,serif;max-width:720px;margin:40px auto;padding:30px;border:2px solid #0f172a;}</style></head><body><h1>Nexus Académie — Bulletin d'Évaluation</h1><p><strong>Apprenant :</strong> ${u.name} (${u.level})</p><p><strong>Date :</strong> ${new Date().toLocaleDateString("fr-FR")}</p><p><strong>Moyenne générale :</strong> ${avg} / 20 (${nb} évaluation(s))</p></body></html>`;
       triggerDownload(`bulletin_${u.name.replace(/\s+/g, "_")}.html`, html, "text/html;charset=utf-8");
     }
 
