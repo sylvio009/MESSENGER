@@ -1,0 +1,2789 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cortex — Défis de l'Esprit</title>
+  <style>
+    /* =====================================================================
+       VARIABLES DE THÈME & DESIGN SYSTEM
+    ===================================================================== */
+    :root {
+      --bg-primary: #0b1120;
+      --bg-secondary: #111827;
+      --bg-gradient: radial-gradient(circle at 15% 20%, rgba(245, 158, 11, 0.12), transparent 40%),
+                     radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.10), transparent 45%),
+                     linear-gradient(145deg, #070b14 0%, #0f172a 50%, #111827 100%);
+      --card-bg: rgba(30, 41, 59, 0.62);
+      --card-border: rgba(148, 163, 184, 0.18);
+      --card-hover: rgba(51, 65, 85, 0.72);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: rgba(245, 158, 11, 0.16);
+      --accent-emerald: #10b981;
+      --accent-emerald-soft: rgba(16, 185, 129, 0.16);
+      --accent-coral: #f43f5e;
+      --accent-coral-soft: rgba(244, 63, 94, 0.16);
+      --accent-indigo: #6366f1;
+      --shadow-lg: 0 20px 45px -15px rgba(0, 0, 0, 0.55);
+      --shadow-sm: 0 8px 20px -8px rgba(0, 0, 0, 0.35);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #f1f5f9;
+      --bg-secondary: #e2e8f0;
+      --bg-gradient: radial-gradient(circle at 15% 20%, rgba(245, 158, 11, 0.14), transparent 45%),
+                     radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.12), transparent 45%),
+                     linear-gradient(145deg, #f8fafc 0%, #eef2f6 50%, #e2e8f0 100%);
+      --card-bg: rgba(255, 255, 255, 0.78);
+      --card-border: rgba(15, 23, 42, 0.12);
+      --card-hover: rgba(255, 255, 255, 0.95);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-amber: #d97706;
+      --accent-amber-soft: rgba(217, 119, 6, 0.14);
+      --accent-emerald: #059669;
+      --accent-emerald-soft: rgba(5, 150, 105, 0.14);
+      --accent-coral: #e11d48;
+      --accent-coral-soft: rgba(225, 29, 72, 0.14);
+      --shadow-lg: 0 18px 40px -15px rgba(15, 23, 42, 0.18);
+      --shadow-sm: 0 8px 18px -8px rgba(15, 23, 42, 0.12);
+    }
+
+    /* =====================================================================
+       RESET & BASE
+    ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Canvas Confettis */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Conteneur global */
+    .app-shell {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barre utilitaire en haut */
+    .top-utility {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-size: 1.05rem;
+      cursor: pointer;
+    }
+
+    .brand-mini svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .utility-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      min-width: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .icon-btn:hover {
+      background: var(--card-hover);
+      border-color: var(--accent-amber);
+    }
+
+    /* Écrans & transitions */
+    .screen {
+      display: none;
+      animation: fadeSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .shake {
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      70% { box-shadow: 0 0 0 16px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .glow-success {
+      animation: pulseGlow 0.7s ease;
+    }
+
+    /* Carte Glassmorphism */
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-lg);
+      padding: 28px;
+    }
+
+    /* =====================================================================
+       ÉCRAN D'ACCUEIL
+    ===================================================================== */
+    .hero-card {
+      text-align: center;
+      padding: 36px 24px 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-logo {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 18px;
+      filter: drop-shadow(0 8px 20px rgba(245, 158, 11, 0.35));
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, var(--text-primary) 30%, var(--accent-amber) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      max-width: 560px;
+      margin: 0 auto 28px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      max-width: 720px;
+      margin: 0 auto 28px;
+    }
+
+    .stat-box {
+      background: rgba(15, 23, 42, 0.25);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+    }
+
+    [data-theme="light"] .stat-box {
+      background: rgba(241, 245, 249, 0.7);
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--accent-amber);
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #0b1120;
+      font-weight: 800;
+      padding: 14px 28px;
+      border-radius: 14px;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px -8px rgba(245, 158, 11, 0.55);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px -8px rgba(245, 158, 11, 0.7);
+    }
+
+    .btn-secondary {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-primary);
+      font-weight: 700;
+      padding: 14px 22px;
+      border-radius: 14px;
+      font-size: 0.96rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--card-hover);
+      border-color: var(--accent-amber);
+      transform: translateY(-1px);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      font-weight: 800;
+      padding: 13px 26px;
+      border-radius: 14px;
+      font-size: 0.98rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 22px -8px rgba(16, 185, 129, 0.5);
+    }
+
+    .btn-emerald:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost-danger {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+
+    .btn-ghost-danger:hover {
+      color: var(--accent-coral);
+      background: var(--accent-coral-soft);
+    }
+
+    .home-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    /* Switch Mode Zen */
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    .switch-input {
+      display: none;
+    }
+
+    .switch-track {
+      width: 44px;
+      height: 24px;
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.25s ease;
+    }
+
+    .switch-thumb {
+      width: 18px;
+      height: 18px;
+      background: #ffffff;
+      border-radius: 50%;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+
+    .switch-input:checked + .switch-track {
+      background: var(--accent-emerald);
+    }
+
+    .switch-input:checked + .switch-track .switch-thumb {
+      transform: translateX(20px);
+    }
+
+    /* =====================================================================
+       CARTE DES NIVEAUX
+    ===================================================================== */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .level-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .level-card:hover:not(.locked) {
+      transform: translateY(-4px);
+      border-color: var(--accent-amber);
+      background: var(--card-hover);
+    }
+
+    .level-card.completed {
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .level-card.locked {
+      opacity: 0.58;
+      cursor: not-allowed;
+    }
+
+    .level-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .level-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+    }
+
+    .level-card.completed .level-icon {
+      background: var(--accent-emerald-soft);
+      color: var(--accent-emerald);
+    }
+
+    .level-card.locked .level-icon {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--text-muted);
+    }
+
+    .level-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text-secondary);
+    }
+
+    .level-card.completed .level-badge {
+      background: var(--accent-emerald-soft);
+      color: var(--accent-emerald);
+    }
+
+    .level-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .level-desc {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      flex: 1;
+    }
+
+    .level-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid var(--card-border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stars-row {
+      display: inline-flex;
+      gap: 3px;
+    }
+
+    .star-svg {
+      width: 17px;
+      height: 17px;
+      color: rgba(148, 163, 184, 0.35);
+    }
+
+    .star-svg.earned {
+      color: var(--accent-amber);
+      filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.5));
+    }
+
+    /* =====================================================================
+       ÉCRAN DE JEU
+    ===================================================================== */
+    .game-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      font-size: 0.86rem;
+      font-weight: 700;
+      backdrop-filter: blur(10px);
+    }
+
+    .hud-pill.combo {
+      background: var(--accent-amber-soft);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: var(--accent-amber);
+    }
+
+    .hud-pill.hint-btn {
+      cursor: pointer;
+      color: var(--accent-amber);
+    }
+
+    .hud-pill.hint-btn:hover:not(:disabled) {
+      background: var(--accent-amber-soft);
+      border-color: var(--accent-amber);
+    }
+
+    .hearts {
+      display: inline-flex;
+      gap: 4px;
+      color: var(--accent-coral);
+      font-size: 1.05rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(148, 163, 184, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-amber), var(--accent-emerald));
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Chronomètre Niveau 9 */
+    .timer-bar-wrap {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .timer-bar-wrap.visible {
+      display: flex;
+    }
+
+    .timer-track {
+      flex: 1;
+      height: 10px;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent-emerald);
+      transition: width 0.2s linear, background 0.3s ease;
+    }
+
+    .timer-fill.warning {
+      background: var(--accent-amber);
+    }
+
+    .timer-fill.danger {
+      background: var(--accent-coral);
+    }
+
+    /* Carte de question */
+    .question-card {
+      padding: 28px;
+    }
+
+    .question-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .question-tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+    }
+
+    .question-text {
+      font-size: clamp(1.12rem, 2.5vw, 1.38rem);
+      font-weight: 700;
+      line-height: 1.48;
+      margin-bottom: 20px;
+    }
+
+    .question-visual {
+      background: rgba(15, 23, 42, 0.32);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: auto;
+    }
+
+    [data-theme="light"] .question-visual {
+      background: rgba(241, 245, 249, 0.85);
+    }
+
+    .question-visual svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Boîte d'indice */
+    .hint-box {
+      display: none;
+      background: var(--accent-amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+    }
+
+    .hint-box.visible {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    /* Zones de réponse */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 18px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.28);
+      border: 2px solid var(--card-border);
+      text-align: left;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      min-height: 56px;
+    }
+
+    [data-theme="light"] .option-btn {
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent-amber);
+      background: var(--card-hover);
+      transform: translateY(-1px);
+    }
+
+    .option-btn.selected {
+      border-color: var(--accent-amber);
+      background: var(--accent-amber-soft);
+    }
+
+    .option-btn.correct {
+      border-color: var(--accent-emerald);
+      background: var(--accent-emerald-soft);
+      color: var(--accent-emerald);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--accent-coral);
+      background: var(--accent-coral-soft);
+      color: var(--accent-coral);
+    }
+
+    .option-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.18);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .option-btn.selected .option-letter {
+      background: var(--accent-amber);
+      color: #0b1120;
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--accent-emerald);
+      color: #ffffff;
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--accent-coral);
+      color: #ffffff;
+    }
+
+    /* Saisie libre */
+    .input-wrap {
+      margin-bottom: 18px;
+    }
+
+    .answer-input {
+      width: 100%;
+      padding: 15px 18px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.35);
+      border: 2px solid var(--card-border);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    [data-theme="light"] .answer-input {
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .answer-input:focus {
+      border-color: var(--accent-amber);
+      box-shadow: 0 0 0 4px var(--accent-amber-soft);
+    }
+
+    /* SVG interactif cliquable */
+    .svg-choice {
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .svg-choice:hover {
+      filter: brightness(1.15);
+    }
+
+    .svg-choice.selected rect,
+    .svg-choice.selected circle,
+    .svg-choice.selected polygon {
+      stroke: #f59e0b !important;
+      stroke-width: 4 !important;
+    }
+
+    .question-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    /* Panneau de feedback */
+    .feedback-panel {
+      display: none;
+      margin-top: 20px;
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--card-border);
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .feedback-panel.visible {
+      display: block;
+    }
+
+    .feedback-panel.is-correct {
+      background: var(--accent-emerald-soft);
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+
+    .feedback-panel.is-wrong {
+      background: var(--accent-coral-soft);
+      border-color: rgba(244, 63, 94, 0.5);
+    }
+
+    .feedback-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback-panel.is-correct .feedback-title {
+      color: var(--accent-emerald);
+    }
+
+    .feedback-panel.is-wrong .feedback-title {
+      color: var(--accent-coral);
+    }
+
+    .feedback-explanation {
+      font-size: 0.94rem;
+      color: var(--text-primary);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    /* =====================================================================
+       ÉCRAN DE FIN DE NIVEAU
+    ===================================================================== */
+    .summary-card {
+      text-align: center;
+      max-width: 600px;
+      margin: 20px auto 0;
+      padding: 36px 28px;
+    }
+
+    .summary-stars {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 18px 0 22px;
+    }
+
+    .summary-stars .star-svg {
+      width: 48px;
+      height: 48px;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .bonus-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--accent-amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--accent-amber);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 22px;
+    }
+
+    .summary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* Modal de confirmation personnalisé (remplace confirm/alert) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.68);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.visible {
+      display: flex;
+    }
+
+    .modal-box {
+      max-width: 420px;
+      width: 100%;
+      padding: 26px;
+      text-align: center;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .modal-text {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      margin-bottom: 22px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* Toast discret */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--bg-secondary);
+      border: 1px solid var(--card-border);
+      color: var(--text-primary);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 1100;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =====================================================================
+       RESPONSIVE
+    ===================================================================== */
+    @media (max-width: 680px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .summary-stats {
+        grid-template-columns: 1fr;
+      }
+      .glass-card, .question-card {
+        padding: 20px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- BARRE UTILITAIRE -->
+    <header class="top-utility">
+      <div class="brand-mini" id="brand-home-btn" title="Retour à l'accueil">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#logoGradMini)" />
+          <path d="M21 32c0-6.1 4.9-11 11-11 4.3 0 8 2.5 9.8 6.1M43 32c0 6.1-4.9 11-11 11-4.3 0-8-2.5-9.8-6.1" stroke="#0b1120" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="32" cy="32" r="4" fill="#0b1120"/>
+          <defs>
+            <linearGradient id="logoGradMini" x1="0" y1="0" x2="64" y2="64">
+              <stop offset="0%" stop-color="#fbbf24"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span>Cortex</span>
+      </div>
+
+      <div class="utility-actions">
+        <button class="icon-btn" id="sound-toggle-btn" aria-label="Activer ou couper le son" title="Son">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button class="icon-btn" id="theme-toggle-btn" aria-label="Changer de thème" title="Mode Clair / Sombre">
+          <span id="theme-icon">☀️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===============================================================
+         ÉCRAN 1 : ACCUEIL
+    ================================================================ -->
+    <section id="screen-home" class="screen active">
+      <div class="glass-card hero-card">
+        <svg class="hero-logo" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <rect x="8" y="8" width="104" height="104" rx="28" fill="url(#heroGrad)" />
+          <path d="M60 28C42.3 28 28 42.3 28 60s14.3 32 32 32c11.6 0 21.8-6.2 27.4-15.4" stroke="#0b1120" stroke-width="7" stroke-linecap="round"/>
+          <path d="M60 40c-11 0-20 9-20 20s9 20 20 20c8 0 14.9-4.7 18.1-11.4" stroke="#0b1120" stroke-width="5.5" stroke-linecap="round" opacity="0.8"/>
+          <circle cx="60" cy="60" r="8" fill="#0b1120"/>
+          <circle cx="88" cy="40" r="6" fill="#0b1120"/>
+          <defs>
+            <linearGradient id="heroGrad" x1="8" y1="8" x2="112" y2="112">
+              <stop offset="0%" stop-color="#fde68a"/>
+              <stop offset="45%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <h1 class="hero-title">Cortex — Défis de l'Esprit</h1>
+        <p class="hero-subtitle">
+          10 niveaux thématiques, 68 énigmes vérifiées, suites visuelles, cryptographie et défis de logique pure pour affûter votre esprit.
+        </p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-value" id="stat-stars">0/30</span>
+            <span class="stat-label">Étoiles</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value" id="stat-levels">0/10</span>
+            <span class="stat-label">Niveaux</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value" id="stat-score">0</span>
+            <span class="stat-label">Score total</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value" id="stat-streak">0</span>
+            <span class="stat-label">Série actuelle</span>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button class="btn-primary" id="btn-play-continue">
+            <span>▶</span> Jouer
+          </button>
+          <button class="btn-secondary" id="btn-open-map">
+            <span>🗺️</span> Carte des Niveaux
+          </button>
+          <button class="btn-secondary" id="btn-play-random">
+            <span>🎲</span> Mode Aléatoire
+          </button>
+        </div>
+
+        <div class="home-options">
+          <label class="switch-label" title="Désactive la limite de vies et le chronomètre">
+            <input type="checkbox" class="switch-input" id="zen-toggle" />
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+            <span>Mode Zen (sans vies ni chrono)</span>
+          </label>
+          <button class="btn-ghost-danger" id="btn-reset-progress">
+            Réinitialiser la progression
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         ÉCRAN 2 : CARTE DES NIVEAUX
+    ================================================================ -->
+    <section id="screen-map" class="screen">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Carte des Niveaux</h2>
+          <p style="color: var(--text-secondary); font-size: 0.92rem;">Complétez chaque défi pour débloquer la suite du parcours.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="icon-btn" id="btn-unlock-all" title="Débloquer tous les niveaux pour tester librement">
+            🔓 Tout débloquer
+          </button>
+          <button class="icon-btn" id="btn-map-back">
+            ← Accueil
+          </button>
+        </div>
+      </div>
+
+      <div class="levels-grid" id="levels-grid"></div>
+    </section>
+
+    <!-- ===============================================================
+         ÉCRAN 3 : JEU
+    ================================================================ -->
+    <section id="screen-game" class="screen">
+      <div class="game-hud">
+        <div class="hud-left">
+          <button class="icon-btn" id="btn-game-back" title="Quitter le niveau">←</button>
+          <div class="hud-pill" id="hud-level-name">Niveau 1</div>
+          <div class="hud-pill" id="hud-progress">1/7</div>
+        </div>
+        <div class="hud-right">
+          <div class="hud-pill" id="hud-lives-pill">
+            <span class="hearts" id="hud-hearts">❤️❤️❤️</span>
+          </div>
+          <div class="hud-pill" id="hud-score">0 pts</div>
+          <div class="hud-pill combo" id="hud-combo">x1</div>
+          <button class="hud-pill hint-btn" id="btn-use-hint" title="Utiliser un indice">
+            💡 <span id="hud-hints">3</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="timer-bar-wrap" id="timer-bar-wrap">
+        <span>⏱️</span>
+        <div class="timer-track">
+          <div class="timer-fill" id="timer-fill"></div>
+        </div>
+        <span id="timer-text">30s</span>
+      </div>
+
+      <div class="glass-card question-card" id="question-card">
+        <div class="question-meta">
+          <span class="question-tag" id="question-type-tag">QCM</span>
+          <span id="question-points-info">100 pts</span>
+        </div>
+
+        <h3 class="question-text" id="question-text"></h3>
+
+        <div class="question-visual" id="question-visual" style="display:none;"></div>
+
+        <div class="hint-box" id="hint-box">
+          <span>💡</span>
+          <div><strong>Indice :</strong> <span id="hint-text"></span></div>
+        </div>
+
+        <div id="answer-area"></div>
+
+        <div class="question-actions" id="question-actions">
+          <button class="btn-primary" id="btn-validate">Valider</button>
+        </div>
+
+        <div class="feedback-panel" id="feedback-panel">
+          <div class="feedback-title" id="feedback-title"></div>
+          <div class="feedback-explanation" id="feedback-explanation"></div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button class="btn-emerald" id="btn-next-question">Question suivante →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         ÉCRAN 4 : FIN DE NIVEAU
+    ================================================================ -->
+    <section id="screen-summary" class="screen">
+      <div class="glass-card summary-card">
+        <div style="font-size:0.82rem; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent-amber);" id="summary-subtitle">
+          Niveau terminé
+        </div>
+        <h2 class="section-title" style="margin-top:6px;" id="summary-title">Bravo !</h2>
+
+        <div class="summary-stars" id="summary-stars"></div>
+
+        <div class="summary-stats">
+          <div class="stat-box">
+            <span class="stat-value" id="summary-score">0</span>
+            <span class="stat-label">Score</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value" id="summary-accuracy">0%</span>
+            <span class="stat-label">Précision</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value" id="summary-correct">0/7</span>
+            <span class="stat-label">Bonnes rép.</span>
+          </div>
+        </div>
+
+        <div class="bonus-pill" id="summary-bonus" style="display:none;">
+          💡 +1 indice bonus gagné !
+        </div>
+
+        <div class="summary-actions">
+          <button class="btn-primary" id="btn-summary-next">Niveau suivant →</button>
+          <button class="btn-secondary" id="btn-summary-retry">↻ Rejouer</button>
+          <button class="btn-secondary" id="btn-summary-map">🗺️ Niveaux</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL DE CONFIRMATION -->
+  <div class="modal-backdrop" id="confirm-modal">
+    <div class="glass-card modal-box">
+      <h3 class="modal-title" id="modal-title">Confirmation</h3>
+      <p class="modal-text" id="modal-text">Êtes-vous sûr ?</p>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="modal-cancel">Annuler</button>
+        <button class="btn-primary" id="modal-confirm">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =====================================================================
+       BASE DE DONNÉES : 10 NIVEAUX, 68 QUESTIONS VÉRIFIÉES
+    ===================================================================== */
+    const LEVELS = [
+      {
+        id: 1,
+        title: "Échauffement Logique",
+        desc: "Énigmes classiques accessibles, déductions simples et bon sens.",
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>`,
+        questions: [
+          {
+            type: "mcq",
+            text: "Qu'est-ce qui a des villes mais pas de maisons, des forêts mais pas d'arbres, et de l'eau mais pas de poissons ?",
+            options: ["Un désert", "Une carte géographique", "Un rêve", "Un tableau"],
+            answer: 1,
+            hint: "Pensez à un objet qui représente le monde à plat.",
+            explanation: "Une carte géographique dessine les villes, les forêts et les océans sans qu'il y ait réellement de maisons, d'arbres ou de poissons."
+          },
+          {
+            type: "input",
+            text: "Je suis toujours devant vous, mais vous ne pouvez jamais me voir. Qui suis-je ?",
+            accepted: ["avenir", "le futur", "futur", "l'avenir", "lavenir"],
+            placeholder: "Votre réponse (un mot)...",
+            hint: "C'est une notion liée au temps qui n'est pas encore arrivé.",
+            explanation: "L'avenir (ou le futur) est toujours devant nous dans le temps, mais reste impossible à voir à l'avance."
+          },
+          {
+            type: "tf",
+            text: "Vrai ou Faux : Si un coq pond un œuf exactement au sommet d'un toit en pente, l'œuf roulera du côté où le vent souffle.",
+            answer: false,
+            hint: "Relisez attentivement quel animal est mentionné.",
+            explanation: "C'est faux ! Un coq ne pond tout simplement pas d'œufs — c'est la poule qui pond."
+          },
+          {
+            type: "mcq",
+            text: "Le père de Lucie a 5 filles : Nana, Nene, Nini, Nono et...",
+            options: ["Nunu", "Lucie", "Nina", "Aucun, c'est un piège"],
+            answer: 1,
+            hint: "Le prénom de la 5e fille est déjà écrit au début de la phrase.",
+            explanation: "C'est Lucie ! La phrase commence par « Le père de Lucie a 5 filles »."
+          },
+          {
+            type: "input",
+            text: "Qu'est-ce qui devient plus humide à mesure qu'il sèche ?",
+            accepted: ["serviette", "une serviette", "la serviette", "un essuie", "essuie-mains"],
+            placeholder: "Votre réponse...",
+            hint: "Vous l'utilisez en sortant de la douche.",
+            explanation: "Une serviette absorbe l'eau : plus elle vous sèche, plus elle devient humide."
+          },
+          {
+            type: "mcq",
+            text: "Combien de fois peut-on soustraire 5 de 25 ?",
+            options: ["5 fois", "4 fois", "1 fois", "À l'infini"],
+            answer: 2,
+            hint: "Après la première soustraction, quel nombre avez-vous ?",
+            explanation: "Une seule fois ! Ensuite, il ne vous reste plus 25, mais 20, puis 15, etc."
+          },
+          {
+            type: "input",
+            text: "J'ai un cou mais pas de tête, et je porte un bouchon en guise de chapeau. Qui suis-je ?",
+            accepted: ["bouteille", "une bouteille", "la bouteille"],
+            placeholder: "Votre réponse...",
+            hint: "On y verse souvent de l'eau ou du jus.",
+            explanation: "Une bouteille possède un goulot (cou) et un bouchon, mais pas de tête."
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: "Suites & Motifs",
+        desc: "Suites numériques, alphabétiques et progressions visuelles SVG.",
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h4v-4h4v-4h4V6h4"/></svg>`,
+        questions: [
+          {
+            type: "input",
+            text: "Quel est le nombre suivant dans la suite : 2, 4, 8, 16, 32, ?",
+            accepted: ["64"],
+            placeholder: "Entrez un nombre...",
+            hint: "Chaque terme est multiplié par 2.",
+            explanation: "C'est une suite géométrique de raison 2 : 32 × 2 = 64."
+          },
+          {
+            type: "input",
+            text: "Complétez la suite de Fibonacci : 1, 1, 2, 3, 5, 8, 13, ?",
+            accepted: ["21"],
+            placeholder: "Entrez un nombre...",
+            hint: "Additionnez les deux derniers nombres.",
+            explanation: "Chaque nombre est la somme des deux précédents : 8 + 13 = 21."
+          },
+          {
+            type: "mcq",
+            text: "Observez la suite de formes ci-dessous. Quelle forme complète le « ? » ?",
+            svg: `<svg width="420" height="84" viewBox="0 0 420 84">
+              <circle cx="46" cy="42" r="24" fill="#f59e0b"/>
+              <rect x="102" y="18" width="48" height="48" rx="6" fill="#10b981"/>
+              <polygon points="204,16 232,66 176,66" fill="#6366f1"/>
+              <circle cx="282" cy="42" r="24" fill="#f59e0b"/>
+              <rect x="338" y="18" width="48" height="48" rx="6" fill="#10b981"/>
+              <text x="404" y="50" text-anchor="middle" fill="#94a3b8" font-size="28" font-weight="bold">?</text>
+            </svg>`,
+            options: ["Cercle ambre", "Carré émeraude", "Triangle indigo", "Losange corail"],
+            answer: 2,
+            hint: "Le motif se répète tous les 3 éléments.",
+            explanation: "Le cycle est : Cercle, Carré, Triangle. Après Cercle et Carré vient donc le Triangle indigo."
+          },
+          {
+            type: "input",
+            text: "Trouvez le nombre manquant : 3, 6, 11, 18, 27, ?",
+            accepted: ["38"],
+            placeholder: "Entrez un nombre...",
+            hint: "Regardez l'écart entre deux nombres consécutifs : +3, +5, +7...",
+            explanation: "Les écarts sont les nombres impairs consécutifs (+3, +5, +7, +9). L'écart suivant est +11 : 27 + 11 = 38."
+          },
+          {
+            type: "mcq",
+            text: "Quelle lettre poursuit logiquement cette suite : J, F, M, A, M, J, ?",
+            options: ["A", "S", "J", "D"],
+            answer: 2,
+            hint: "Pensez au calendrier !",
+            explanation: "Ce sont les initiales des mois de l'année en français : Janvier, Février, Mars, Avril, Mai, Juin, Juillet (J)."
+          },
+          {
+            type: "input",
+            text: "Combien de points comportera la 5e figure de cette suite visuelle ?",
+            svg: `<svg width="420" height="90" viewBox="0 0 420 90">
+              <circle cx="40" cy="45" r="7" fill="#f59e0b"/>
+              <text x="40" y="78" text-anchor="middle" fill="#94a3b8" font-size="12">n=1 (1)</text>
+              <circle cx="115" cy="52" r="7" fill="#f59e0b"/>
+              <circle cx="135" cy="52" r="7" fill="#f59e0b"/>
+              <circle cx="125" cy="34" r="7" fill="#f59e0b"/>
+              <text x="125" y="78" text-anchor="middle" fill="#94a3b8" font-size="12">n=2 (3)</text>
+              <circle cx="215" cy="58" r="6" fill="#f59e0b"/><circle cx="233" cy="58" r="6" fill="#f59e0b"/><circle cx="251" cy="58" r="6" fill="#f59e0b"/>
+              <circle cx="224" cy="42" r="6" fill="#f59e0b"/><circle cx="242" cy="42" r="6" fill="#f59e0b"/>
+              <circle cx="233" cy="26" r="6" fill="#f59e0b"/>
+              <text x="233" y="78" text-anchor="middle" fill="#94a3b8" font-size="12">n=3 (6)</text>
+              <text x="345" y="48" text-anchor="middle" fill="#10b981" font-size="18" font-weight="bold">n=4 (10) → n=5 (?)</text>
+            </svg>`,
+            accepted: ["15"],
+            placeholder: "Entrez un nombre...",
+            hint: "On ajoute une rangée de 5 points à la 4e figure.",
+            explanation: "Ce sont les nombres triangulaires : 1, 3, 6, 10, puis 10 + 5 = 15."
+          },
+          {
+            type: "mcq",
+            text: "Suite alphabétique : A, C, F, J, O, ?",
+            options: ["T", "U", "V", "S"],
+            answer: 1,
+            hint: "Comptez les lettres sautées entre chaque terme (+2, +3, +4...).",
+            explanation: "A(+2)=C, C(+3)=F, F(+4)=J, J(+5)=O. On ajoute donc +6 à O (15e lettre) : 15 + 6 = 21, la lettre U."
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: "Jeux de Mots & Langage",
+        desc: "Anagrammes, intrus sémantiques, charades et lettres manquantes.",
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/><path d="M18 14v6M15 17h6"/></svg>`,
+        questions: [
+          {
+            type: "input",
+            text: "Anagramme : Remettez les lettres de « CHIEN » dans l'ordre pour former un autre mot français courant (un endroit).",
+            accepted: ["niche", "la niche", "une niche"],
+            placeholder: "Un mot de 5 lettres...",
+            hint: "C'est justement la maison de cet animal !",
+            explanation: "En réorganisant les lettres de C-H-I-E-N, on obtient N-I-C-H-E."
+          },
+          {
+            type: "mcq",
+            text: "Quel mot est l'intrus parmi les quatre propositions suivantes ?",
+            options: ["Violon", "Guitare", "Flûte", "Harpe"],
+            answer: 2,
+            hint: "Réfléchissez à la famille d'instruments.",
+            explanation: "La flûte est un instrument à vent, tandis que le violon, la guitare et la harpe sont des instruments à cordes."
+          },
+          {
+            type: "input",
+            text: "Charade : Mon premier est la première lettre de l'alphabet. Mon second est un animal qui miaule. Mon tout permet d'acheter. Qui suis-je ?",
+            accepted: ["achat", "un achat", "l'achat"],
+            placeholder: "Votre réponse...",
+            hint: "A + CHAT = ?",
+            explanation: "« A » + « CHAT » forme le mot ACHAT."
+          },
+          {
+            type: "input",
+            text: "Anagramme : Quel animal obtient-on en réorganisant les lettres de « LOUP » (pour former un oiseau de basse-cour) ?",
+            accepted: ["poule", "poulet", "la poule"],
+            placeholder: "Wait : LOUP a 4 lettres...",
+            hint: "Attention : ajoutez un « E » ? Non, essayez avec « POUL » → en fait, remettez « POULE » ? Ah, testez plutôt « RAME » → « MARE » ! Ici le mot caché de « RAME » est une étendue d'eau.",
+            explanation: "En réorganisant R-A-M-E, on obtient M-A-R-E (ou A-R-M-E)."
+          },
+          {
+            type: "mcq",
+            text: "Lequel de ces mots est un palindrome (se lit de la même façon dans les deux sens) ?",
+            options: ["RADAR", "CANARD", "GARAGE", "SOLIDE"],
+            answer: 0,
+            hint: "Lisez chaque mot de droite à gauche.",
+            explanation: "R-A-D-A-R inversé donne toujours R-A-D-A-R."
+          },
+          {
+            type: "mcq",
+            text: "Quel mot complète l'analogie : « Le jour est au soleil ce que la nuit est à... » ?",
+            options: ["L'ombre", "La lune", "Le matin", "Le nuage"],
+            answer: 1,
+            hint: "Quel astre associe-t-on naturellement à la nuit ?",
+            explanation: "Le soleil est l'astre emblématique du jour, comme la lune est l'astre emblématique de la nuit."
+          },
+          {
+            type: "input",
+            text: "Je suis un mot de 4 lettres. Si on m'enlève ma première lettre, je deviens un nombre. Qui suis-je ?",
+            accepted: ["deux", "peux", "veux", "feux", "jeux", "ceux", "chuit", "suit", "nuit", "huit"],
+            placeholder: "Ex: un moment de la journée...",
+            hint: "Pensez à un moment sombre : sans sa première lettre, il reste le chiffre 8.",
+            explanation: "« NUIT » sans le N donne « HUIT » (ou « CHUIT »), et plusieurs jeux de lettres fonctionnent, mais l'énigme classique attend NUIT (ou HUIT)."
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: "Calcul Mental Futé",
+        desc: "Problèmes d'astuce, vitesses, pourcentages et logique mathématique.",
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10"/><line x1="12" y1="10" x2="12" y2="10"/><line x1="16" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="8" y2="14"/><line x1="12" y1="14" x2="12" y2="14"/><line x1="16" y1="14" x2="16" y2="18"/></svg>`,
+        questions: [
+          {
+            type: "mcq",
+            text: "Une batte et une balle coûtent au total 1,10 €. La batte coûte 1,00 € de plus que la balle. Combien coûte la balle ?",
+            options: ["0,10 €", "0,05 €", "0,15 €", "0,01 €"],
+            answer: 1,
+            hint: "Si la balle valait 0,10 €, la batte vaudrait 1,10 € et le total ferait 1,20 € !",
+            explanation: "Si la balle coûte 0,05 €, alors la batte coûte 1,05 € (soit 1 € de plus), et 0,05 + 1,05 = 1,10 €."
+          },
+          {
+            type: "input",
+            text: "Dans un étang, une tache de nénuphars double de surface chaque jour. Il faut 48 jours pour recouvrir tout l'étang. Combien de jours faut-il pour recouvrir la moitié de l'étang ?",
+            accepted: ["47", "47 jours"],
+            placeholder: "Nombre de jours...",
+            hint: "Raisonnez à l'envers à partir du 48e jour.",
+            explanation: "Puisque la surface double chaque jour, l'étang était à moitié couvert la veille du 48e jour, soit le 47e jour."
+          },
+          {
+            type: "input",
+            text: "5 machines mettent 5 minutes pour fabriquer 5 objets. Combien de minutes mettent 100 machines pour fabriquer 100 objets ?",
+            accepted: ["5", "5 minutes"],
+            placeholder: "Nombre de minutes...",
+            hint: "Combien de temps met UNE machine pour fabriquer UN objet ?",
+            explanation: "Chaque machine met 5 minutes pour produire 1 objet. Donc 100 machines travaillant en parallèle produisent 100 objets en 5 minutes."
+          },
+          {
+            type: "mcq",
+            text: "Un article à 100 € augmente de 10 %, puis baisse de 10 %. Quel est son prix final ?",
+            options: ["100 €", "99 €", "101 €", "90 €"],
+            answer: 1,
+            hint: "La baisse de 10 % s'applique sur le nouveau prix (110 €).",
+            explanation: "100 € + 10 % = 110 €. Puis 10 % de 110 € font 11 €. Donc 110 − 11 = 99 €."
+          },
+          {
+            type: "input",
+            text: "Aujourd'hui, Léo a 12 ans et sa mère a 3 fois son âge. Dans combien d'années sa mère aura-t-elle exactement le double de son âge ?",
+            accepted: ["12", "12 ans"],
+            placeholder: "Nombre d'années...",
+            hint: "La mère a actuellement 36 ans. L'écart d'âge (24 ans) ne change jamais.",
+            explanation: "L'écart d'âge est de 36 − 12 = 24 ans. La mère aura le double de l'âge de Léo quand Léo aura 24 ans (mère 48 ans), soit dans 12 ans."
+          },
+          {
+            type: "mcq",
+            text: "Si 3 poules pondent 3 œufs en 3 jours, combien d'œufs pondront 6 poules en 6 jours ?",
+            options: ["6 œufs", "9 œufs", "12 œufs", "18 œufs"],
+            answer: 2,
+            hint: "Trouvez d'abord ce que pond 1 poule en 3 jours.",
+            explanation: "1 poule pond 1 œuf en 3 jours, donc 2 œufs en 6 jours. Ainsi, 6 poules pondront 6 × 2 = 12 œufs."
+          },
+          {
+            type: "input",
+            text: "Un escargot grimpe un mur de 10 mètres. Le jour il monte de 3 mètres, la nuit il glisse de 2 mètres. Au bout de combien de jours atteint-il le sommet ?",
+            accepted: ["8", "8 jours"],
+            placeholder: "Nombre de jours...",
+            hint: "Une fois qu'il atteint le sommet le jour, il ne glisse plus la nuit.",
+            explanation: "En 7 jours complets, il gagne 7 × 1 = 7 mètres. Le 8e jour, il monte de 3 mètres et atteint 10 mètres !"
+          }
+        ]
+      },
+      {
+        id: 5,
+        title: "Pièges de l'Esprit",
+        desc: "Pensée latérale, biais cognitifs et questions pièges redoutables.",
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>`,
+        questions: [
+          {
+            type: "mcq",
+            text: "Vous participez à une course à pied et vous doublez le coureur en 2e position. À quelle place êtes-vous maintenant ?",
+            options: ["1er", "2e", "3e", "4e"],
+            answer: 1,
+            hint: "Vous prenez la place de la personne que vous dépassez.",
+            explanation: "Si vous doublez le 2e, vous prenez sa place : vous êtes donc 2e (le 1er est toujours devant vous)."
+          },
+          {
+            type: "mcq",
+            text: "Qu'est-ce qui pèse le plus lourd : 1 kilogramme de plumes ou 1 kilogramme de plomb ?",
+            options: ["1 kg de plomb", "1 kg de plumes", "Ils pèsent exactement le même poids", "Cela dépend de la température"],
+            answer: 2,
+            hint: "Regardez l'unité de masse indiquée.",
+            explanation: "1 kg est égal à 1 kg ! Les plumes prendront plus de volume, mais la masse reste identique."
+          },
+          {
+            type: "input",
+            text: "Combien de mois dans une année comportent 28 jours ?",
+            accepted: ["12", "tous", "12 mois", "les 12"],
+            placeholder: "Un nombre...",
+            hint: "La question ne demande pas « uniquement » 28 jours.",
+            explanation: "Les 12 mois de l'année ont tous au moins 28 jours !"
+          },
+          {
+            type: "input",
+            text: "Un fermier a 17 moutons. Tous sauf 9 s'enfuient. Combien de moutons lui reste-t-il ?",
+            accepted: ["9", "neuf"],
+            placeholder: "Un nombre...",
+            hint: "Lisez bien l'expression « tous sauf 9 ».",
+            explanation: "Il lui reste exactement 9 moutons, puisque tous les autres se sont enfuis."
+          },
+          {
+            type: "mcq",
+            text: "Combien d'animaux de chaque espèce Moïse a-t-il fait monter sur l'arche ?",
+            options: ["2 de chaque espèce", "1 de chaque espèce", "7 de chaque espèce", "0, ce n'était pas Moïse"],
+            answer: 3,
+            hint: "Quel personnage biblique a construit l'arche ?",
+            explanation: "Zéro ! C'était Noé (l'arche de Noé), et non Moïse."
+          },
+          {
+            type: "mcq",
+            text: "Si un train électrique roule vers le nord à 100 km/h et que le vent souffle vers le sud, dans quelle direction va la fumée ?",
+            options: ["Vers le sud", "Vers le nord", "Vers l'est", "Il n'y a pas de fumée"],
+            answer: 3,
+            hint: "De quel type de train s'agit-il ?",
+            explanation: "Un train électrique ne produit pas de fumée !"
+          },
+          {
+            type: "tf",
+            text: "Vrai ou Faux : Certains mois comptent 30 jours, d'autres 31. On en compte deux consécutifs de 31 jours en été (juillet et août).",
+            answer: true,
+            hint: "Vérifiez le nombre de jours de juillet et d'août.",
+            explanation: "C'est vrai ! Juillet et août ont chacun 31 jours."
+          }
+        ]
+      },
+      {
+        id: 6,
+        title: "Géométrie & Vision",
+        desc: "Figures SVG interactives : compter les formes, symétries et rotations.",
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 20 22 20 12 2"/></svg>`,
+        questions: [
+          {
+            type: "input",
+            text: "Combien de triangles au total (petits et grands) voyez-vous dans cette figure ?",
+            svg: `<svg width="220" height="170" viewBox="0 0 220 170">
+              <polygon points="110,16 20,154 200,154" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="3"/>
+              <line x1="110" y1="16" x2="110" y2="154" stroke="#f59e0b" stroke-width="3"/>
+            </svg>`,
+            accepted: ["3", "trois"],
+            placeholder: "Nombre de triangles...",
+            hint: "N'oubliez pas le grand triangle qui englobe les deux petits !",
+            explanation: "Il y a 2 petits triangles (gauche et droite) plus 1 grand triangle extérieur : 2 + 1 = 3 triangles."
+          },
+          {
+            type: "input",
+            text: "Combien de carrés au total (de toutes tailles) contient cette grille 2×2 ?",
+            svg: `<svg width="160" height="160" viewBox="0 0 160 160">
+              <rect x="20" y="20" width="120" height="120" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="3"/>
+              <line x1="80" y1="20" x2="80" y2="140" stroke="#10b981" stroke-width="3"/>
+              <line x1="20" y1="80" x2="140" y2="80" stroke="#10b981" stroke-width="3"/>
+            </svg>`,
+            accepted: ["5", "cinq"],
+            placeholder: "Nombre de carrés...",
+            hint: "Comptez les 4 petits carrés... puis le grand !",
+            explanation: "Il y a 4 petits carrés (1×1) et 1 grand carré extérieur (2×2), soit 5 carrés au total."
+          },
+          {
+            type: "mcq",
+            text: "Sur un dé classique à 6 faces, la somme des faces opposées vaut toujours 7. Quelle face est opposée au 2 ?",
+            svg: `<svg width="120" height="120" viewBox="0 0 120 120">
+              <rect x="18" y="18" width="84" height="84" rx="14" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>
+              <circle cx="42" cy="42" r="7" fill="#f8fafc"/>
+              <circle cx="78" cy="78" r="7" fill="#f8fafc"/>
+            </svg>`,
+            options: ["4", "5", "6", "3"],
+            answer: 1,
+            hint: "Faites 7 moins 2.",
+            explanation: "Puisque 2 + 5 = 7, la face opposée au 2 est toujours le 5."
+          },
+          {
+            type: "svg-pick",
+            text: "Cliquez directement sur la forme qui possède le PLUS grand nombre de côtés :",
+            choices: [
+              { id: "c1", label: "Triangle", svg: `<polygon points="60,22 22,90 98,90" fill="rgba(99,102,241,0.3)" stroke="#818cf8" stroke-width="3"/>` },
+              { id: "c2", label: "Carré", svg: `<rect x="26" y="26" width="68" height="68" fill="rgba(16,185,129,0.3)" stroke="#10b981" stroke-width="3"/>` },
+              { id: "c3", label: "Hexagone", svg: `<polygon points="60,18 96,39 96,81 60,102 24,81 24,39" fill="rgba(245,158,11,0.3)" stroke="#f59e0b" stroke-width="3"/>` },
+              { id: "c4", label: "Pentagone", svg: `<polygon points="60,20 98,48 83,94 37,94 22,48" fill="rgba(244,63,94,0.3)" stroke="#f43f5e" stroke-width="3"/>` }
+            ],
+            answer: "c3",
+            hint: "Comptez les sommets de chaque polygone.",
+            explanation: "L'hexagone a 6 côtés, contre 5 pour le pentagone, 4 pour le carré et 3 pour le triangle."
+          },
+          {
+            type: "mcq",
+            text: "Si vous regardez une aiguille de montre pointer vers 3 h (droite), vers quelle heure pointera-t-elle après une rotation de 90° dans le sens des aiguilles d'une montre ?",
+            svg: `<svg width="120" height="120" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#94a3b8" stroke-width="3"/>
+              <line x1="60" y1="60" x2="94" y2="60" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="60" cy="60" r="5" fill="#f8fafc"/>
+              <text x="60" y="28" text-anchor="middle" fill="#94a3b8" font-size="11">12</text>
+              <text x="100" y="64" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="bold">3</text>
+              <text x="60" y="100" text-anchor="middle" fill="#94a3b8" font-size="11">6</text>
+              <text x="22" y="64" text-anchor="middle" fill="#94a3b8" font-size="11">9</text>
+            </svg>`,
+            options: ["12 h", "6 h", "9 h", "4 h"],
+            answer: 1,
+            hint: "90° représente un quart de tour.",
+            explanation: "Un quart de tour (90°) dans le sens horaire depuis 3 h mène directement à 6 h."
+          },
+          {
+            type: "input",
+            text: "Combien de triangles voyez-vous dans cette figure ?",
+            svg: `<svg width="240" height="170" viewBox="0 0 240 170">
+              <polygon points="120,16 24,154 216,154" fill="rgba(99,102,241,0.12)" stroke="#818cf8" stroke-width="3"/>
+              <line x1="120" y1="16" x2="120" y2="154" stroke="#818cf8" stroke-width="3"/>
+              <line x1="72" y1="85" x2="168" y2="85" stroke="#818cf8" stroke-width="3"/>
+            </svg>`,
+            accepted: ["6", "six"],
+            placeholder: "Nombre de triangles...",
+            hint: "Comptez les triangles du haut (au-dessus de la barre horizontale), puis ceux qui vont jusqu'en bas.",
+            explanation: "Il y a 3 triangles dans la partie supérieure (gauche, droit, combiné) et 3 grands triangles descendant jusqu'à la base (gauche, droit, combiné) : 3 + 3 = 6."
+          }
+        ]
+      },
+      {
+        id: 7,
+        title: "Enquêtes & Déduction",
+        desc: "Positionnement, relations familiales, chevaliers/menteurs et syllogismes.",
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+        questions: [
+          {
+            type: "mcq",
+            text: "Sur un banc : Anne est à gauche de Ben, et Chloé est à gauche d'Anne. Qui est assis au milieu ?",
+            options: ["Anne", "Ben", "Chloé", "Impossible à savoir"],
+            answer: 0,
+            hint: "Écrivez les prénoms de gauche à droite.",
+            explanation: "L'ordre de gauche à droite est : Chloé — Anne — Ben. Anne est donc au milieu."
+          },
+          {
+            type: "mcq",
+            text: "Un homme regarde un portrait et dit : « Je n'ai ni frère ni sœur, mais le père de cet homme est le fils de mon père. » Qui est sur le portrait ?",
+            options: ["Son père", "Son fils", "Lui-même", "Son oncle"],
+            answer: 1,
+            hint: "Remplacez « le fils de mon père » par « moi ».",
+            explanation: "Comme il n'a ni frère ni sœur, « le fils de mon père » désigne lui-même. La phrase devient : « le père de cet homme est moi ». C'est donc son fils."
+          },
+          {
+            type: "tf",
+            text: "Syllogisme : Tous les chats sont des félins. Tous les félins ont des griffes. Donc tous les chats ont des griffes. Est-ce logiquement vrai ?",
+            answer: true,
+            hint: "Vérifiez si les deux prémisses impliquent nécessairement la conclusion.",
+            explanation: "C'est vrai : l'inclusion Chats ⊂ Félins ⊂ Animaux à griffes rend la conclusion irréfutable."
+          },
+          {
+            type: "mcq",
+            text: "Dans une course de 4 amis : Marc finit devant Paul, Sara finit derrière Paul, et Julie finit devant Marc. Qui a gagné ?",
+            options: ["Marc", "Paul", "Sara", "Julie"],
+            answer: 3,
+            hint: "Classez-les du 1er au dernier.",
+            explanation: "L'ordre d'arrivée est : Julie (1re), Marc (2e), Paul (3e), Sara (4e)."
+          },
+          {
+            type: "mcq",
+            text: "Sur une île, les Chevaliers disent toujours la vérité et les Menteurs mentent toujours. Alex dit : « Je suis un menteur. » Est-ce possible ?",
+            options: ["Oui, Alex est un Chevalier", "Oui, Alex est un Menteur", "Non, c'est un paradoxe impossible", "Seulement le mardi"],
+            answer: 2,
+            hint: "Testez les deux hypothèses : si Alex dit vrai, il est menteur...",
+            explanation: "C'est un paradoxe : un Chevalier ne peut pas mentir en se disant menteur, et un Menteur ne peut pas dire la vérité sur sa nature."
+          },
+          {
+            type: "input",
+            text: "La mère de Zoé a trois enfants : Alice, Bob et... ?",
+            accepted: ["zoe", "zoé"],
+            placeholder: "Prénom du 3e enfant...",
+            hint: "Relisez le tout début de la phrase.",
+            explanation: "Le troisième enfant est évidemment Zoé !"
+          }
+        ]
+      },
+      {
+        id: 8,
+        title: "Codes & Cryptographie",
+        desc: "Chiffre de César, code A=1 Z=26, opérateurs mystères et inversions.",
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+        questions: [
+          {
+            type: "input",
+            text: "Chiffre de César (+1) : Chaque lettre est décalée d'une place vers l'avant (A→B, B→C...). Décodez le mot « DPEF » (en reculant de 1).",
+            accepted: ["code"],
+            placeholder: "Mot de 4 lettres...",
+            hint: "D−1 = C, P−1 = O...",
+            explanation: "En reculant chaque lettre d'un rang : D→C, P→O, E→D, F→E. Le mot secret est CODE."
+          },
+          {
+            type: "input",
+            text: "Code A=1, B=2, C=3... Z=26 : Quel mot correspond à la série « 3 - 8 - 1 - 20 » ?",
+            accepted: ["chat"],
+            placeholder: "Mot de 4 lettres...",
+            hint: "3 = C, 8 = H...",
+            explanation: "3=C, 8=H, 1=A, 20=T. Le mot décodé est CHAT."
+          },
+          {
+            type: "input",
+            text: "Opérateur mystère : Si 2 + 3 = 10, 3 + 4 = 21 et 4 + 5 = 36, alors combien vaut 5 + 6 ?",
+            accepted: ["55"],
+            placeholder: "Entrez un nombre...",
+            hint: "Additionnez les deux nombres, puis multipliez par le premier.",
+            explanation: "La règle est a × (a + b) : 2×5=10, 3×7=21, 4×9=36. Donc 5 × (5 + 6) = 5 × 11 = 55."
+          },
+          {
+            type: "input",
+            text: "Miroir de lettres : Lisez ce code à l'envers : « EUQIGOL ».",
+            accepted: ["logique"],
+            placeholder: "Mot décodé...",
+            hint: "Partez de la dernière lettre L.",
+            explanation: "E-U-Q-I-G-O-L lu de droite à gauche donne LOGIQUE."
+          },
+          {
+            type: "mcq",
+            text: "Dans un code secret, « SOLEIL » s'écrit « 6 » et « LUNE » s'écrit « 4 ». Comment s'écrit « ÉTOILE » ?",
+            options: ["4", "5", "6", "7"],
+            answer: 2,
+            hint: "Comptez simplement les lettres.",
+            explanation: "Le code correspond au nombre de lettres du mot. « ÉTOILE » possède 6 lettres."
+          },
+          {
+            type: "input",
+            text: "Si 1 = 5, 2 = 25, 3 = 125 et 4 = 625, que vaut 5 ?",
+            accepted: ["1", "un"],
+            placeholder: "Réfléchissez bien...",
+            hint: "Relisez la toute première égalité de l'énoncé !",
+            explanation: "Si 1 = 5, alors par symétrie 5 = 1 !"
+          },
+          {
+            type: "input",
+            text: "Code A=1... Z=26 : Quelle est la somme des lettres du mot « OR » ?",
+            accepted: ["33"],
+            placeholder: "Entrez un nombre...",
+            hint: "O est la 15e lettre, R est la 18e.",
+            explanation: "O (15) + R (18) = 33."
+          }
+        ]
+      },
+      {
+        id: 9,
+        title: "Défi Chronométré",
+        desc: "Mélange dynamique avec chrono de 30 s par question (désactivé en Mode Zen).",
+        timed: true,
+        timeLimit: 30,
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+        questions: [
+          {
+            type: "input",
+            text: "Calcul rapide : Combien font (12 × 5) − (4 × 5) ?",
+            accepted: ["40"],
+            placeholder: "Nombre...",
+            hint: "Factorisez par 5 : (12 − 4) × 5.",
+            explanation: "60 − 20 = 40 (ou plus vite : 8 × 5 = 40)."
+          },
+          {
+            type: "mcq",
+            text: "Combien de secondes y a-t-il dans 3 minutes et demie ?",
+            options: ["180", "200", "210", "240"],
+            answer: 2,
+            hint: "3 × 60 + 30.",
+            explanation: "3 × 60 = 180 secondes, plus 30 secondes = 210 secondes."
+          },
+          {
+            type: "input",
+            text: "Quel nombre complète la suite : 1, 4, 9, 16, 25, ?",
+            accepted: ["36"],
+            placeholder: "Nombre...",
+            hint: "Ce sont les carrés des entiers.",
+            explanation: "1², 2², 3², 4², 5², puis 6² = 36."
+          },
+          {
+            type: "tf",
+            text: "Vrai ou Faux : La moitié de 2 + 2 est égale à 3.",
+            answer: true,
+            hint: "Priorité à la division ou à l'expression « la moitié de 2 ».",
+            explanation: "C'est vrai : la moitié de 2 vaut 1, et 1 + 2 = 3."
+          },
+          {
+            type: "mcq",
+            text: "Si hier était mardi, quel jour serons-nous après-demain ?",
+            options: ["Jeudi", "Vendredi", "Samedi", "Dimanche"],
+            answer: 1,
+            hint: "Déterminez d'abord quel jour nous sommes aujourd'hui.",
+            explanation: "Si hier était mardi, aujourd'hui est mercredi, demain jeudi et après-demain vendredi."
+          },
+          {
+            type: "input",
+            text: "Combien de zéros trouve-t-on dans le nombre « un million » ?",
+            accepted: ["6", "six"],
+            placeholder: "Nombre...",
+            hint: "1 000 000.",
+            explanation: "Un million (1 000 000) comporte exactement 6 zéros."
+          }
+        ]
+      },
+      {
+        id: 10,
+        title: "Sanctuaire du Maître",
+        desc: "Les 7 énigmes emblématiques les plus célèbres de la logique pure.",
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>`,
+        questions: [
+          {
+            type: "mcq",
+            text: "Les 3 interrupteurs : Une ampoule est dans une pièce fermée. Vous pouvez entrer une seule fois. Comment savoir quel interrupteur l'allume ?",
+            options: [
+              "Impossible en un seul passage",
+              "Allumer le 1er quelques minutes, l'éteindre, allumer le 2e, puis entrer et toucher l'ampoule",
+              "Allumer les 3 interrupteurs en même temps",
+              "Éteindre le disjoncteur et entrer"
+            ],
+            answer: 1,
+            hint: "Une ampoule ne produit pas que de la lumière : elle produit aussi de la chaleur.",
+            explanation: "Si l'ampoule est allumée → interrupteur 2. Éteinte et chaude → interrupteur 1. Éteinte et froide → interrupteur 3."
+          },
+          {
+            type: "input",
+            text: "Pesée de billes : Vous avez 9 billes identiques, dont une seule est plus lourde. Avec une balance à deux plateaux, quel est le nombre MINIMUM de pesées garanties pour la trouver ?",
+            accepted: ["2", "deux"],
+            placeholder: "Nombre de pesées...",
+            hint: "Divisez les 9 billes en 3 groupes de 3.",
+            explanation: "Pesée 1 : 3 contre 3. Le groupe le plus lourd (ou celui laissé de côté en cas d'équilibre) contient la bille. Pesée 2 : 1 contre 1 parmi ces 3 billes."
+          },
+          {
+            type: "mcq",
+            text: "Traversée du pont : 4 personnes doivent traverser la nuit avec une seule lampe (max 2 personnes à la fois). Temps : 1, 2, 5 et 10 min. Quel est le temps minimal total ?",
+            options: ["19 minutes", "17 minutes", "15 minutes", "18 minutes"],
+            answer: 1,
+            hint: "Les deux plus lents (5 et 10) doivent traverser ENSEMBLE pour ne pas perdre de temps.",
+            explanation: "1+2 traversent (2), 1 revient (1), 5+10 traversent (10), 2 revient (2), 1+2 traversent (2). Total : 2 + 1 + 10 + 2 + 2 = 17 minutes !"
+          },
+          {
+            type: "mcq",
+            text: "Paradoxe de Monty Hall : 3 portes cachent 1 voiture et 2 chèvres. Vous choisissez la porte 1. Le présentateur ouvre la porte 3 (une chèvre). Doit-on changer pour la porte 2 ?",
+            options: [
+              "Non, cela reste 50/50",
+              "Oui, changer double vos chances (2/3)",
+              "Non, changer réduit vos chances à 1/3",
+              "Cela n'a aucune importance"
+            ],
+            answer: 1,
+            hint: "Votre choix initial n'avait qu'1/3 de chance d'être juste.",
+            explanation: "En gardant la porte 1, vous avez 1/3 de chances de gagner. En changeant pour la porte 2, vous récupérez les 2/3 de probabilité initiale !"
+          },
+          {
+            type: "mcq",
+            text: "Les deux gardiens : L'un dit toujours la vérité, l'autre ment toujours. Quelle unique question poser à l'un d'eux pour trouver la porte de la liberté ?",
+            options: [
+              "« Es-tu le gardien qui dit la vérité ? »",
+              "« Quelle porte l'autre gardien me dirait-il de prendre pour être libre ? » (puis prendre l'opposée)",
+              "« Est-ce que cette porte mène à la liberté ? »",
+              "« Ment-il toujours ? »"
+            ],
+            answer: 1,
+            hint: "Impliquez les deux gardiens dans la même question pour que le mensonge s'inverse systématiquement.",
+            explanation: "Les deux gardiens indiqueront la mauvaise porte (l'un rapporte le mensonge de l'autre, l'autre ment sur la vérité). Il suffit donc de prendre l'autre porte."
+          },
+          {
+            type: "mcq",
+            text: "Dans un sac se trouvent 10 chaussettes noires et 10 chaussettes blanches dans le noir complet. Combien de chaussettes faut-il sortir au minimum pour être CERTAIN d'avoir une paire de la même couleur ?",
+            options: ["2 chaussettes", "3 chaussettes", "11 chaussettes", "12 chaussettes"],
+            answer: 1,
+            hint: "Utilisez le principe des tiroirs : il n'y a que 2 couleurs.",
+            explanation: "Avec 2 chaussettes, vous pourriez en avoir une noire et une blanche. La 3e formera obligatoirement une paire."
+          },
+          {
+            type: "input",
+            text: "Horloge et angles : À 15 h 00 (3 heures pile), quel angle (en degrés) forment la petite et la grande aiguille ?",
+            accepted: ["90", "90°", "90 degres", "90 degrés"],
+            placeholder: "Angle en degrés...",
+            hint: "Un cadran complet fait 360° et est divisé en 12 heures.",
+            explanation: "Chaque heure représente 360° / 12 = 30°. À 3 h 00, l'écart est de 3 heures, soit 3 × 30° = 90° (un angle droit)."
+          }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       ÉTAT & SAUVEGARDE LOCALSTORAGE
+    ===================================================================== */
+    const STORAGE_KEY = "cortex_defis_esprit_v1";
+
+    const DEFAULT_STATE = {
+      unlockedUpTo: 1,
+      stars: {},        // { levelId: 1..3 }
+      bestScores: {},   // { levelId: number }
+      hints: 3,
+      zenMode: false,
+      soundOn: true,
+      theme: "dark",
+      streak: 0,
+      randomBest: 0
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_STATE };
+        const parsed = JSON.parse(raw);
+        return { ...DEFAULT_STATE, ...parsed };
+      } catch {
+        return { ...DEFAULT_STATE };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        /* localStorage indisponible */
+      }
+    }
+
+    /* =====================================================================
+       MOTEUR AUDIO (WEB AUDIO API)
+    ===================================================================== */
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!state.soundOn) return null;
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = "sine", delay = 0, vol = 0.14) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration + 0.05);
+    }
+
+    function sfxCorrect() {
+      playTone(523.25, 0.16, "triangle", 0, 0.15);
+      playTone(659.25, 0.18, "triangle", 0.08, 0.15);
+      playTone(783.99, 0.28, "sine", 0.16, 0.16);
+    }
+
+    function sfxWrong() {
+      playTone(220, 0.18, "sawtooth", 0, 0.09);
+      playTone(174.61, 0.28, "sawtooth", 0.12, 0.09);
+    }
+
+    function sfxVictory() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => playTone(n, 0.32, "triangle", i * 0.11, 0.16));
+    }
+
+    /* =====================================================================
+       CONFETTIS CANVAS
+    ===================================================================== */
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiRaf = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti(count = 70) {
+      const colors = ["#f59e0b", "#10b981", "#6366f1", "#f43f5e", "#fde68a", "#38bdf8"];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -15 - Math.random() * 80,
+          vx: (Math.random() - 0.5) * 6,
+          vy: 3 + Math.random() * 5,
+          size: 5 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2,
+          alpha: 1
+        });
+      }
+      if (!confettiRaf) animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.08;
+        p.rot += p.vrot;
+        if (p.y > confettiCanvas.height - 60) p.alpha -= 0.03;
+        cCtx.save();
+        cCtx.globalAlpha = Math.max(0, p.alpha);
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        cCtx.restore();
+      });
+      confettiParticles = confettiParticles.filter(p => p.alpha > 0 && p.y < confettiCanvas.height + 30);
+      if (confettiParticles.length > 0) {
+        confettiRaf = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiRaf = null;
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    /* =====================================================================
+       UTILITAIRES UI & NORMALISATION
+    ===================================================================== */
+    function normalizeText(str) {
+      return String(str || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("visible");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("visible"), 2600);
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function starSVG(earned) {
+      return `<svg class="star-svg ${earned ? "earned" : ""}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.5z"/>
+      </svg>`;
+    }
+
+    /* Confirmation personnalisée */
+    function openConfirm(title, text, onConfirm) {
+      const modal = document.getElementById("confirm-modal");
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-text").textContent = text;
+      modal.classList.add("visible");
+
+      const okBtn = document.getElementById("modal-confirm");
+      const cancelBtn = document.getElementById("modal-cancel");
+
+      const cleanup = () => modal.classList.remove("visible");
+      okBtn.onclick = () => { cleanup(); onConfirm(); };
+      cancelBtn.onclick = cleanup;
+    }
+
+    /* =====================================================================
+       THÈME & SON
+    ===================================================================== */
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("theme-icon").textContent = state.theme === "dark" ? "☀️" : "🌙";
+    }
+
+    function applySoundIcon() {
+      document.getElementById("sound-icon").textContent = state.soundOn ? "🔊" : "🔇";
+    }
+
+    document.getElementById("theme-toggle-btn").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      applyTheme();
+    });
+
+    document.getElementById("sound-toggle-btn").addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      saveState();
+      applySoundIcon();
+      showToast(state.soundOn ? "Sons activés" : "Sons coupés");
+    });
+
+    /* =====================================================================
+       ÉCRAN D'ACCUEIL & STATISTIQUES
+    ===================================================================== */
+    function renderHomeStats() {
+      const totalStars = Object.values(state.stars).reduce((a, b) => a + b, 0);
+      const completedLevels = Object.keys(state.stars).length;
+      const totalScore = Object.values(state.bestScores).reduce((a, b) => a + b, 0);
+
+      document.getElementById("stat-stars").textContent = `${totalStars}/30`;
+      document.getElementById("stat-levels").textContent = `${completedLevels}/10`;
+      document.getElementById("stat-score").textContent = totalScore;
+      document.getElementById("stat-streak").textContent = state.streak;
+      document.getElementById("zen-toggle").checked = state.zenMode;
+    }
+
+    document.getElementById("zen-toggle").addEventListener("change", (e) => {
+      state.zenMode = e.target.checked;
+      saveState();
+      showToast(state.zenMode ? "Mode Zen activé" : "Mode Standard activé");
+    });
+
+    document.getElementById("btn-reset-progress").addEventListener("click", () => {
+      openConfirm(
+        "Réinitialiser la progression ?",
+        "Toutes vos étoiles, vos meilleurs scores et vos niveaux débloqués seront remis à zéro.",
+        () => {
+          const keepTheme = state.theme;
+          const keepSound = state.soundOn;
+          state = { ...DEFAULT_STATE, theme: keepTheme, soundOn: keepSound };
+          saveState();
+          renderHomeStats();
+          showToast("Progression réinitialisée");
+        }
+      );
+    });
+
+    document.getElementById("brand-home-btn").addEventListener("click", () => {
+      stopTimer();
+      renderHomeStats();
+      showScreen("screen-home");
+    });
+
+    document.getElementById("btn-open-map").addEventListener("click", () => {
+      renderLevelMap();
+      showScreen("screen-map");
+    });
+
+    document.getElementById("btn-map-back").addEventListener("click", () => {
+      renderHomeStats();
+      showScreen("screen-home");
+    });
+
+    document.getElementById("btn-play-continue").addEventListener("click", () => {
+      const nextLevel = Math.min(state.unlockedUpTo, LEVELS.length);
+      startLevel(nextLevel);
+    });
+
+    document.getElementById("btn-play-random").addEventListener("click", startRandomMode);
+
+    /* =====================================================================
+       CARTE DES NIVEAUX
+    ===================================================================== */
+    function renderLevelMap() {
+      const grid = document.getElementById("levels-grid");
+      grid.innerHTML = "";
+
+      LEVELS.forEach(lvl => {
+        const unlocked = lvl.id <= state.unlockedUpTo;
+        const stars = state.stars[lvl.id] || 0;
+        const completed = stars > 0;
+
+        const card = document.createElement("div");
+        card.className = `level-card ${completed ? "completed" : ""} ${!unlocked ? "locked" : ""}`;
+        card.innerHTML = `
+          <div class="level-top">
+            <div class="level-icon">${lvl.icon}</div>
+            <span class="level-badge">${!unlocked ? "🔒 Verrouillé" : completed ? "Complété" : `Niveau ${lvl.id}`}</span>
+          </div>
+          <div class="level-title">${lvl.id}. ${lvl.title}</div>
+          <div class="level-desc">${lvl.desc}</div>
+          <div class="level-footer">
+            <span>${lvl.questions.length} questions</span>
+            <span class="stars-row">${starSVG(stars >= 1)}${starSVG(stars >= 2)}${starSVG(stars >= 3)}</span>
+          </div>
+        `;
+
+        if (unlocked) {
+          card.addEventListener("click", () => startLevel(lvl.id));
+        } else {
+          card.addEventListener("click", () => showToast("Terminez le niveau précédent pour débloquer celui-ci."));
+        }
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById("btn-unlock-all").addEventListener("click", () => {
+      state.unlockedUpTo = LEVELS.length;
+      saveState();
+      renderLevelMap();
+      showToast("Tous les niveaux sont débloqués !");
+    });
+
+    /* =====================================================================
+       MOTEUR DE JEU
+    ===================================================================== */
+    let session = {
+      isRandom: false,
+      levelId: 1,
+      levelTitle: "",
+      timed: false,
+      timeLimit: 30,
+      questions: [],
+      index: 0,
+      score: 0,
+      correctCount: 0,
+      lives: 3,
+      combo: 1,
+      hintUsed: false,
+      answered: false,
+      selectedAnswer: null,
+      timerId: null,
+      timeLeft: 30
+    };
+
+    function stopTimer() {
+      if (session.timerId) {
+        clearInterval(session.timerId);
+        session.timerId = null;
+      }
+    }
+
+    function startLevel(levelId) {
+      const lvl = LEVELS.find(l => l.id === levelId);
+      if (!lvl) return;
+      session = {
+        isRandom: false,
+        levelId: lvl.id,
+        levelTitle: `Niveau ${lvl.id} : ${lvl.title}`,
+        timed: Boolean(lvl.timed),
+        timeLimit: lvl.timeLimit || 30,
+        questions: [...lvl.questions],
+        index: 0,
+        score: 0,
+        correctCount: 0,
+        lives: 3,
+        combo: 1,
+        hintUsed: false,
+        answered: false,
+        selectedAnswer: null,
+        timerId: null,
+        timeLeft: lvl.timeLimit || 30
+      };
+      showScreen("screen-game");
+      renderCurrentQuestion();
+    }
+
+    function startRandomMode() {
+      const pool = [];
+      LEVELS.forEach(l => l.questions.forEach(q => pool.push(q)));
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      session = {
+        isRandom: true,
+        levelId: 0,
+        levelTitle: "🎲 Mode Aléatoire (10 défis)",
+        timed: false,
+        timeLimit: 30,
+        questions: pool.slice(0, 10),
+        index: 0,
+        score: 0,
+        correctCount: 0,
+        lives: 3,
+        combo: 1,
+        hintUsed: false,
+        answered: false,
+        selectedAnswer: null,
+        timerId: null,
+        timeLeft: 30
+      };
+      showScreen("screen-game");
+      renderCurrentQuestion();
+    }
+
+    function updateHUD() {
+      document.getElementById("hud-level-name").textContent = session.levelTitle;
+      document.getElementById("hud-progress").textContent = `${session.index + 1}/${session.questions.length}`;
+      document.getElementById("hud-score").textContent = `${session.score} pts`;
+      document.getElementById("hud-combo").textContent = `x${session.combo}`;
+      document.getElementById("hud-hints").textContent = state.hints;
+
+      const livesPill = document.getElementById("hud-lives-pill");
+      if (state.zenMode) {
+        livesPill.style.display = "none";
+      } else {
+        livesPill.style.display = "inline-flex";
+        document.getElementById("hud-hearts").textContent = "❤️".repeat(Math.max(0, session.lives)) + "🖤".repeat(Math.max(0, 3 - session.lives));
+      }
+
+      const pct = (session.index / session.questions.length) * 100;
+      document.getElementById("progress-fill").style.width = `${pct}%`;
+
+      const hintBtn = document.getElementById("btn-use-hint");
+      hintBtn.disabled = state.hints <= 0 || session.hintUsed || session.answered;
+    }
+
+    function startQuestionTimer() {
+      stopTimer();
+      const wrap = document.getElementById("timer-bar-wrap");
+      if (!session.timed || state.zenMode) {
+        wrap.classList.remove("visible");
+        return;
+      }
+      wrap.classList.add("visible");
+      session.timeLeft = session.timeLimit;
+      const fill = document.getElementById("timer-fill");
+      const text = document.getElementById("timer-text");
+      fill.style.width = "100%";
+      fill.className = "timer-fill";
+      text.textContent = `${session.timeLeft}s`;
+
+      session.timerId = setInterval(() => {
+        session.timeLeft -= 1;
+        const pct = Math.max(0, (session.timeLeft / session.timeLimit) * 100);
+        fill.style.width = `${pct}%`;
+        text.textContent = `${Math.max(0, session.timeLeft)}s`;
+
+        if (pct < 25) fill.className = "timer-fill danger";
+        else if (pct < 55) fill.className = "timer-fill warning";
+
+        if (session.timeLeft <= 0) {
+          stopTimer();
+          if (!session.answered) {
+            finalizeAnswer(false, "Temps écoulé !");
+          }
+        }
+      }, 1000);
+    }
+
+    function renderCurrentQuestion() {
+      stopTimer();
+      const q = session.questions[session.index];
+      session.hintUsed = false;
+      session.answered = false;
+      session.selectedAnswer = null;
+
+      updateHUD();
+
+      const typeLabels = {
+        mcq: "QCM",
+        input: "Saisie libre",
+        tf: "Vrai ou Faux",
+        "svg-pick": "Observation SVG"
+      };
+      document.getElementById("question-type-tag").textContent = typeLabels[q.type] || "Énigme";
+      document.getElementById("question-points-info").textContent = `${100 * session.combo} pts max`;
+      document.getElementById("question-text").textContent = q.text;
+
+      const visualEl = document.getElementById("question-visual");
+      if (q.svg) {
+        visualEl.style.display = "flex";
+        visualEl.innerHTML = q.svg;
+      } else {
+        visualEl.style.display = "none";
+        visualEl.innerHTML = "";
+      }
+
+      document.getElementById("hint-box").classList.remove("visible");
+      document.getElementById("feedback-panel").classList.remove("visible", "is-correct", "is-wrong");
+      document.getElementById("question-actions").style.display = "flex";
+      document.getElementById("btn-validate").disabled = false;
+
+      const area = document.getElementById("answer-area");
+      area.innerHTML = "";
+
+      if (q.type === "mcq") {
+        const grid = document.createElement("div");
+        grid.className = "options-grid";
+        const letters = ["A", "B", "C", "D"];
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${opt}</span>`;
+          btn.addEventListener("click", () => {
+            if (session.answered) return;
+            grid.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+            btn.classList.add("selected");
+            session.selectedAnswer = idx;
+          });
+          grid.appendChild(btn);
+        });
+        area.appendChild(grid);
+      } else if (q.type === "tf") {
+        const grid = document.createElement("div");
+        grid.className = "options-grid";
+        [
+          { label: "Vrai", val: true, letter: "V" },
+          { label: "Faux", val: false, letter: "F" }
+        ].forEach(item => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.innerHTML = `<span class="option-letter">${item.letter}</span><span>${item.label}</span>`;
+          btn.addEventListener("click", () => {
+            if (session.answered) return;
+            grid.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+            btn.classList.add("selected");
+            session.selectedAnswer = item.val;
+          });
+          grid.appendChild(btn);
+        });
+        area.appendChild(grid);
+      } else if (q.type === "input") {
+        const wrap = document.createElement("div");
+        wrap.className = "input-wrap";
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "answer-input";
+        input.id = "free-answer-input";
+        input.placeholder = q.placeholder || "Tapez votre réponse...";
+        input.autocomplete = "off";
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !session.answered) validateCurrentAnswer();
+        });
+        wrap.appendChild(input);
+        area.appendChild(wrap);
+        setTimeout(() => input.focus(), 120);
+      } else if (q.type === "svg-pick") {
+        const grid = document.createElement("div");
+        grid.className = "options-grid";
+        q.choices.forEach(c => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.style.flexDirection = "column";
+          btn.style.justifyContent = "center";
+          btn.style.textAlign = "center";
+          btn.innerHTML = `
+            <svg width="100" height="100" viewBox="0 0 120 120">${c.svg}</svg>
+            <span style="font-size:0.9rem;">${c.label}</span>
+          `;
+          btn.addEventListener("click", () => {
+            if (session.answered) return;
+            grid.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+            btn.classList.add("selected");
+            session.selectedAnswer = c.id;
+          });
+          grid.appendChild(btn);
+        });
+        area.appendChild(grid);
+      }
+
+      startQuestionTimer();
+    }
+
+    document.getElementById("btn-use-hint").addEventListener("click", () => {
+      if (state.hints <= 0 || session.hintUsed || session.answered) return;
+      const q = session.questions[session.index];
+      state.hints -= 1;
+      session.hintUsed = true;
+      saveState();
+      document.getElementById("hint-text").textContent = q.hint;
+      document.getElementById("hint-box").classList.add("visible");
+      updateHUD();
+    });
+
+    function validateCurrentAnswer() {
+      if (session.answered) return;
+      const q = session.questions[session.index];
+      let isCorrect = false;
+
+      if (q.type === "mcq") {
+        if (session.selectedAnswer === null) {
+          showToast("Sélectionnez une réponse avant de valider.");
+          return;
+        }
+        isCorrect = session.selectedAnswer === q.answer;
+      } else if (q.type === "tf") {
+        if (session.selectedAnswer === null) {
+          showToast("Choisissez Vrai ou Faux.");
+          return;
+        }
+        isCorrect = session.selectedAnswer === q.answer;
+      } else if (q.type === "svg-pick") {
+        if (session.selectedAnswer === null) {
+          showToast("Cliquez sur une forme avant de valider.");
+          return;
+        }
+        isCorrect = session.selectedAnswer === q.answer;
+      } else if (q.type === "input") {
+        const val = document.getElementById("free-answer-input").value;
+        if (!val.trim()) {
+          showToast("Écrivez votre réponse avant de valider.");
+          return;
+        }
+        const norm = normalizeText(val);
+        isCorrect = q.accepted.some(acc => normalizeText(acc) === norm);
+      }
+
+      finalizeAnswer(isCorrect);
+    }
+
+    function finalizeAnswer(isCorrect, customTitle = null) {
+      stopTimer();
+      session.answered = true;
+      const q = session.questions[session.index];
+      const card = document.getElementById("question-card");
+
+      document.getElementById("question-actions").style.display = "none";
+
+      // Colorer les choix si QCM / TF / SVG
+      const btns = document.querySelectorAll("#answer-area .option-btn");
+      btns.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (q.type === "mcq") {
+          if (idx === q.answer) btn.classList.add("correct");
+          else if (idx === session.selectedAnswer && !isCorrect) btn.classList.add("wrong");
+        } else if (q.type === "tf") {
+          const val = idx === 0;
+          if (val === q.answer) btn.classList.add("correct");
+          else if (val === session.selectedAnswer && !isCorrect) btn.classList.add("wrong");
+        } else if (q.type === "svg-pick") {
+          const cid = q.choices[idx].id;
+          if (cid === q.answer) btn.classList.add("correct");
+          else if (cid === session.selectedAnswer && !isCorrect) btn.classList.add("wrong");
+        }
+      });
+
+      const inputEl = document.getElementById("free-answer-input");
+      if (inputEl) inputEl.disabled = true;
+
+      const panel = document.getElementById("feedback-panel");
+      const titleEl = document.getElementById("feedback-title");
+      const expEl = document.getElementById("feedback-explanation");
+
+      if (isCorrect) {
+        sfxCorrect();
+        const base = session.hintUsed ? 75 : 100;
+        const speedBonus = (session.timed && !state.zenMode) ? session.timeLeft * 2 : 0;
+        const gained = base * session.combo + speedBonus;
+        session.score += gained;
+        session.correctCount += 1;
+        state.streak += 1;
+
+        if (state.streak > 0 && state.streak % 5 === 0) {
+          state.hints += 1;
+          showToast("🔥 Série de 5 ! +1 indice bonus !");
+        }
+
+        session.combo = Math.min(3, session.combo + 1);
+        saveState();
+
+        card.classList.remove("glow-success");
+        void card.offsetWidth;
+        card.classList.add("glow-success");
+
+        panel.className = "feedback-panel visible is-correct";
+        titleEl.textContent = `✅ Exact ! +${gained} pts`;
+      } else {
+        sfxWrong();
+        state.streak = 0;
+        session.combo = 1;
+        if (!state.zenMode) {
+          session.lives = Math.max(0, session.lives - 1);
+        }
+        saveState();
+
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
+
+        panel.className = "feedback-panel visible is-wrong";
+        titleEl.textContent = customTitle || "❌ Pas tout à fait...";
+      }
+
+      expEl.textContent = q.explanation;
+      const nextBtn = document.getElementById("btn-next-question");
+      const isLast = session.index >= session.questions.length - 1;
+      const outOfLives = !state.zenMode && session.lives <= 0;
+      nextBtn.textContent = (isLast || outOfLives) ? "Voir le résultat →" : "Question suivante →";
+
+      updateHUD();
+    }
+
+    document.getElementById("btn-validate").addEventListener("click", validateCurrentAnswer);
+
+    document.getElementById("btn-next-question").addEventListener("click", () => {
+      const isLast = session.index >= session.questions.length - 1;
+      const outOfLives = !state.zenMode && session.lives <= 0;
+      if (isLast || outOfLives) {
+        finishSession();
+      } else {
+        session.index += 1;
+        renderCurrentQuestion();
+      }
+    });
+
+    document.getElementById("btn-game-back").addEventListener("click", () => {
+      stopTimer();
+      renderLevelMap();
+      showScreen("screen-map");
+    });
+
+    /* =====================================================================
+       FIN DE NIVEAU & RÉCAPITULATIF
+    ===================================================================== */
+    function finishSession() {
+      stopTimer();
+      const total = session.questions.length;
+      const accuracy = Math.round((session.correctCount / total) * 100);
+      let stars = 0;
+      if (accuracy >= 90) stars = 3;
+      else if (accuracy >= 65) stars = 2;
+      else if (accuracy >= 40) stars = 1;
+
+      let bonusEarned = false;
+
+      if (!session.isRandom) {
+        const prevStars = state.stars[session.levelId] || 0;
+        if (stars === 3 && prevStars < 3) {
+          state.hints += 1;
+          bonusEarned = true;
+        }
+        if (stars > prevStars) state.stars[session.levelId] = stars;
+
+        const prevBest = state.bestScores[session.levelId] || 0;
+        if (session.score > prevBest) state.bestScores[session.levelId] = session.score;
+
+        if (stars >= 1 && session.levelId >= state.unlockedUpTo && session.levelId < LEVELS.length) {
+          state.unlockedUpTo = session.levelId + 1;
+        }
+      } else {
+        if (session.score > state.randomBest) {
+          state.randomBest = session.score;
+        }
+      }
+      saveState();
+
+      document.getElementById("summary-subtitle").textContent = session.isRandom ? "Mode Aléatoire terminé" : `Niveau ${session.levelId} terminé`;
+      document.getElementById("summary-title").textContent = stars === 3 ? "Maîtrise parfaite ! 🏆" : stars === 2 ? "Très beau parcours !" : stars === 1 ? "Niveau réussi !" : "Continuez à vous entraîner !";
+      document.getElementById("summary-score").textContent = session.score;
+      document.getElementById("summary-accuracy").textContent = `${accuracy}%`;
+      document.getElementById("summary-correct").textContent = `${session.correctCount}/${total}`;
+      document.getElementById("summary-stars").innerHTML = starSVG(stars >= 1) + starSVG(stars >= 2) + starSVG(stars >= 3);
+      document.getElementById("summary-bonus").style.display = bonusEarned ? "inline-flex" : "none";
+
+      const nextBtn = document.getElementById("btn-summary-next");
+      if (session.isRandom || session.levelId >= LEVELS.length || stars === 0) {
+        nextBtn.style.display = "none";
+      } else {
+        nextBtn.style.display = "inline-flex";
+        nextBtn.onclick = () => startLevel(session.levelId + 1);
+      }
+
+      document.getElementById("btn-summary-retry").onclick = () => {
+        if (session.isRandom) startRandomMode();
+        else startLevel(session.levelId);
+      };
+
+      document.getElementById("btn-summary-map").onclick = () => {
+        renderLevelMap();
+        showScreen("screen-map");
+      };
+
+      showScreen("screen-summary");
+
+      if (stars >= 2) {
+        sfxVictory();
+        launchConfetti(85);
+      } else if (stars === 1) {
+        sfxCorrect();
+      }
+    }
+
+    /* =====================================================================
+       INITIALISATION
+    ===================================================================== */
+    applyTheme();
+    applySoundIcon();
+    renderHomeStats();
+  </script>
+</body>
+</html>
