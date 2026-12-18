@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS // CALL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="mm.png">
+    <style>
+        :root {
+            --neon-cyan: #06b6d4;
+            --neon-indigo: #6366f1;
+            --bg-base: #050814;
+            --bg-glow-1: rgba(99, 102, 241, 0.18);
+            --bg-glow-2: rgba(6, 182, 212, 0.16);
+            --panel-bg: rgba(15, 23, 42, 0.76);
+            --text-main: #e2e8f0;
+        }
+        body[data-theme="emerald"] { --neon-cyan: #10b981; --neon-indigo: #059669; --bg-base: #03120e; --bg-glow-1: rgba(16,185,129,.2); --bg-glow-2: rgba(5,150,105,.18); --panel-bg: rgba(6,28,22,.8); --text-main: #ecfdf5; }
+        body[data-theme="amethyst"] { --neon-cyan: #e879f9; --neon-indigo: #9333ea; --bg-base: #0d0618; --bg-glow-1: rgba(147,51,234,.22); --bg-glow-2: rgba(232,121,249,.16); --panel-bg: rgba(24,12,42,.8); --text-main: #f5f3ff; }
+        body[data-theme="amber"] { --neon-cyan: #f59e0b; --neon-indigo: #ea580c; --bg-base: #120b04; --bg-glow-1: rgba(234,88,12,.2); --bg-glow-2: rgba(245,158,11,.16); --panel-bg: rgba(32,20,10,.82); --text-main: #fffbeb; }
+        body[data-theme="crimson"] { --neon-cyan: #fb7185; --neon-indigo: #e11d48; --bg-base: #130509; --bg-glow-1: rgba(225,29,72,.22); --bg-glow-2: rgba(251,113,133,.16); --panel-bg: rgba(34,10,18,.82); --text-main: #fff1f2; }
+        body[data-theme="light"] { --neon-cyan: #0284c7; --neon-indigo: #4338ca; --bg-base: #eef2f6; --bg-glow-1: rgba(79,70,229,.09); --bg-glow-2: rgba(2,132,199,.09); --panel-bg: rgba(255,255,255,.94); --text-main: #0f172a; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 15% 20%, var(--bg-glow-1), transparent 40%),
+                        radial-gradient(circle at 85% 80%, var(--bg-glow-2), transparent 45%),
+                        var(--bg-base);
+            color: var(--text-main);
+        }
+        .font-cyber { font-family: 'Orbitron', sans-serif; }
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+        }
+        .mirror { transform: scaleX(-1); }
+    </style>
+</head>
+<body class="h-[100dvh] flex flex-col overflow-hidden">
+
+    <!-- TOASTS -->
+    <div id="toast-container" class="fixed top-16 right-4 z-[90] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- ÉCRAN CONNEXION NEXUS -->
+    <div id="auth-screen" class="flex-1 flex items-center justify-center p-4">
+        <div class="glass-panel rounded-2xl p-6 sm:p-8 w-full max-w-md shadow-2xl space-y-5">
+            <div class="text-center">
+                <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-400 flex items-center justify-center font-cyber font-bold text-white text-lg">
+                    NX
+                </div>
+                <h1 class="font-cyber text-xl font-bold bg-gradient-to-r from-cyan-300 to-indigo-300 bg-clip-text text-transparent">
+                    NEXUS CALL
+                </h1>
+                <p class="text-xs text-slate-400 mt-1">Connectez-vous avec votre compte NEXUS existant</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Identifiant</label>
+                    <input id="login-username" type="text" required autocomplete="username" class="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-100 focus:outline-none focus:border-cyan-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Mot de passe</label>
+                    <input id="login-password" type="password" required autocomplete="current-password" class="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-100 focus:outline-none focus:border-cyan-400">
+                </div>
+                <div id="login-alert" class="hidden p-3 rounded-xl text-xs bg-red-500/15 border border-red-500/40 text-red-300"></div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold shadow-lg shadow-cyan-500/20 transition">
+                    Accéder aux appels vidéo
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- APPLICATION D'APPEL -->
+    <div id="app-screen" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+        <header class="glass-panel border-b border-slate-800/80 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 z-20">
+            <div class="flex items-center gap-3 min-w-0">
+                <div id="my-avatar" class="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-xs font-bold text-white overflow-hidden shrink-0"></div>
+                <div class="min-w-0">
+                    <div id="my-label" class="text-xs sm:text-sm font-semibold text-cyan-300 truncate"></div>
+                    <div id="signal-status" class="text-[10px] text-amber-300">Signalisation : connexion...</div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="rectpv_7.txt" onclick="return false;" class="hidden"></a>
+                <button type="button" onclick="backToMessenger()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+                    💬 Messagerie
+                </button>
+                <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-red-500/20 hover:text-red-300 border border-slate-700 text-xs font-semibold text-slate-300 transition">
+                    Déconnexion
+                </button>
+            </div>
+        </header>
+
+        <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
+            <!-- CONTACTS -->
+            <aside class="w-full md:w-80 lg:w-96 glass-panel border-b md:border-b-0 md:border-r border-slate-800/80 flex flex-col max-h-56 md:max-h-none shrink-0">
+                <div class="p-3.5 border-b border-slate-800/80 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-cyber text-xs font-bold uppercase tracking-wider text-cyan-400">Contacts NEXUS</h2>
+                        <span id="contacts-count" class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+                    </div>
+                    <input id="contact-search" type="text" oninput="renderContacts()" placeholder="Rechercher un compte..." class="w-full px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+                </div>
+                <div id="contacts-list" class="flex-1 overflow-y-auto divide-y divide-slate-800/60"></div>
+            </aside>
+
+            <!-- ZONE VIDÉO -->
+            <main class="flex-1 flex flex-col bg-slate-950/60 relative overflow-hidden">
+                <div class="px-4 sm:px-6 py-3 border-b border-slate-800/80 glass-panel flex items-center justify-between gap-3 z-10">
+                    <div class="min-w-0">
+                        <div id="target-name" class="text-sm sm:text-base font-semibold text-slate-100 truncate">Sélectionnez un contact NEXUS</div>
+                        <div id="call-meta" class="text-[11px] text-slate-400">Prêt pour un appel vidéo 1-à-1</div>
+                    </div>
+                    <div id="call-timer" class="hidden font-cyber text-xs sm:text-sm text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full">
+                        00:00
+                    </div>
+                </div>
+
+                <div class="flex-1 relative flex items-center justify-center p-3 sm:p-6">
+                    <!-- VIDÉO DISTANTE -->
+                    <video id="remote-video" autoplay playsinline class="w-full h-full object-cover rounded-2xl bg-slate-900 border border-slate-800/90 shadow-2xl"></video>
+
+                    <div id="call-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 pointer-events-none">
+                        <div class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-indigo-600/30 to-cyan-500/30 border border-cyan-400/40 flex items-center justify-center text-3xl mb-3">
+                            📹
+                        </div>
+                        <p id="placeholder-title" class="font-cyber text-sm text-cyan-300">SALON VIDÉO EN VEILLE</p>
+                        <p id="placeholder-sub" class="text-xs text-slate-400 mt-1 max-w-md">
+                            Choisissez un utilisateur autorisé à gauche puis lancez l'appel vidéo.
+                        </p>
+                    </div>
+
+                    <!-- APERÇU LOCAL (PiP) -->
+                    <div class="absolute bottom-5 right-5 w-32 sm:w-48 aspect-video rounded-xl overflow-hidden border-2 border-cyan-400/60 shadow-2xl bg-slate-900 z-20">
+                        <video id="local-video" autoplay playsinline muted class="w-full h-full object-cover mirror"></video>
+                        <span class="absolute bottom-1 left-1.5 text-[10px] bg-black/60 text-white px-1.5 py-0.5 rounded">Vous</span>
+                    </div>
+                </div>
+
+                <!-- CONTRÔLES -->
+                <div class="p-4 glass-panel border-t border-slate-800/80 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 z-20">
+                    <button id="btn-start-call" type="button" onclick="startCall()" disabled class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-cyan-500 disabled:opacity-40 text-white text-xs sm:text-sm font-semibold shadow-lg transition">
+                        📹 Appeler
+                    </button>
+                    <button id="btn-toggle-mic" type="button" onclick="toggleMic()" disabled class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 text-xs sm:text-sm font-semibold text-slate-200 transition">
+                        🎤 Micro ON
+                    </button>
+                    <button id="btn-toggle-cam" type="button" onclick="toggleCam()" disabled class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 text-xs sm:text-sm font-semibold text-slate-200 transition">
+                        📷 Cam ON
+                    </button>
+                    <button id="btn-share-screen" type="button" onclick="toggleScreenShare()" disabled class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 text-xs sm:text-sm font-semibold text-slate-200 transition">
+                        🖥️ Écran
+                    </button>
+                    <button id="btn-hangup" type="button" onclick="hangupCall(true)" disabled class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-40 text-white text-xs sm:text-sm font-semibold transition">
+                        ☎️ Raccrocher
+                    </button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODALE APPEL ENTRANT -->
+    <div id="incoming-modal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 z-[95]">
+        <div class="glass-panel rounded-2xl border border-cyan-400/50 p-6 max-w-sm w-full text-center space-y-4 shadow-2xl">
+            <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-tr from-emerald-500 to-cyan-400 flex items-center justify-center text-2xl animate-pulse">
+                📲
+            </div>
+            <div>
+                <p class="font-cyber text-xs uppercase tracking-wider text-cyan-300">Appel vidéo entrant</p>
+                <h3 id="incoming-caller-name" class="text-lg font-bold text-white mt-1"></h3>
+            </div>
+            <div class="flex gap-3 justify-center pt-2">
+                <button type="button" onclick="rejectIncomingCall()" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold">
+                    Refuser
+                </button>
+                <button type="button" onclick="acceptIncomingCall()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">
+                    Accepter
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Même configuration Supabase que rectpv_7.txt
+        const SUPABASE_URL = 'https://wdcokszrkkppgyubmchd.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_v6JCYag-YsJGjQuZwaRWIg_43-qK38D';
+
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            realtime: { params: { eventsPerSecond: 20 } }
+        });
+
+        const RTC_CONFIG = {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' }
+            ]
+        };
+
+        let currentUser = null;
+        let usersCache = [];
+        let onlineIds = new Set();
+        let selectedContact = null;
+        let signalChannel = null;
+        let peerConnection = null;
+        let localStream = null;
+        let screenTrack = null;
+        let pendingOffer = null;
+        let pendingCandidates = [];
+        let activeCallPeerId = null;
+        let callTimerInterval = null;
+        let callSeconds = 0;
+        let micEnabled = true;
+        let camEnabled = true;
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = String(str ?? '');
+            return div.innerHTML;
+        }
+
+        function toast(title, msg, cls = 'border-cyan-500/50 text-cyan-200') {
+            const box = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto glass-panel border ${cls} rounded-xl p-3 shadow-xl text-xs`;
+            el.innerHTML = `<div class="font-cyber font-bold text-[11px]">${escapeHTML(title)}</div><div class="text-slate-200 mt-0.5">${escapeHTML(msg)}</div>`;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 4200);
+        }
+
+        function getProfileExtras(userId) {
+            try { return JSON.parse(localStorage.getItem(`nexus_profile_${userId}`) || '{}'); }
+            catch { return {}; }
+        }
+
+        function enrichUser(u) {
+            const ex = getProfileExtras(u.id);
+            return {
+                ...u,
+                avatar_url: u.avatar_url || ex.avatar_url || '',
+                display_name: u.display_name || ex.display_name || '',
+                theme: ex.theme || 'cyber'
+            };
+        }
+
+        function applyTheme(theme) {
+            if (!theme || theme === 'cyber') document.body.removeAttribute('data-theme');
+            else document.body.setAttribute('data-theme', theme);
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const alertEl = document.getElementById('login-alert');
+            alertEl.classList.add('hidden');
+
+            const username = document.getElementById('login-username').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            const { data: user, error } = await db
+                .from('users')
+                .select('*')
+                .eq('username', username)
+                .eq('password', password)
+                .maybeSingle();
+
+            if (error || !user) {
+                alertEl.textContent = 'Identifiants NEXUS incorrects.';
+                alertEl.classList.remove('hidden');
+                return;
+            }
+            if (!user.is_approved) {
+                alertEl.textContent = 'Compte en attente de validation administrateur.';
+                alertEl.classList.remove('hidden');
+                return;
+            }
+
+            currentUser = enrichUser(user);
+            localStorage.setItem('chat_session', JSON.stringify(currentUser));
+            bootApp();
+        }
+
+        function logout() {
+            hangupCall(false);
+            if (signalChannel) {
+                try { db.removeChannel(signalChannel); } catch (_) {}
+                signalChannel = null;
+            }
+            currentUser = null;
+            selectedContact = null;
+            localStorage.removeItem('chat_session');
+            sessionStorage.removeItem('chat_session');
+            document.getElementById('app-screen').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+        }
+
+        function backToMessenger() {
+            const pseudo = currentUser?.username || '';
+            localStorage.setItem('duoorb_user', pseudo);
+            window.location.href = 'index.html';
+        }
+
+        async function bootApp() {
+            applyTheme(currentUser.theme);
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+
+            const label = currentUser.display_name ? `${currentUser.display_name} (@${currentUser.username})` : `@${currentUser.username}`;
+            document.getElementById('my-label').textContent = label;
+            const av = document.getElementById('my-avatar');
+            av.innerHTML = currentUser.avatar_url
+                ? `<img src="${escapeHTML(currentUser.avatar_url)}" class="w-full h-full object-cover">`
+                : escapeHTML(currentUser.username.slice(0, 2).toUpperCase());
+
+            await loadContacts();
+            setupSignaling();
+        }
+
+        async function loadContacts() {
+            const { data } = await db.from('users').select('*').order('username', { ascending: true });
+            usersCache = (data || [])
+                .map(enrichUser)
+                .filter(u => u.is_approved && String(u.id) !== String(currentUser.id));
+            renderContacts();
+        }
+
+        function renderContacts() {
+            const q = (document.getElementById('contact-search')?.value || '').trim().toLowerCase();
+            const list = document.getElementById('contacts-list');
+            const filtered = usersCache.filter(u =>
+                u.username.toLowerCase().includes(q) || (u.display_name || '').toLowerCase().includes(q)
+            );
+            document.getElementById('contacts-count').textContent = filtered.length;
+
+            list.innerHTML = filtered.map(u => {
+                const isSelected = selectedContact && String(selectedContact.id) === String(u.id);
+                const isOnline = onlineIds.has(String(u.id));
+                const initials = escapeHTML((u.display_name || u.username).slice(0, 2).toUpperCase());
+                return `
+                    <button type="button" onclick="selectContact('${u.id}')" class="w-full px-4 py-3 flex items-center gap-3 text-left transition ${isSelected ? 'bg-cyan-500/15 border-l-4 border-cyan-400' : 'hover:bg-slate-800/50'}">
+                        <div class="relative w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-xs font-bold text-white overflow-hidden shrink-0">
+                            ${u.avatar_url ? `<img src="${escapeHTML(u.avatar_url)}" class="w-full h-full object-cover">` : initials}
+                            ${isOnline ? '<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-900"></span>' : ''}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-sm font-semibold text-slate-100 truncate">${escapeHTML(u.display_name || '@' + u.username)}</div>
+                            <div class="text-[11px] ${isOnline ? 'text-emerald-400' : 'text-slate-400'} truncate">
+                                ${isOnline ? '● En ligne' : '○ Hors ligne'} • @${escapeHTML(u.username)}
+                            </div>
+                        </div>
+                    </button>
+                `;
+            }).join('') || `<p class="p-6 text-xs text-slate-500 text-center">Aucun contact disponible.</p>`;
+        }
+
+        function selectContact(userId) {
+            selectedContact = usersCache.find(u => String(u.id) === String(userId)) || null;
+            if (!selectedContact) return;
+            document.getElementById('target-name').textContent = selectedContact.display_name
+                ? `${selectedContact.display_name} (@${selectedContact.username})`
+                : `@${selectedContact.username}`;
+            document.getElementById('btn-start-call').disabled = Boolean(activeCallPeerId);
+            renderContacts();
+        }
+
+        function setupSignaling() {
+            if (signalChannel) {
+                try { db.removeChannel(signalChannel); } catch (_) {}
+            }
+            const statusEl = document.getElementById('signal-status');
+            signalChannel = db.channel('nexus-webrtc-signaling', {
+                config: { presence: { key: String(currentUser.id) } }
+            });
+
+            signalChannel
+                .on('presence', { event: 'sync' }, () => {
+                    const state = signalChannel.presenceState();
+                    onlineIds = new Set(Object.keys(state));
+                    renderContacts();
+                })
+                .on('broadcast', { event: 'signal' }, async ({ payload }) => {
+                    if (!payload || String(payload.to) !== String(currentUser.id)) return;
+                    await handleSignalMessage(payload);
+                })
+                .subscribe(async (status) => {
+                    if (status === 'SUBSCRIBED') {
+                        statusEl.textContent = 'Signalisation : connectée (Live)';
+                        statusEl.className = 'text-[10px] text-emerald-400';
+                        await signalChannel.track({ user_id: String(currentUser.id), username: currentUser.username });
+                    } else {
+                        statusEl.textContent = `Signalisation : ${status}`;
+                        statusEl.className = 'text-[10px] text-amber-300';
+                    }
+                });
+        }
+
+        async function sendSignal(to, type, data = {}) {
+            if (!signalChannel) return;
+            await signalChannel.send({
+                type: 'broadcast',
+                event: 'signal',
+                payload: { from: String(currentUser.id), fromUsername: currentUser.username, to: String(to), type, data }
+            });
+        }
+
+        async function handleSignalMessage(payload) {
+            const { from, fromUsername, type, data } = payload;
+
+            if (type === 'call-offer') {
+                if (activeCallPeerId) {
+                    await sendSignal(from, 'call-busy');
+                    return;
+                }
+                pendingOffer = { from, fromUsername, sdp: data.sdp };
+                document.getElementById('incoming-caller-name').textContent = `@${fromUsername}`;
+                document.getElementById('incoming-modal').classList.remove('hidden');
+            } else if (type === 'call-answer' && peerConnection) {
+                await peerConnection.setRemoteDescription(new RTCSessionDescription(data.sdp));
+                for (const c of pendingCandidates) {
+                    await peerConnection.addIceCandidate(new RTCIceCandidate(c));
+                }
+                pendingCandidates = [];
+                document.getElementById('call-meta').textContent = 'Appel connecté';
+                startCallTimer();
+            } else if (type === 'ice-candidate' && data.candidate) {
+                if (peerConnection && peerConnection.remoteDescription) {
+                    await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate)).catch(() => {});
+                } else {
+                    pendingCandidates.push(data.candidate);
+                }
+            } else if (type === 'call-reject') {
+                toast('Appel refusé', `@${fromUsername} a décliné l'appel.`);
+                hangupCall(false);
+            } else if (type === 'call-busy') {
+                toast('Occupé', `@${fromUsername} est déjà en appel.`);
+                hangupCall(false);
+            } else if (type === 'call-hangup') {
+                toast('Appel terminé', `@${fromUsername} a raccroché.`);
+                hangupCall(false);
+            }
+        }
+
+        async function ensureLocalMedia() {
+            if (localStream) return localStream;
+            localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+            document.getElementById('local-video').srcObject = localStream;
+            return localStream;
+        }
+
+        function createPeerConnection(remoteUserId) {
+            const pc = new RTCPeerConnection(RTC_CONFIG);
+            localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+
+            pc.ontrack = (ev) => {
+                document.getElementById('remote-video').srcObject = ev.streams[0];
+                document.getElementById('call-placeholder').classList.add('hidden');
+            };
+
+            pc.onicecandidate = (ev) => {
+                if (ev.candidate) {
+                    sendSignal(remoteUserId, 'ice-candidate', { candidate: ev.candidate });
+                }
+            };
+
+            pc.onconnectionstatechange = () => {
+                if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
+                    hangupCall(false);
+                }
+            };
+
+            return pc;
+        }
+
+        async function startCall() {
+            if (!selectedContact || activeCallPeerId) return;
+            try {
+                await ensureLocalMedia();
+                activeCallPeerId = String(selectedContact.id);
+                pendingCandidates = [];
+                peerConnection = createPeerConnection(activeCallPeerId);
+
+                const offer = await peerConnection.createOffer();
+                await peerConnection.setLocalDescription(offer);
+                await sendSignal(activeCallPeerId, 'call-offer', { sdp: offer });
+
+                setCallButtonsActive(true);
+                document.getElementById('call-meta').textContent = `Appel en cours vers @${selectedContact.username}...`;
+                document.getElementById('placeholder-title').textContent = 'SONNERIE...';
+                document.getElementById('placeholder-sub').textContent = `En attente de la réponse de @${selectedContact.username}`;
+            } catch (err) {
+                toast('Erreur média', 'Autorisez la caméra et le microphone pour appeler.');
+                hangupCall(false);
+            }
+        }
+
+        async function acceptIncomingCall() {
+            if (!pendingOffer) return;
+            const { from, fromUsername, sdp } = pendingOffer;
+            pendingOffer = null;
+            document.getElementById('incoming-modal').classList.add('hidden');
+
+            const caller = usersCache.find(u => String(u.id) === String(from));
+            if (caller) selectContact(caller.id);
+
+            try {
+                await ensureLocalMedia();
+                activeCallPeerId = String(from);
+                pendingCandidates = [];
+                peerConnection = createPeerConnection(activeCallPeerId);
+
+                await peerConnection.setRemoteDescription(new RTCSessionDescription(sdp));
+                const answer = await peerConnection.createAnswer();
+                await peerConnection.setLocalDescription(answer);
+                await sendSignal(activeCallPeerId, 'call-answer', { sdp: answer });
+
+                setCallButtonsActive(true);
+                document.getElementById('call-meta').textContent = `En appel avec @${fromUsername}`;
+                startCallTimer();
+            } catch {
+                toast('Erreur média', 'Impossible d’activer votre caméra/micro.');
+                hangupCall(true);
+            }
+        }
+
+        async function rejectIncomingCall() {
+            if (!pendingOffer) return;
+            const { from } = pendingOffer;
+            pendingOffer = null;
+            document.getElementById('incoming-modal').classList.add('hidden');
+            await sendSignal(from, 'call-reject');
+        }
+
+        function setCallButtonsActive(active) {
+            document.getElementById('btn-start-call').disabled = active || !selectedContact;
+            document.getElementById('btn-toggle-mic').disabled = !active;
+            document.getElementById('btn-toggle-cam').disabled = !active;
+            document.getElementById('btn-share-screen').disabled = !active;
+            document.getElementById('btn-hangup').disabled = !active;
+        }
+
+        function startCallTimer() {
+            stopCallTimer();
+            callSeconds = 0;
+            const el = document.getElementById('call-timer');
+            el.classList.remove('hidden');
+            el.textContent = '00:00';
+            callTimerInterval = setInterval(() => {
+                callSeconds += 1;
+                const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+                const s = String(callSeconds % 60).padStart(2, '0');
+                el.textContent = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function stopCallTimer() {
+            clearInterval(callTimerInterval);
+            callTimerInterval = null;
+            document.getElementById('call-timer').classList.add('hidden');
+        }
+
+        function toggleMic() {
+            if (!localStream) return;
+            micEnabled = !micEnabled;
+            localStream.getAudioTracks().forEach(t => { t.enabled = micEnabled; });
+            document.getElementById('btn-toggle-mic').textContent = micEnabled ? '🎤 Micro ON' : '🔇 Micro OFF';
+        }
+
+        function toggleCam() {
+            if (!localStream) return;
+            camEnabled = !camEnabled;
+            localStream.getVideoTracks().forEach(t => { t.enabled = camEnabled; });
+            document.getElementById('btn-toggle-cam').textContent = camEnabled ? '📷 Cam ON' : '🚫 Cam OFF';
+        }
+
+        async function toggleScreenShare() {
+            if (!peerConnection) return;
+            const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+            if (!sender) return;
+
+            if (!screenTrack) {
+                try {
+                    const displayStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+                    screenTrack = displayStream.getVideoTracks()[0];
+                    await sender.replaceTrack(screenTrack);
+                    document.getElementById('local-video').srcObject = displayStream;
+                    document.getElementById('btn-share-screen').textContent = '🛑 Arrêter';
+                    screenTrack.onended = () => toggleScreenShare();
+                } catch {}
+            } else {
+                const camTrack = localStream.getVideoTracks()[0];
+                await sender.replaceTrack(camTrack);
+                screenTrack.stop();
+                screenTrack = null;
+                document.getElementById('local-video').srcObject = localStream;
+                document.getElementById('btn-share-screen').textContent = '🖥️ Écran';
+            }
+        }
+
+        function hangupCall(notifyPeer) {
+            if (notifyPeer && activeCallPeerId) {
+                sendSignal(activeCallPeerId, 'call-hangup');
+            }
+            stopCallTimer();
+            activeCallPeerId = null;
+            pendingOffer = null;
+            pendingCandidates = [];
+
+            if (peerConnection) {
+                peerConnection.close();
+                peerConnection = null;
+            }
+            if (screenTrack) {
+                screenTrack.stop();
+                screenTrack = null;
+            }
+            if (localStream) {
+                localStream.getTracks().forEach(t => t.stop());
+                localStream = null;
+            }
+            document.getElementById('local-video').srcObject = null;
+            document.getElementById('remote-video').srcObject = null;
+            document.getElementById('call-placeholder').classList.remove('hidden');
+            document.getElementById('placeholder-title').textContent = 'SALON VIDÉO EN VEILLE';
+            document.getElementById('placeholder-sub').textContent = 'Choisissez un utilisateur autorisé à gauche puis lancez l\'appel vidéo.';
+            document.getElementById('call-meta').textContent = 'Prêt pour un appel vidéo 1-à-1';
+            document.getElementById('btn-share-screen').textContent = '🖥️ Écran';
+            micEnabled = true;
+            camEnabled = true;
+            document.getElementById('btn-toggle-mic').textContent = '🎤 Micro ON';
+            document.getElementById('btn-toggle-cam').textContent = '📷 Cam ON';
+            setCallButtonsActive(false);
+        }
+
+        window.onload = async () => {
+            const saved = localStorage.getItem('chat_session') || sessionStorage.getItem('chat_session');
+            if (!saved) return;
+            try {
+                const parsed = JSON.parse(saved);
+                const { data } = await db.from('users').select('*').eq('id', parsed.id).maybeSingle();
+                if (data && data.is_approved) {
+                    currentUser = enrichUser(data);
+                    bootApp();
+                }
+            } catch {}
+        };
+    </script>
+</body>
+</html>
